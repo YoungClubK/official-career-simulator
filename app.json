@@ -2,7 +2,7 @@
   "expo": {
     "name": "人民公仆模拟器（V7.0晋升数值更加平衡，晋升速度更加合理）",
     "slug": "official-career-simulator",
-    "version": "1.0.70",
+    "version": "1.0.71",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
