@@ -299,17 +299,31 @@ export default function PromotionScreen() {
     <View style={{ flex: 1, backgroundColor: '#F4F4F0' }}>
       <StatusBar style="light" backgroundColor="#C82829" />
 
-      <View style={{ backgroundColor: '#A62121', paddingTop: 52, paddingBottom: 16, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center' }}>
-        <Pressable onPress={() => router.back()} style={{ marginRight: 12 }}>
-          <Text style={{ color: '#ffcdd2', fontSize: 22 }}>‹</Text>
+      <View style={{
+        backgroundColor: '#A62121',
+        paddingTop: 52, paddingBottom: 16, paddingHorizontal: 16,
+        flexDirection: 'row', alignItems: 'center',
+        borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.12)',
+        shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.18, shadowRadius: 8, elevation: 5,
+      }}>
+        <Pressable onPress={() => router.back()} style={{
+          width: 32, height: 32, borderRadius: 16, marginRight: 12,
+          backgroundColor: 'rgba(255,255,255,0.15)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)',
+          alignItems: 'center', justifyContent: 'center',
+        }}>
+          <Text style={{ color: '#fff', fontSize: 20, lineHeight: 24, marginTop: -1 }}>‹</Text>
         </Pressable>
         <View style={{ flex: 1 }}>
-          <Text style={{ color: '#ffcdd2', fontSize: 10, letterSpacing: 2 }}>组织部</Text>
-          <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700', letterSpacing: 1 }}>晋升申请</Text>
-          <Text style={{ color: '#ffcdd2', fontSize: 9, marginTop: 1 }}>{save.rankName} · {save.cityName}</Text>
+          <Text style={{ color: 'rgba(255,255,255,0.5)', fontSize: 9, letterSpacing: 2, textTransform: 'uppercase' }}>组织部</Text>
+          <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700', letterSpacing: 0.8 }}>晋升申请</Text>
+          <Text style={{ color: 'rgba(255,255,255,0.6)', fontSize: 9, marginTop: 2 }}>{save.rankName} · {save.cityName}</Text>
         </View>
         {promotionCount > 0 && (
-          <View style={{ backgroundColor: 'rgba(255,255,255,0.2)', paddingHorizontal: 8, paddingVertical: 4 }}>
+          <View style={{
+            backgroundColor: 'rgba(255,255,255,0.18)', borderRadius: 8,
+            paddingHorizontal: 10, paddingVertical: 5,
+            borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)',
+          }}>
             <Text style={{ color: '#fff', fontSize: 10, fontWeight: '700' }}>已晋升 {promotionCount} 次</Text>
           </View>
         )}
@@ -318,46 +332,79 @@ export default function PromotionScreen() {
       <ScrollView contentContainerStyle={{ padding: 14, gap: 10 }} showsVerticalScrollIndicator={false}>
 
         {confirmed ? (
-          /* 晋升成功界面 */
-          <View style={{ alignItems: 'center', paddingVertical: 32 }}>
-            <View style={{ width: 120, height: 120, borderRadius: 60, borderWidth: 4, borderColor: '#A62121', alignItems: 'center', justifyContent: 'center', marginBottom: 24 }}>
-              <Text style={{ fontSize: 28, color: '#A62121', fontWeight: '700' }}>晋升</Text>
-              <Text style={{ fontSize: 14, color: '#A62121', fontWeight: '600' }}>令</Text>
+          /* ── 晋升成功界面 ── */
+          <View style={{ alignItems: 'center', paddingVertical: 36, gap: 0 }}>
+            <View style={{
+              width: 128, height: 128, borderRadius: 64,
+              backgroundColor: '#FFF5F5',
+              borderWidth: 4, borderColor: '#A62121',
+              alignItems: 'center', justifyContent: 'center', marginBottom: 24,
+              shadowColor: '#A62121', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.22, shadowRadius: 14, elevation: 6,
+            }}>
+              <Text style={{ fontSize: 30, color: '#A62121', fontWeight: '800', letterSpacing: 2 }}>晋升</Text>
+              <Text style={{ fontSize: 14, color: '#A62121', fontWeight: '700', marginTop: 2 }}>令</Text>
             </View>
 
-            <Text style={{ fontSize: 22, fontWeight: '700', color: '#222', letterSpacing: 2, marginBottom: 8 }}>恭喜晋升！</Text>
-            <Text style={{ fontSize: 17, color: '#A62121', fontWeight: '700', marginBottom: 4 }}>{nextRankConfig.name}</Text>
+            <Text style={{ fontSize: 24, fontWeight: '800', color: '#1A1A1A', letterSpacing: 3, marginBottom: 6 }}>恭喜晋升！</Text>
+            <View style={{
+              backgroundColor: '#A62121', borderRadius: 8,
+              paddingHorizontal: 20, paddingVertical: 6, marginBottom: 16,
+            }}>
+              <Text style={{ fontSize: 16, color: '#fff', fontWeight: '700', letterSpacing: 1 }}>{nextRankConfig.name}</Text>
+            </View>
 
             {willChangeCity ? (
-              <View style={{ backgroundColor: '#fff3cd', borderWidth: 1, borderColor: '#A62121', paddingHorizontal: 16, paddingVertical: 8, marginBottom: 8 }}>
-                <Text style={{ color: '#A62121', fontSize: 13, fontWeight: '600', textAlign: 'center' }}>
-                  📍 调任 → {newCityName || save.cityName}
+              <View style={{
+                backgroundColor: '#FFF8E8', borderRadius: 10,
+                borderWidth: 1, borderColor: '#E6C97A',
+                paddingHorizontal: 20, paddingVertical: 10, marginBottom: 16,
+                flexDirection: 'row', alignItems: 'center', gap: 8,
+              }}>
+                <Text style={{ fontSize: 16 }}>📍</Text>
+                <Text style={{ color: '#7d4e00', fontSize: 13, fontWeight: '700' }}>
+                  调任 → {newCityName || save.cityName}
                 </Text>
               </View>
             ) : (
-              <Text style={{ fontSize: 12, color: '#888', marginBottom: 8 }}>管辖地区：{save.cityName}</Text>
+              <Text style={{ fontSize: 12, color: '#888', marginBottom: 16 }}>管辖地区：{save.cityName}</Text>
             )}
 
-            <View style={{ backgroundColor: '#fff', borderWidth: 1, borderColor: '#D9D9D9', padding: 14, width: '100%', marginBottom: 20 }}>
-              <Text style={{ fontSize: 12, color: '#555', lineHeight: 20, textAlign: 'center' }}>
+            <View style={{
+              backgroundColor: '#fff', borderRadius: 12,
+              borderWidth: 1, borderColor: '#EBEBEB',
+              padding: 16, width: '100%', marginBottom: 24,
+              shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 6, elevation: 2,
+            }}>
+              <Text style={{ fontSize: 13, color: '#555', lineHeight: 22, textAlign: 'center' }}>
                 您已成功晋升至{nextRankConfig.name}，{'\n'}
                 {nextRankConfig.department}，{'\n'}
-                任期重新计算，政绩积累清零，请继续努力再创佳绩！
+                任期重新计算，政绩积累清零，{'\n'}请继续努力再创佳绩！
               </Text>
             </View>
 
             <Pressable
               onPress={() => router.replace('/(app)/home')}
-              style={{ backgroundColor: '#A62121', paddingHorizontal: 40, paddingVertical: 14, width: '100%', alignItems: 'center' }}
+              style={{
+                backgroundColor: '#A62121', borderRadius: 10,
+                paddingVertical: 16, width: '100%', alignItems: 'center',
+                shadowColor: '#A62121', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.3, shadowRadius: 8, elevation: 4,
+              }}
             >
-              <Text style={{ color: '#fff', fontWeight: '700', fontSize: 16, letterSpacing: 2 }}>开始新任期</Text>
+              <Text style={{ color: '#fff', fontWeight: '800', fontSize: 16, letterSpacing: 2 }}>开始新任期</Text>
             </Pressable>
           </View>
         ) : (
           <>
             {/* 仕途进度 */}
-            <View style={{ backgroundColor: '#fff', borderWidth: 1, borderColor: '#D9D9D9', padding: 14 }}>
-              <Text style={{ fontSize: 11, color: '#1D2D44', fontWeight: '700', letterSpacing: 2, marginBottom: 12 }}>仕途晋升路径</Text>
+            <View style={{
+              backgroundColor: '#fff', borderRadius: 12,
+              borderWidth: 1, borderColor: '#EBEBEB', padding: 16,
+              shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 4, elevation: 1,
+            }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+                <View style={{ width: 3, height: 14, backgroundColor: '#1D2D44', borderRadius: 2 }} />
+                <Text style={{ fontSize: 11, color: '#1D2D44', fontWeight: '700', letterSpacing: 2 }}>仕途晋升路径</Text>
+              </View>
               <ScrollView horizontal showsHorizontalScrollIndicator={false}>
                 <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                   {RANK_LEVELS.map((r, idx) => {
@@ -386,85 +433,131 @@ export default function PromotionScreen() {
             </View>
 
             {/* 政绩缺口进度条 */}
-            <View style={{ backgroundColor: '#fff', borderWidth: 1, borderColor: '#D9D9D9', padding: 14 }}>
-              <Text style={{ fontSize: 11, color: '#1D2D44', fontWeight: '700', letterSpacing: 2, marginBottom: 8 }}>政绩达标状态</Text>
+            <View style={{
+              backgroundColor: '#fff', borderRadius: 12,
+              borderWidth: 1, borderColor: '#EBEBEB', padding: 16,
+              shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 4, elevation: 1,
+            }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 }}>
+                <View style={{ width: 3, height: 14, backgroundColor: '#1D2D44', borderRadius: 2 }} />
+                <Text style={{ fontSize: 11, color: '#1D2D44', fontWeight: '700', letterSpacing: 2 }}>政绩达标状态</Text>
+              </View>
               <MeritBar current={save.meritPoints} required={currentRankConfig.requiredMerit} />
             </View>
 
             {/* 晋升资格审核 */}
-            <View style={{ backgroundColor: '#fff', borderWidth: 1, borderColor: '#D9D9D9', padding: 14 }}>
-              <Text style={{ fontSize: 11, color: '#1D2D44', fontWeight: '700', letterSpacing: 2, marginBottom: 12 }}>晋升资格审核</Text>
+            <View style={{
+              backgroundColor: '#fff', borderRadius: 12,
+              borderWidth: 1, borderColor: '#EBEBEB', padding: 16,
+              shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 4, elevation: 1,
+            }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 14 }}>
+                <View style={{ width: 3, height: 14, backgroundColor: '#1D2D44', borderRadius: 2 }} />
+                <Text style={{ fontSize: 11, color: '#1D2D44', fontWeight: '700', letterSpacing: 2 }}>晋升资格审核</Text>
+              </View>
               {factors.map((factor, idx) => (
-                <View key={idx} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 9, borderBottomWidth: idx < factors.length - 1 ? 1 : 0, borderBottomColor: '#F0EEEA' }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                    <View style={{ width: 18, height: 18, borderRadius: 9, backgroundColor: factor.met ? '#2a7a3b' : '#D9D9D9', alignItems: 'center', justifyContent: 'center' }}>
-                      <Text style={{ color: '#fff', fontSize: 11, fontWeight: '700' }}>{factor.met ? '✓' : '×'}</Text>
+                <View key={idx} style={{
+                  flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+                  paddingVertical: 10,
+                  borderBottomWidth: idx < factors.length - 1 ? 1 : 0,
+                  borderBottomColor: '#F5F5F2',
+                }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                    <View style={{
+                      width: 22, height: 22, borderRadius: 11,
+                      backgroundColor: factor.met ? '#2a7a3b' : '#F2F2F2',
+                      borderWidth: factor.met ? 0 : 1, borderColor: '#CCC',
+                      alignItems: 'center', justifyContent: 'center',
+                    }}>
+                      <Text style={{ color: factor.met ? '#fff' : '#aaa', fontSize: 12, fontWeight: '800' }}>{factor.met ? '✓' : '×'}</Text>
                     </View>
-                    <Text style={{ fontSize: 13, color: '#222', fontWeight: '600' }}>{factor.label}</Text>
+                    <Text style={{ fontSize: 13, color: '#1A1A1A', fontWeight: '600' }}>{factor.label}</Text>
                   </View>
-                  <Text style={{ fontSize: 11, color: factor.met ? '#2a7a3b' : '#A62121', maxWidth: 160, textAlign: 'right' }}>{factor.desc}</Text>
+                  <Text style={{ fontSize: 11, color: factor.met ? '#2a7a3b' : '#A62121', maxWidth: 160, textAlign: 'right', lineHeight: 16 }}>{factor.desc}</Text>
                 </View>
               ))}
             </View>
 
             {/* 晋升详情 + 预览 */}
-            <View style={{ backgroundColor: '#fff', borderWidth: 1, borderColor: '#D9D9D9', padding: 14 }}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-                <Text style={{ fontSize: 11, color: '#1D2D44', fontWeight: '700', letterSpacing: 2 }}>晋升详情</Text>
+            <View style={{
+              backgroundColor: '#fff', borderRadius: 12,
+              borderWidth: 1, borderColor: '#EBEBEB', padding: 16,
+              shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 4, elevation: 1,
+            }}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  <View style={{ width: 3, height: 14, backgroundColor: '#1D2D44', borderRadius: 2 }} />
+                  <Text style={{ fontSize: 11, color: '#1D2D44', fontWeight: '700', letterSpacing: 2 }}>晋升详情</Text>
+                </View>
                 <Pressable onPress={() => setShowPreview(v => !v)}
-                  style={{ borderWidth: 1, borderColor: '#A62121', paddingHorizontal: 8, paddingVertical: 3 }}>
+                  style={{
+                    borderWidth: 1, borderColor: '#A62121', borderRadius: 6,
+                    paddingHorizontal: 10, paddingVertical: 4,
+                    backgroundColor: showPreview ? '#FFF5F5' : '#fff',
+                  }}>
                   <Text style={{ fontSize: 10, color: '#A62121', fontWeight: '600' }}>
                     {showPreview ? '收起预览' : '晋升预览'}
                   </Text>
                 </Pressable>
               </View>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 }}>
-                <View style={{ flex: 1, padding: 12, borderWidth: 1, borderColor: '#D9D9D9', alignItems: 'center' }}>
-                  <Text style={{ fontSize: 9, color: '#888', marginBottom: 4 }}>当前职级</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+                <View style={{
+                  flex: 1, padding: 14, borderRadius: 10,
+                  backgroundColor: '#F7F6F2',
+                  borderWidth: 1, borderColor: '#E0E0DA',
+                  alignItems: 'center',
+                }}>
+                  <Text style={{ fontSize: 9, color: '#aaa', marginBottom: 4 }}>当前职级</Text>
                   <Text style={{ fontSize: 12, fontWeight: '700', color: '#888', textAlign: 'center' }}>{save.rankName}</Text>
-                  <Text style={{ fontSize: 9, color: '#aaa', marginTop: 3 }}>{save.cityName}</Text>
+                  <Text style={{ fontSize: 9, color: '#bbb', marginTop: 3 }}>{save.cityName}</Text>
                 </View>
-                <Text style={{ fontSize: 20, color: '#A62121', fontWeight: '700' }}>›</Text>
-                <View style={{ flex: 1, padding: 12, borderWidth: 2, borderColor: '#A62121', alignItems: 'center' }}>
+                <View style={{
+                  width: 28, height: 28, borderRadius: 14,
+                  backgroundColor: '#FFF5F5',
+                  borderWidth: 1, borderColor: '#E8C5C5',
+                  alignItems: 'center', justifyContent: 'center',
+                }}>
+                  <Text style={{ fontSize: 16, color: '#A62121', fontWeight: '800' }}>›</Text>
+                </View>
+                <View style={{
+                  flex: 1, padding: 14, borderRadius: 10,
+                  backgroundColor: '#FFF5F5',
+                  borderWidth: 2, borderColor: '#A62121',
+                  alignItems: 'center',
+                  shadowColor: '#A62121', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.15, shadowRadius: 4, elevation: 2,
+                }}>
                   <Text style={{ fontSize: 9, color: '#A62121', marginBottom: 4 }}>晋升至</Text>
-                  <Text style={{ fontSize: 12, fontWeight: '700', color: '#A62121', textAlign: 'center' }}>{nextRankConfig.name}</Text>
+                  <Text style={{ fontSize: 12, fontWeight: '800', color: '#A62121', textAlign: 'center' }}>{nextRankConfig.name}</Text>
                   <Text style={{ fontSize: 9, color: '#A62121', marginTop: 3 }}>
-                    {willChangeCity ? '🎲 随机调任新城市' : save.cityName}
+                    {willChangeCity ? '🎲 随机调任' : save.cityName}
                   </Text>
                 </View>
               </View>
 
               {/* 晋升预览面板 */}
               {showPreview && (
-                <View style={{ backgroundColor: '#FFF8F8', borderWidth: 1, borderColor: '#FFCDD2', padding: 12, marginTop: 4, gap: 6 }}>
-                  <Text style={{ fontSize: 11, color: '#A62121', fontWeight: '700', letterSpacing: 1, marginBottom: 4 }}>▎下一级预览</Text>
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                    <Text style={{ fontSize: 11, color: '#555' }}>职级名称</Text>
-                    <Text style={{ fontSize: 11, color: '#222', fontWeight: '600' }}>{nextRankConfig.name}</Text>
+                <View style={{
+                  backgroundColor: '#FFF8F8', borderRadius: 10,
+                  borderWidth: 1, borderColor: '#FFCDD2', padding: 14, marginTop: 4, gap: 8,
+                }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                    <View style={{ width: 3, height: 12, backgroundColor: '#A62121', borderRadius: 2 }} />
+                    <Text style={{ fontSize: 11, color: '#A62121', fontWeight: '700', letterSpacing: 1 }}>下一级预览</Text>
                   </View>
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                    <Text style={{ fontSize: 11, color: '#555' }}>所属机构</Text>
-                    <Text style={{ fontSize: 11, color: '#222', fontWeight: '600' }}>{nextCityTypeLabel[nextRankLevel] ?? '未知'}</Text>
-                  </View>
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                    <Text style={{ fontSize: 11, color: '#555' }}>调任情况</Text>
-                    <Text style={{ fontSize: 11, color: willChangeCity ? '#A62121' : '#2a7a3b', fontWeight: '600' }}>
-                      {willChangeCity ? '随机调任新城市' : '留任原地'}
-                    </Text>
-                  </View>
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                    <Text style={{ fontSize: 11, color: '#555' }}>新任期年限</Text>
-                    <Text style={{ fontSize: 11, color: '#222', fontWeight: '600' }}>{nextRankConfig.maxTenureYears} 年</Text>
-                  </View>
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                    <Text style={{ fontSize: 11, color: '#555' }}>所需政绩</Text>
-                    <Text style={{ fontSize: 11, color: '#222', fontWeight: '600' }}>{nextRankConfig.requiredMerit} 分</Text>
-                  </View>
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                    <Text style={{ fontSize: 11, color: '#555' }}>所需任期</Text>
-                    <Text style={{ fontSize: 11, color: '#222', fontWeight: '600' }}>{nextRankConfig.requiredTenureYears} 年</Text>
-                  </View>
-                  <View style={{ backgroundColor: '#FFF3CD', padding: 8, marginTop: 4 }}>
+                  {[
+                    ['职级名称', nextRankConfig.name],
+                    ['所属机构', nextCityTypeLabel[nextRankLevel] ?? '未知'],
+                    ['调任情况', willChangeCity ? '随机调任新城市' : '留任原地'],
+                    ['新任期年限', `${nextRankConfig.maxTenureYears} 年`],
+                    ['所需政绩', `${nextRankConfig.requiredMerit} 分`],
+                    ['所需任期', `${nextRankConfig.requiredTenureYears} 年`],
+                  ].map(([label, value]) => (
+                    <View key={label as string} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 4, borderBottomWidth: 1, borderBottomColor: '#FFE5E5' }}>
+                      <Text style={{ fontSize: 11, color: '#888' }}>{label}</Text>
+                      <Text style={{ fontSize: 11, color: (label === '调任情况' && willChangeCity) ? '#A62121' : '#1A1A1A', fontWeight: '600' }}>{value}</Text>
+                    </View>
+                  ))}
+                  <View style={{ backgroundColor: '#FFF3CD', borderRadius: 7, padding: 10, marginTop: 4 }}>
                     <Text style={{ fontSize: 10, color: '#7d4e00', lineHeight: 16 }}>
                       {willChangeCity
                         ? '晋升后将调任新城市，城市指数重置为50，上司关系将随机刷新。'
@@ -475,8 +568,13 @@ export default function PromotionScreen() {
               )}
 
               {!showPreview && (
-                <View style={{ backgroundColor: '#F4F4F0', borderWidth: 1, borderColor: '#EDEBE6', padding: 10 }}>
-                  <Text style={{ fontSize: 11, color: '#555', lineHeight: 18 }}>
+                <View style={{
+                  backgroundColor: willChangeCity ? '#FFF8E8' : '#F7F6F2',
+                  borderRadius: 8, borderWidth: 1,
+                  borderColor: willChangeCity ? '#E6C97A' : '#EDEBE6',
+                  padding: 12,
+                }}>
+                  <Text style={{ fontSize: 11, color: willChangeCity ? '#7d4e00' : '#666', lineHeight: 18 }}>
                     {willChangeCity
                       ? '⚠️ 晋升至此级别将随机调任至新城市，城市指数重置为50，任期重新计算。'
                       : '晋升后任期将重新计算，上司关系将重置，需继续积累政绩。'}
@@ -487,22 +585,39 @@ export default function PromotionScreen() {
 
             {/* 晋升历史记录 */}
             {promotionCount > 0 && (
-              <View style={{ backgroundColor: '#fff', borderWidth: 1, borderColor: '#D9D9D9', padding: 14 }}>
-                <Text style={{ fontSize: 11, color: '#1D2D44', fontWeight: '700', letterSpacing: 2, marginBottom: 10 }}>晋升历史</Text>
+              <View style={{
+                backgroundColor: '#fff', borderRadius: 12,
+                borderWidth: 1, borderColor: '#EBEBEB', padding: 16,
+                shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 4, elevation: 1,
+              }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+                  <View style={{ width: 3, height: 14, backgroundColor: '#1D2D44', borderRadius: 2 }} />
+                  <Text style={{ fontSize: 11, color: '#1D2D44', fontWeight: '700', letterSpacing: 2 }}>晋升历史</Text>
+                </View>
                 {Array.from({ length: promotionCount }, (_, i) => {
                   const fromLevel = i + 1;
                   const toLevel = i + 2;
                   const fromConfig = RANK_CONFIG[fromLevel];
                   const toConfig = RANK_CONFIG[toLevel];
                   return (
-                    <View key={i} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 6, borderBottomWidth: i < promotionCount - 1 ? 1 : 0, borderBottomColor: '#F0EEEA', gap: 8 }}>
-                      <View style={{ width: 20, height: 20, backgroundColor: '#1D2D44', alignItems: 'center', justifyContent: 'center' }}>
-                        <Text style={{ color: '#fff', fontSize: 9, fontWeight: '700' }}>✓</Text>
+                    <View key={i} style={{
+                      flexDirection: 'row', alignItems: 'center',
+                      paddingVertical: 8,
+                      borderBottomWidth: i < promotionCount - 1 ? 1 : 0, borderBottomColor: '#F5F5F2',
+                      gap: 10,
+                    }}>
+                      <View style={{
+                        width: 22, height: 22, borderRadius: 11,
+                        backgroundColor: '#2a7a3b', alignItems: 'center', justifyContent: 'center',
+                      }}>
+                        <Text style={{ color: '#fff', fontSize: 10, fontWeight: '800' }}>✓</Text>
                       </View>
-                      <Text style={{ flex: 1, fontSize: 12, color: '#555' }}>
-                        {fromConfig?.name ?? `${fromLevel}级`} → {toConfig?.name ?? `${toLevel}级`}
+                      <Text style={{ flex: 1, fontSize: 12, color: '#444', fontWeight: '500' }}>
+                        {fromConfig?.name ?? `${fromLevel}级`} <Text style={{ color: '#A62121' }}>→</Text> {toConfig?.name ?? `${toLevel}级`}
                       </Text>
-                      <Text style={{ fontSize: 10, color: '#aaa' }}>第{i + 1}次晋升</Text>
+                      <View style={{ backgroundColor: '#EBF0F7', borderRadius: 5, paddingHorizontal: 7, paddingVertical: 2 }}>
+                        <Text style={{ fontSize: 10, color: '#1D2D44', fontWeight: '600' }}>第{i + 1}次</Text>
+                      </View>
                     </View>
                   );
                 })}
@@ -511,25 +626,37 @@ export default function PromotionScreen() {
 
             {/* 晋升总理 — 领导人名单投票支持率模块 */}
             {isPremierPromotion && (
-              <View style={{ backgroundColor: '#fff', borderWidth: 1, borderColor: currentVoteSupport >= PREMIER_VOTE_THRESHOLD ? '#2a7a3b' : '#A62121', padding: 14, gap: 10 }}>
-                <Text style={{ fontSize: 11, color: '#1D2D44', fontWeight: '700', letterSpacing: 2 }}>🗳️ 领导人名单投票（晋升总理专项）</Text>
+              <View style={{
+                backgroundColor: '#fff', borderRadius: 12,
+                borderWidth: 2,
+                borderColor: currentVoteSupport >= PREMIER_VOTE_THRESHOLD ? '#2a7a3b' : '#A62121',
+                padding: 16, gap: 10,
+                shadowColor: currentVoteSupport >= PREMIER_VOTE_THRESHOLD ? '#2a7a3b' : '#A62121',
+                shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.12, shadowRadius: 8, elevation: 3,
+              }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  <Text style={{ fontSize: 16 }}>🗳️</Text>
+                  <Text style={{ fontSize: 11, color: '#1D2D44', fontWeight: '700', letterSpacing: 1.5, flex: 1 }}>领导人名单投票（总理专项）</Text>
+                </View>
                 <Text style={{ fontSize: 11, color: '#666', lineHeight: 17 }}>
                   晋升国务院总理须经全国人民代表大会领导人名单投票，支持率达{PREMIER_VOTE_THRESHOLD}%以上方可通过。支持率受上司好感度、派系平衡、政绩综合影响。
                 </Text>
-                {/* 支持率进度条 */}
                 {currentVoteSupport > 0 && (
-                  <View style={{ gap: 4 }}>
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                  <View style={{ gap: 6 }}>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                       <Text style={{ fontSize: 10, color: '#888' }}>当前支持率</Text>
-                      <Text style={{ fontSize: 10, fontWeight: '700', color: currentVoteSupport >= PREMIER_VOTE_THRESHOLD ? '#2a7a3b' : '#A62121' }}>
+                      <Text style={{ fontSize: 12, fontWeight: '800', color: currentVoteSupport >= PREMIER_VOTE_THRESHOLD ? '#2a7a3b' : '#A62121' }}>
                         {currentVoteSupport}% / 需 {PREMIER_VOTE_THRESHOLD}%
                       </Text>
                     </View>
-                    <View style={{ height: 8, backgroundColor: '#E0E0E0', borderRadius: 4 }}>
-                      <View style={{ width: `${Math.min(100, currentVoteSupport)}%`, height: 8, backgroundColor: currentVoteSupport >= PREMIER_VOTE_THRESHOLD ? '#2a7a3b' : '#A62121', borderRadius: 4 }} />
+                    <View style={{ height: 8, backgroundColor: '#EBEBEB', borderRadius: 4, overflow: 'hidden' }}>
+                      <View style={{
+                        width: `${Math.min(100, currentVoteSupport)}%`, height: 8, borderRadius: 4,
+                        backgroundColor: currentVoteSupport >= PREMIER_VOTE_THRESHOLD ? '#2a7a3b' : '#A62121',
+                      }} />
                     </View>
                     {currentVoteSupport >= PREMIER_VOTE_THRESHOLD && (
-                      <Text style={{ fontSize: 10, color: '#2a7a3b', fontWeight: '600' }}>✅ 投票通过！支持率达标，可申请晋升</Text>
+                      <Text style={{ fontSize: 10, color: '#2a7a3b', fontWeight: '700' }}>✅ 投票通过！支持率达标，可申请晋升</Text>
                     )}
                     {currentVoteSupport < PREMIER_VOTE_THRESHOLD && (
                       <Text style={{ fontSize: 10, color: '#A62121' }}>支持率不足，需提升上司好感度及政绩后重新发起投票</Text>
@@ -539,7 +666,10 @@ export default function PromotionScreen() {
                 <Pressable
                   onPress={handleLaunchVote}
                   disabled={!canLaunchVote}
-                  style={{ backgroundColor: !canLaunchVote ? '#aaa' : '#1D2D44', paddingVertical: 11, alignItems: 'center' }}
+                  style={{
+                    backgroundColor: !canLaunchVote ? '#C0C0BA' : '#1D2D44',
+                    paddingVertical: 12, alignItems: 'center', borderRadius: 8,
+                  }}
                 >
                   {isProcessing ? (
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -561,27 +691,38 @@ export default function PromotionScreen() {
 
             {/* 晋升总书记/主席 — 党代会选举支持率模块 */}
             {isChairmanPromotion && (
-              <View style={{ backgroundColor: '#fff', borderWidth: 1, borderColor: currentVoteSupport >= CHAIRMAN_VOTE_THRESHOLD ? '#2a7a3b' : '#8B1A1A', padding: 14, gap: 10 }}>
-                <Text style={{ fontSize: 11, color: '#8B1A1A', fontWeight: '700', letterSpacing: 2 }}>🏯 党代会选举（晋升总书记/主席专项）</Text>
+              <View style={{
+                backgroundColor: '#fff', borderRadius: 12,
+                borderWidth: 2,
+                borderColor: currentVoteSupport >= CHAIRMAN_VOTE_THRESHOLD ? '#2a7a3b' : '#8B1A1A',
+                padding: 16, gap: 10,
+                shadowColor: '#8B1A1A',
+                shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.12, shadowRadius: 8, elevation: 3,
+              }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  <Text style={{ fontSize: 16 }}>🏯</Text>
+                  <Text style={{ fontSize: 11, color: '#8B1A1A', fontWeight: '700', letterSpacing: 1.5, flex: 1 }}>党代会选举（总书记/主席专项）</Text>
+                </View>
                 <Text style={{ fontSize: 11, color: '#666', lineHeight: 17 }}>
                   晋升总书记/国家主席须经中共党代会全体代表投票选举，支持率须达{CHAIRMAN_VOTE_THRESHOLD}%以上。选举结果受政治局常委好感、派系格局及历史功绩综合影响。
                 </Text>
-                {/* 选举支持率进度条 */}
                 {currentVoteSupport > 0 && (
-                  <View style={{ gap: 4 }}>
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                  <View style={{ gap: 6 }}>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                       <Text style={{ fontSize: 10, color: '#888' }}>党代会支持率</Text>
-                      <Text style={{ fontSize: 10, fontWeight: '700', color: currentVoteSupport >= CHAIRMAN_VOTE_THRESHOLD ? '#2a7a3b' : '#8B1A1A' }}>
+                      <Text style={{ fontSize: 12, fontWeight: '800', color: currentVoteSupport >= CHAIRMAN_VOTE_THRESHOLD ? '#2a7a3b' : '#8B1A1A' }}>
                         {currentVoteSupport}% / 需 {CHAIRMAN_VOTE_THRESHOLD}%
                       </Text>
                     </View>
-                    <View style={{ height: 8, backgroundColor: '#E0E0E0', borderRadius: 4 }}>
-                      <View style={{ width: `${Math.min(100, currentVoteSupport)}%`, height: 8, backgroundColor: currentVoteSupport >= CHAIRMAN_VOTE_THRESHOLD ? '#2a7a3b' : '#8B1A1A', borderRadius: 4 }} />
+                    <View style={{ height: 8, backgroundColor: '#EBEBEB', borderRadius: 4, overflow: 'hidden' }}>
+                      <View style={{
+                        width: `${Math.min(100, currentVoteSupport)}%`, height: 8, borderRadius: 4,
+                        backgroundColor: currentVoteSupport >= CHAIRMAN_VOTE_THRESHOLD ? '#2a7a3b' : '#8B1A1A',
+                      }} />
                     </View>
-                    {currentVoteSupport >= CHAIRMAN_VOTE_THRESHOLD && (
-                      <Text style={{ fontSize: 10, color: '#2a7a3b', fontWeight: '600' }}>✅ 党代会选举通过！支持率达标，可就任最高领导职务</Text>
-                    )}
-                    {currentVoteSupport < CHAIRMAN_VOTE_THRESHOLD && (
+                    {currentVoteSupport >= CHAIRMAN_VOTE_THRESHOLD ? (
+                      <Text style={{ fontSize: 10, color: '#2a7a3b', fontWeight: '700' }}>✅ 党代会选举通过！支持率达标，可就任最高领导职务</Text>
+                    ) : (
                       <Text style={{ fontSize: 10, color: '#8B1A1A' }}>支持率不足，需巩固党内支持、提升政绩后重新发起选举</Text>
                     )}
                   </View>
@@ -589,7 +730,10 @@ export default function PromotionScreen() {
                 <Pressable
                   onPress={handleLaunchVote}
                   disabled={!canLaunchVote}
-                  style={{ backgroundColor: !canLaunchVote ? '#aaa' : '#8B1A1A', paddingVertical: 11, alignItems: 'center' }}
+                  style={{
+                    backgroundColor: !canLaunchVote ? '#C0C0BA' : '#8B1A1A',
+                    paddingVertical: 12, alignItems: 'center', borderRadius: 8,
+                  }}
                 >
                   {isProcessing ? (
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -614,20 +758,28 @@ export default function PromotionScreen() {
               <Pressable
                 onPress={handleConfirmPromotion}
                 disabled={isProcessing}
-                style={{ backgroundColor: isProcessing ? '#aaa' : '#A62121', paddingVertical: 16, alignItems: 'center' }}
+                style={{
+                  backgroundColor: isProcessing ? '#C0C0BA' : '#A62121',
+                  paddingVertical: 18, alignItems: 'center', borderRadius: 10,
+                  shadowColor: '#A62121', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.25, shadowRadius: 8, elevation: 4,
+                }}
               >
                 {isProcessing ? (
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                     <ActivityIndicator size="small" color="#fff" />
                     <Text style={{ color: '#fff', fontWeight: '700', fontSize: 15 }}>正在办理调令…</Text>
                   </View>
                 ) : (
-                  <Text style={{ color: '#fff', fontWeight: '700', fontSize: 16, letterSpacing: 2 }}>确认晋升</Text>
+                  <Text style={{ color: '#fff', fontWeight: '800', fontSize: 16, letterSpacing: 3 }}>确认晋升</Text>
                 )}
               </Pressable>
             ) : (
-              <View style={{ backgroundColor: '#EDEBE6', paddingVertical: 16, alignItems: 'center' }}>
-                <Text style={{ color: '#888', fontWeight: '700', fontSize: 14, letterSpacing: 1 }}>
+              <View style={{
+                backgroundColor: '#F0EEEA', borderRadius: 10,
+                paddingVertical: 16, alignItems: 'center',
+                borderWidth: 1, borderColor: '#E0DEDC',
+              }}>
+                <Text style={{ color: '#aaa', fontWeight: '700', fontSize: 14, letterSpacing: 1 }}>
                   {isChairmanPromotion && currentVoteSupport < CHAIRMAN_VOTE_THRESHOLD
                     ? (currentVoteSupport > 0 ? `党代会支持率 ${currentVoteSupport}%，未达 ${CHAIRMAN_VOTE_THRESHOLD}%` : '需先发起党代会全体选举')
                     : isPremierPromotion && currentVoteSupport < PREMIER_VOTE_THRESHOLD
@@ -640,9 +792,13 @@ export default function PromotionScreen() {
 
             <Pressable
               onPress={() => router.back()}
-              style={{ borderWidth: 1, borderColor: '#CCC', paddingVertical: 12, alignItems: 'center', backgroundColor: '#fff', marginBottom: 8 }}
+              style={{
+                borderRadius: 10, borderWidth: 1, borderColor: '#DDD',
+                paddingVertical: 14, alignItems: 'center',
+                backgroundColor: '#fff', marginBottom: 8,
+              }}
             >
-              <Text style={{ color: '#555', fontSize: 14 }}>返回</Text>
+              <Text style={{ color: '#666', fontSize: 14 }}>返回</Text>
             </Pressable>
           </>
         )}
@@ -652,13 +808,17 @@ export default function PromotionScreen() {
       {showFollowModal && (
         <View style={{
           position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
-          backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', alignItems: 'center', padding: 24,
+          backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'center', alignItems: 'center', padding: 24,
         }}>
-          <View style={{ backgroundColor: '#fff', width: '100%', borderWidth: 2, borderColor: '#A62121' }}>
+          <View style={{
+            backgroundColor: '#fff', width: '100%', borderRadius: 14,
+            overflow: 'hidden',
+            shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.2, shadowRadius: 20, elevation: 12,
+          }}>
             {/* 弹窗标题 */}
-            <View style={{ backgroundColor: '#A62121', paddingVertical: 12, paddingHorizontal: 16 }}>
-              <Text style={{ color: '#fff', fontWeight: '700', fontSize: 15, letterSpacing: 1 }}>📋 下属申请随同调任</Text>
-              <Text style={{ color: 'rgba(255,255,255,0.75)', fontSize: 11, marginTop: 2 }}>
+            <View style={{ backgroundColor: '#A62121', paddingVertical: 14, paddingHorizontal: 18 }}>
+              <Text style={{ color: '#fff', fontWeight: '800', fontSize: 15, letterSpacing: 0.8 }}>📋 下属申请随同调任</Text>
+              <Text style={{ color: 'rgba(255,255,255,0.75)', fontSize: 11, marginTop: 3 }}>
                 以下下属忠诚度较高，申请随您调任至 {pendingCity}
               </Text>
             </View>
@@ -667,12 +827,13 @@ export default function PromotionScreen() {
               {followCandidates.map(c => (
                 <View key={c.id} style={{
                   flexDirection: 'row', alignItems: 'center', gap: 10,
-                  borderWidth: 1, borderColor: followDecisions[c.id] ? '#A62121' : '#D9D9D9',
-                  backgroundColor: followDecisions[c.id] ? '#FFF5F5' : '#FAFAFA',
+                  borderRadius: 9, borderWidth: 1,
+                  borderColor: followDecisions[c.id] ? '#E8C5C5' : '#E8E8E2',
+                  backgroundColor: followDecisions[c.id] ? '#FFF5F5' : '#FAFAF8',
                   padding: 12,
                 }}>
                   <View style={{ flex: 1 }}>
-                    <Text style={{ fontSize: 14, fontWeight: '700', color: '#222' }}>{c.name}</Text>
+                    <Text style={{ fontSize: 14, fontWeight: '700', color: '#1A1A1A' }}>{c.name}</Text>
                     <Text style={{ fontSize: 11, color: '#888', marginTop: 2 }}>
                       {c.appointedRole ?? '下属'} · 忠诚度 {c.loyalty}
                     </Text>
@@ -680,13 +841,14 @@ export default function PromotionScreen() {
                   <Pressable
                     onPress={() => setFollowDecisions(prev => ({ ...prev, [c.id]: !prev[c.id] }))}
                     style={{
+                      borderRadius: 8,
                       borderWidth: 1,
-                      borderColor: followDecisions[c.id] ? '#A62121' : '#999',
-                      paddingHorizontal: 14, paddingVertical: 7,
+                      borderColor: followDecisions[c.id] ? '#A62121' : '#D0D0D0',
+                      paddingHorizontal: 14, paddingVertical: 8,
                       backgroundColor: followDecisions[c.id] ? '#A62121' : '#fff',
                     }}
                   >
-                    <Text style={{ color: followDecisions[c.id] ? '#fff' : '#555', fontSize: 12, fontWeight: '600' }}>
+                    <Text style={{ color: followDecisions[c.id] ? '#fff' : '#555', fontSize: 12, fontWeight: '700' }}>
                       {followDecisions[c.id] ? '✓ 同意' : '同意'}
                     </Text>
                   </Pressable>
@@ -697,7 +859,7 @@ export default function PromotionScreen() {
                 * 同意跟随的下属将随您一同调任，不同意者将留任原地或另行分配。
               </Text>
 
-              <View style={{ flexDirection: 'row', gap: 10, marginTop: 4 }}>
+              <View style={{ flexDirection: 'row', gap: 10, marginTop: 6 }}>
                 <Pressable
                   onPress={() => {
                     const none: Record<string, boolean> = {};
@@ -705,15 +867,23 @@ export default function PromotionScreen() {
                     setFollowDecisions(none);
                     void handleFollowConfirm();
                   }}
-                  style={{ flex: 1, borderWidth: 1, borderColor: '#999', paddingVertical: 12, alignItems: 'center', backgroundColor: '#fff' }}
+                  style={{
+                    flex: 1, borderRadius: 8,
+                    borderWidth: 1, borderColor: '#D0D0D0',
+                    paddingVertical: 12, alignItems: 'center', backgroundColor: '#fff',
+                  }}
                 >
-                  <Text style={{ color: '#555', fontSize: 13, fontWeight: '600' }}>全部婉拒</Text>
+                  <Text style={{ color: '#666', fontSize: 13, fontWeight: '600' }}>全部婉拒</Text>
                 </Pressable>
                 <Pressable
                   onPress={handleFollowConfirm}
-                  style={{ flex: 2, backgroundColor: '#A62121', paddingVertical: 12, alignItems: 'center' }}
+                  style={{
+                    flex: 2, backgroundColor: '#A62121', borderRadius: 8,
+                    paddingVertical: 12, alignItems: 'center',
+                    shadowColor: '#A62121', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.2, shadowRadius: 6, elevation: 3,
+                  }}
                 >
-                  <Text style={{ color: '#fff', fontSize: 13, fontWeight: '700', letterSpacing: 1 }}>确认并完成晋升</Text>
+                  <Text style={{ color: '#fff', fontSize: 13, fontWeight: '800', letterSpacing: 0.8 }}>确认并完成晋升</Text>
                 </Pressable>
               </View>
             </View>

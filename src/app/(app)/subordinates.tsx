@@ -588,59 +588,79 @@ export default function SubordinatesScreen() {
       <Pressable
         onPress={() => setSelectedSub(isExpanded ? null : item)}
         style={{
-          backgroundColor: isTransferred ? '#F4F4F0' : '#fff',
+          backgroundColor: isTransferred ? '#F7F6F2' : '#fff',
+          borderRadius: 10,
           borderWidth: 1,
-          borderColor: isExpanded ? '#1D2D44' : '#D9D9D9',
-          padding: 12,
+          borderColor: isExpanded ? '#1D2D44' : '#E8E8E2',
+          borderLeftWidth: isExpanded ? 4 : 1,
+          borderLeftColor: isExpanded ? '#1D2D44' : '#E8E8E2',
+          padding: 14,
           marginBottom: 8,
-          opacity: isTransferred ? 0.75 : 1,
+          opacity: isTransferred ? 0.72 : 1,
+          shadowColor: '#1D2D44',
+          shadowOffset: { width: 0, height: isExpanded ? 3 : 1 },
+          shadowOpacity: isExpanded ? 0.12 : 0.05,
+          shadowRadius: isExpanded ? 6 : 2,
+          elevation: isExpanded ? 3 : 1,
         }}
       >
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-        <View style={{
-          width: 44, height: 44, borderRadius: 22,
-          backgroundColor: avatarBg,
-          alignItems: 'center', justifyContent: 'center',
-          borderWidth: 2, borderColor: isExpanded ? '#fff' : 'rgba(255,255,255,0.25)',
-          overflow: 'hidden',
-        }}>
-          <Text style={{ fontSize: 22 }}>{avatarEmoji}</Text>
-        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 10 }}>
+          {/* 头像 */}
+          <View style={{
+            width: 46, height: 46, borderRadius: 23,
+            backgroundColor: avatarBg,
+            alignItems: 'center', justifyContent: 'center',
+            borderWidth: 2.5,
+            borderColor: isExpanded ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.35)',
+            shadowColor: avatarBg, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.4, shadowRadius: 4, elevation: 2,
+          }}>
+            <Text style={{ fontSize: 23 }}>{avatarEmoji}</Text>
+          </View>
           <View style={{ flex: 1 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-              <Text style={{ fontSize: 14, fontWeight: '700', color: '#222' }}>{item.name}</Text>
-              <Text style={{ fontSize: 10, color: '#888' }}>{item.gender}</Text>
-              <View style={{ backgroundColor: factionColor + '22', borderWidth: 1, borderColor: factionColor, paddingHorizontal: 5, paddingVertical: 1 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 3 }}>
+              <Text style={{ fontSize: 15, fontWeight: '700', color: '#1A1A1A', letterSpacing: 0.2 }}>{item.name}</Text>
+              <Text style={{ fontSize: 10, color: '#bbb' }}>{item.gender}</Text>
+              <View style={{
+                backgroundColor: factionColor + '18', borderWidth: 1, borderColor: factionColor + '50',
+                paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4,
+              }}>
                 <Text style={{ color: factionColor, fontSize: 9, fontWeight: '700' }}>{factionLabel}</Text>
               </View>
-              <View style={{ backgroundColor: '#E8F0F8', paddingHorizontal: 5, paddingVertical: 1 }}>
-                <Text style={{ fontSize: 9, color: '#1D2D44' }}>{levelName}</Text>
+              <View style={{
+                backgroundColor: '#EBF0F7', borderRadius: 4,
+                paddingHorizontal: 6, paddingVertical: 2,
+              }}>
+                <Text style={{ fontSize: 9, color: '#1D2D44', fontWeight: '600' }}>{levelName}</Text>
               </View>
               {currentWork && !isTransferred && (
-                <View style={{ backgroundColor: '#2a7a3b', paddingHorizontal: 5, paddingVertical: 1 }}>
-                  <Text style={{ color: '#fff', fontSize: 9 }}>执行：{currentWork}</Text>
+                <View style={{ backgroundColor: '#2a7a3b', borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2 }}>
+                  <Text style={{ color: '#fff', fontSize: 9, fontWeight: '600' }}>执行：{currentWork}</Text>
                 </View>
               )}
               {isTransferred && (
-                <View style={{ backgroundColor: '#888', paddingHorizontal: 5, paddingVertical: 1 }}>
+                <View style={{ backgroundColor: '#888', borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2 }}>
                   <Text style={{ color: '#fff', fontSize: 9 }}>已调任{item.transferredCity}</Text>
                 </View>
               )}
             </View>
-            <Text style={{ fontSize: 11, color: '#888', marginTop: 1 }}>{item.position}</Text>
+            <Text style={{ fontSize: 11, color: '#999' }}>{item.position}</Text>
           </View>
-          <View style={{ alignItems: 'flex-end', gap: 3 }}>
+          <View style={{ alignItems: 'flex-end', gap: 4 }}>
             {item.isAppointed && item.appointedRole && (
               <View style={{
                 backgroundColor: item.deptPosition === 'head' ? '#1D2D44' : '#2a5a3e',
-                paddingHorizontal: 6, paddingVertical: 2,
+                borderRadius: 5, paddingHorizontal: 7, paddingVertical: 3,
               }}>
-                <Text style={{ color: '#fff', fontSize: 9 }}>{item.appointedRole}</Text>
+                <Text style={{ color: '#fff', fontSize: 9, fontWeight: '700' }}>{item.appointedRole}</Text>
               </View>
             )}
             {needsAssess && !isTransferred && (
-              <View style={{ backgroundColor: '#fff3cd', borderWidth: 1, borderColor: '#A62121', paddingHorizontal: 5, paddingVertical: 1 }}>
-                <Text style={{ color: '#A62121', fontSize: 9 }}>待考评</Text>
+              <View style={{
+                backgroundColor: '#FFF8E8', borderRadius: 5,
+                borderWidth: 1, borderColor: '#E6C97A',
+                paddingHorizontal: 6, paddingVertical: 2,
+              }}>
+                <Text style={{ color: '#7d4e00', fontSize: 9, fontWeight: '700' }}>待考评</Text>
               </View>
             )}
           </View>
@@ -754,27 +774,36 @@ export default function SubordinatesScreen() {
               </Pressable>
             </View>
 
-            {/* ── 分配工作面板 ── */}
             {panelMode === 'work' && (
-              <View style={{ backgroundColor: '#F0F4F8', borderWidth: 1, borderColor: '#1D2D44', padding: 10, gap: 6 }}>
-                <Text style={{ fontSize: 10, color: '#1D2D44', fontWeight: '700', letterSpacing: 1, marginBottom: 4 }}>📋 选择工作任务</Text>
+              <View style={{
+                backgroundColor: '#EBF0F7', borderRadius: 10,
+                borderWidth: 1, borderColor: '#C0D0E8', padding: 12, gap: 6,
+              }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                  <View style={{ width: 3, height: 12, backgroundColor: '#1D2D44', borderRadius: 2 }} />
+                  <Text style={{ fontSize: 10, color: '#1D2D44', fontWeight: '700', letterSpacing: 0.8 }}>选择工作任务</Text>
+                </View>
                 {WORK_TASKS.map(task => (
                   <Pressable
                     key={task.label}
                     onPress={() => void handleAssignWork(item, task)}
-                    style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff', borderWidth: 1, borderColor: '#D9D9D9', padding: 8, gap: 8 }}
+                    style={{
+                      flexDirection: 'row', alignItems: 'center',
+                      backgroundColor: '#fff', borderRadius: 8,
+                      borderWidth: 1, borderColor: '#DDEAF8', padding: 10, gap: 8,
+                    }}
                   >
                     <View style={{ flex: 1 }}>
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                        <Text style={{ fontSize: 12, fontWeight: '700', color: '#222' }}>{task.label}</Text>
-                        <View style={{ backgroundColor: '#1D2D44', paddingHorizontal: 4, paddingVertical: 1 }}>
-                          <Text style={{ color: '#fff', fontSize: 8 }}>{task.tag}</Text>
+                        <Text style={{ fontSize: 12, fontWeight: '700', color: '#1A1A1A' }}>{task.label}</Text>
+                        <View style={{ backgroundColor: '#1D2D44', borderRadius: 3, paddingHorizontal: 5, paddingVertical: 1 }}>
+                          <Text style={{ color: '#fff', fontSize: 8, fontWeight: '600' }}>{task.tag}</Text>
                         </View>
-                        <Text style={{ fontSize: 10, color: '#2a7a3b', fontWeight: '600' }}>政绩+{task.meritReward}</Text>
+                        <Text style={{ fontSize: 10, color: '#2a7a3b', fontWeight: '700' }}>+{task.meritReward}</Text>
                       </View>
-                      <Text style={{ fontSize: 10, color: '#888', marginTop: 2 }}>{task.desc}</Text>
+                      <Text style={{ fontSize: 10, color: '#888', marginTop: 2, lineHeight: 14 }}>{task.desc}</Text>
                     </View>
-                    <View style={{ backgroundColor: '#2a7a3b', paddingHorizontal: 8, paddingVertical: 4 }}>
+                    <View style={{ backgroundColor: '#2a7a3b', borderRadius: 6, paddingHorizontal: 10, paddingVertical: 5 }}>
                       <Text style={{ color: '#fff', fontSize: 10, fontWeight: '700' }}>分配</Text>
                     </View>
                   </Pressable>
@@ -784,27 +813,43 @@ export default function SubordinatesScreen() {
 
             {/* ── 年度考评面板 ── */}
             {panelMode === 'review' && (
-              <View style={{ backgroundColor: '#FFF5F5', borderWidth: 1, borderColor: '#A62121', padding: 10, gap: 6 }}>
-                <Text style={{ fontSize: 10, color: '#A62121', fontWeight: '700', letterSpacing: 1, marginBottom: 4 }}>🏆 年度考评评级</Text>
+              <View style={{
+                backgroundColor: '#FFF5F5', borderRadius: 10,
+                borderWidth: 1, borderColor: '#E8C5C5', padding: 12, gap: 6,
+              }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                  <View style={{ width: 3, height: 12, backgroundColor: '#A62121', borderRadius: 2 }} />
+                  <Text style={{ fontSize: 10, color: '#A62121', fontWeight: '700', letterSpacing: 0.8 }}>年度考评评级</Text>
+                </View>
                 {reviewingId === item.id ? (
-                  <ActivityIndicator size="small" color="#C82829" />
+                  <View style={{ alignItems: 'center', paddingVertical: 12 }}>
+                    <ActivityIndicator size="small" color="#A62121" />
+                  </View>
                 ) : (
                   ANNUAL_GRADES.map(grade => (
                     <Pressable
                       key={grade.label}
                       onPress={() => void handleAnnualReview(item, grade)}
-                      style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff', borderWidth: 1, borderColor: grade.color + '66', padding: 8, gap: 8 }}
+                      style={{
+                        flexDirection: 'row', alignItems: 'center',
+                        backgroundColor: '#fff', borderRadius: 8,
+                        borderWidth: 1, borderColor: grade.color + '44', padding: 10, gap: 10,
+                      }}
                     >
-                      <View style={{ backgroundColor: grade.color, paddingHorizontal: 8, paddingVertical: 3, minWidth: 52, alignItems: 'center' }}>
-                        <Text style={{ color: '#fff', fontSize: 11, fontWeight: '700' }}>{grade.label}</Text>
+                      <View style={{
+                        backgroundColor: grade.color, borderRadius: 6,
+                        paddingHorizontal: 10, paddingVertical: 5,
+                        minWidth: 56, alignItems: 'center',
+                      }}>
+                        <Text style={{ color: '#fff', fontSize: 11, fontWeight: '800' }}>{grade.label}</Text>
                       </View>
                       <View style={{ flex: 1 }}>
-                        <Text style={{ fontSize: 10, color: '#555' }}>{grade.desc}</Text>
-                        <View style={{ flexDirection: 'row', gap: 8, marginTop: 3 }}>
-                          {grade.meritGain > 0 && <Text style={{ fontSize: 9, color: '#2a7a3b' }}>政绩+{grade.meritGain}</Text>}
-                          {grade.abilityDelta !== 0 && <Text style={{ fontSize: 9, color: grade.abilityDelta > 0 ? '#2a7a3b' : '#A62121' }}>能力{grade.abilityDelta > 0 ? '+' : ''}{grade.abilityDelta}</Text>}
-                          {grade.loyaltyDelta !== 0 && <Text style={{ fontSize: 9, color: grade.loyaltyDelta > 0 ? '#2a7a3b' : '#A62121' }}>忠诚{grade.loyaltyDelta > 0 ? '+' : ''}{grade.loyaltyDelta}</Text>}
-                          {grade.expDelta > 0 && <Text style={{ fontSize: 9, color: '#1D2D44' }}>经验+{grade.expDelta}</Text>}
+                        <Text style={{ fontSize: 10, color: '#555', lineHeight: 15 }}>{grade.desc}</Text>
+                        <View style={{ flexDirection: 'row', gap: 8, marginTop: 4, flexWrap: 'wrap' }}>
+                          {grade.meritGain > 0 && <Text style={{ fontSize: 9, color: '#2a7a3b', fontWeight: '700' }}>政绩+{grade.meritGain}</Text>}
+                          {grade.abilityDelta !== 0 && <Text style={{ fontSize: 9, color: grade.abilityDelta > 0 ? '#2a7a3b' : '#A62121', fontWeight: '600' }}>能力{grade.abilityDelta > 0 ? '+' : ''}{grade.abilityDelta}</Text>}
+                          {grade.loyaltyDelta !== 0 && <Text style={{ fontSize: 9, color: grade.loyaltyDelta > 0 ? '#2a7a3b' : '#A62121', fontWeight: '600' }}>忠诚{grade.loyaltyDelta > 0 ? '+' : ''}{grade.loyaltyDelta}</Text>}
+                          {grade.expDelta > 0 && <Text style={{ fontSize: 9, color: '#1D2D44', fontWeight: '600' }}>经验+{grade.expDelta}</Text>}
                         </View>
                       </View>
                     </Pressable>
@@ -850,62 +895,99 @@ export default function SubordinatesScreen() {
       ) : (
         <>
           {/* 顶栏 */}
-          <View style={{ backgroundColor: '#1D2D44', paddingTop: 52, paddingBottom: 12, paddingHorizontal: 16 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-              <Pressable onPress={() => router.back()}>
-                <Text style={{ color: '#ccc', fontSize: 22, marginRight: 4 }}>‹</Text>
+          <View style={{
+            backgroundColor: '#1D2D44',
+            paddingTop: 52, paddingBottom: 14, paddingHorizontal: 16,
+            borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.10)',
+            shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.16, shadowRadius: 8, elevation: 5,
+          }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 }}>
+              <Pressable onPress={() => router.back()} style={{
+                width: 32, height: 32, borderRadius: 16,
+                backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)',
+                alignItems: 'center', justifyContent: 'center',
+              }}>
+                <Text style={{ color: '#fff', fontSize: 20, lineHeight: 24, marginTop: -1 }}>‹</Text>
               </Pressable>
               <View style={{ flex: 1 }}>
-                <Text style={{ color: '#a0b4cc', fontSize: 10, letterSpacing: 1 }}>{save?.rankName} · {save?.cityName}</Text>
-                <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700', letterSpacing: 1 }}>下属管理</Text>
+                <Text style={{ color: 'rgba(255,255,255,0.45)', fontSize: 9, letterSpacing: 2, textTransform: 'uppercase' }}>人事管理</Text>
+                <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700', letterSpacing: 0.8 }}>下属管理</Text>
+                <Text style={{ color: 'rgba(255,255,255,0.5)', fontSize: 9, marginTop: 1 }}>{save?.rankName} · {save?.cityName}</Text>
               </View>
-              <Text style={{ color: '#a0b4cc', fontSize: 11 }}>在职{totalCount}人</Text>
-              <Text style={{ color: '#a0b4cc', fontSize: 11 }}>任命{appointedCount}</Text>
-              <Text style={{ color: '#a0b4cc', fontSize: 11 }}>调任{transferredCount}</Text>
+              <View style={{ gap: 3, alignItems: 'flex-end' }}>
+                <Text style={{ color: 'rgba(255,255,255,0.6)', fontSize: 10 }}>在职 <Text style={{ color: '#fff', fontWeight: '700' }}>{totalCount}</Text></Text>
+                <Text style={{ color: 'rgba(255,255,255,0.6)', fontSize: 10 }}>任命 <Text style={{ color: '#FFD700', fontWeight: '700' }}>{appointedCount}</Text></Text>
+              </View>
             </View>
             {/* 一键操作行 */}
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <Pressable
                 onPress={() => void handleAutoAssign()}
                 disabled={batchLoading}
-                style={{ flex: 1, backgroundColor: '#15263d', borderWidth: 1, borderColor: '#a0b4cc', paddingVertical: 8, alignItems: 'center' }}
+                style={{
+                  flex: 1, backgroundColor: 'rgba(255,255,255,0.10)',
+                  borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)',
+                  paddingVertical: 9, alignItems: 'center', borderRadius: 8,
+                }}
               >
                 <Text style={{ color: '#fff', fontSize: 11, fontWeight: '700' }}>⚡ 一键分配岗位</Text>
               </Pressable>
               <Pressable
                 onPress={() => void handleBatchAssess()}
                 disabled={batchLoading}
-                style={{ flex: 1, backgroundColor: '#A62121', paddingVertical: 8, alignItems: 'center' }}
+                style={{
+                  flex: 1, backgroundColor: '#A62121',
+                  paddingVertical: 9, alignItems: 'center', borderRadius: 8,
+                }}
               >
                 <Text style={{ color: '#fff', fontSize: 11, fontWeight: '700' }}>📋 一键考评</Text>
               </Pressable>
             </View>
-            {batchLoading && <ActivityIndicator size="small" color="#a0b4cc" style={{ marginTop: 6 }} />}
+            {batchLoading && <ActivityIndicator size="small" color="#a0b4cc" style={{ marginTop: 8 }} />}
           </View>
 
       {/* Tab */}
-      <View style={{ flexDirection: 'row', backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#D9D9D9' }}>
+      <View style={{
+        flexDirection: 'row', backgroundColor: '#fff',
+        borderBottomWidth: 1, borderBottomColor: '#EBEBEB',
+        paddingHorizontal: 4,
+      }}>
         {([['all', '全部在职'], ['appointed', '已任命'], ['transferred', '调任']] as [Tab, string][]).map(([t, label]) => (
           <Pressable
             key={t}
             onPress={() => setTab(t)}
-            style={{ flex: 1, paddingVertical: 10, alignItems: 'center', borderBottomWidth: 2, borderBottomColor: tab === t ? '#1D2D44' : 'transparent' }}
+            style={{
+              flex: 1, paddingVertical: 13, alignItems: 'center',
+              borderBottomWidth: 3,
+              borderBottomColor: tab === t ? '#1D2D44' : 'transparent',
+            }}
           >
-            <Text style={{ fontSize: 13, color: tab === t ? '#1D2D44' : '#888', fontWeight: tab === t ? '700' : '400' }}>{label}</Text>
+            <Text style={{
+              fontSize: 13, fontWeight: '700', letterSpacing: 0.3,
+              color: tab === t ? '#1D2D44' : '#999',
+            }}>{label}</Text>
           </Pressable>
         ))}
       </View>
 
       {/* 反馈条 */}
       {feedback ? (
-        <View style={{ backgroundColor: '#e8f5e9', borderBottomWidth: 1, borderBottomColor: '#c8e6c9', padding: 10 }}>
-          <Text style={{ color: '#2a7a3b', fontSize: 12, fontWeight: '600' }}>{feedback}</Text>
+        <View style={{
+          backgroundColor: '#E8F5E9', borderBottomWidth: 1, borderBottomColor: '#C8E6C9',
+          paddingHorizontal: 16, paddingVertical: 10,
+          flexDirection: 'row', alignItems: 'center', gap: 8,
+        }}>
+          <Text style={{ fontSize: 14 }}>✅</Text>
+          <Text style={{ color: '#2a7a3b', fontSize: 12, fontWeight: '600', flex: 1 }}>{feedback}</Text>
         </View>
       ) : null}
 
       {loading ? (
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <ActivityIndicator size="large" color="#C82829" />
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 }}>
+          <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: '#EBF0F7', alignItems: 'center', justifyContent: 'center' }}>
+            <ActivityIndicator size="small" color="#1D2D44" />
+          </View>
+          <Text style={{ color: '#aaa', fontSize: 13 }}>加载下属数据…</Text>
         </View>
       ) : (
         <FlatList

@@ -1,10 +1,10 @@
 /**
- * NavCard — 功能入口宫格卡片 v3
- * 使用统一设计令牌，提升视觉精致度
+ * NavCard — 功能入口宫格卡片 v4
+ * 精致图标区 + accent 深色 + 微交互 + badge
  */
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { C, F, S, R } from '@/lib/ds';
+import { C, F, S, R, SHADOW } from '@/lib/ds';
 
 interface NavCardProps {
   label: string;
@@ -29,19 +29,19 @@ export const NavCard = React.memo(function NavCard({
   if (locked) {
     return (
       <View style={{
-        flex: 1, minHeight: 76,
+        flex: 1, minHeight: 82,
         alignItems: 'center', justifyContent: 'center',
         borderWidth: 1, borderColor: C.borderLight, borderStyle: 'dashed',
-        backgroundColor: C.bgDeep, opacity: 0.5,
-        padding: S.sm, borderRadius: R.sm,
+        backgroundColor: C.bgDeep, opacity: 0.45,
+        padding: S.sm, borderRadius: R.md,
       }}>
         <View style={{
-          width: 34, height: 34, borderRadius: R.sm,
+          width: 36, height: 36, borderRadius: R.sm,
           backgroundColor: C.divider,
           alignItems: 'center', justifyContent: 'center',
           marginBottom: S.xs,
         }}>
-          <Text style={{ fontSize: 17, opacity: 0.4 }}>{icon}</Text>
+          <Text style={{ fontSize: 18, opacity: 0.35 }}>{icon}</Text>
         </View>
         <Text style={{ fontSize: F.sm, color: C.textHint, fontWeight: F.medium }}>{label}</Text>
         {unlockLevel !== undefined && (
@@ -53,10 +53,9 @@ export const NavCard = React.memo(function NavCard({
 
   // ── 正常态 ────────────────────────────────────────────────
   const bgColor    = accent ? C.navy     : C.card;
-  const rimColor   = accent ? C.primary  : C.border;
   const labelColor = accent ? '#E8F0FB'  : C.text;
   const descColor  = accent ? 'rgba(232,240,251,0.55)' : C.textMuted;
-  const iconBg     = accent ? 'rgba(255,255,255,0.10)' : C.navyPale;
+  const iconBg     = accent ? 'rgba(255,255,255,0.12)' : C.navyPale;
 
   const [pressed, setPressed] = useState(false);
 
@@ -67,28 +66,31 @@ export const NavCard = React.memo(function NavCard({
       onPressOut={() => setPressed(false)}
       style={{
         flex: 1,
-        minHeight: 76,
+        minHeight: 82,
         backgroundColor: bgColor,
         borderWidth: 1,
-        borderColor: accent ? C.navyDark : C.borderLight,
-        borderRadius: R.sm,
-        borderBottomWidth: 2,
-        borderBottomColor: rimColor,
+        borderColor: accent ? C.navyMid : C.borderLight,
+        borderRadius: R.md,
+        borderBottomWidth: 3,
+        borderBottomColor: accent ? C.primary : C.border,
         padding: S.sm,
         alignItems: 'center',
         justifyContent: 'center',
         position: 'relative',
-        opacity: pressed ? 0.75 : 1,
+        opacity: pressed ? 0.72 : 1,
+        ...SHADOW.sm,
       }}
     >
       {/* 图标框 */}
       <View style={{
-        width: 34, height: 34, borderRadius: R.sm,
+        width: 36, height: 36, borderRadius: R.sm,
         backgroundColor: iconBg,
         alignItems: 'center', justifyContent: 'center',
-        marginBottom: S.xs,
+        marginBottom: S.xs + 1,
+        borderWidth: accent ? 0 : 1,
+        borderColor: C.borderLight,
       }}>
-        <Text style={{ fontSize: 18 }}>{icon}</Text>
+        <Text style={{ fontSize: 19 }}>{icon}</Text>
       </View>
 
       {/* 标签 */}
@@ -97,7 +99,7 @@ export const NavCard = React.memo(function NavCard({
         color: labelColor,
         textAlign: 'center',
         letterSpacing: 0.3,
-        lineHeight: 13,
+        lineHeight: 14,
       }}>{label}</Text>
 
       {/* 可选描述 */}
@@ -105,23 +107,23 @@ export const NavCard = React.memo(function NavCard({
         <Text style={{
           fontSize: F.xs, color: descColor,
           textAlign: 'center', marginTop: 2,
-          lineHeight: 11,
+          lineHeight: 12,
         }} numberOfLines={1}>{desc}</Text>
       )}
 
       {/* Badge */}
       {badge !== undefined && badge > 0 && (
         <View style={{
-          position: 'absolute', top: 5, right: 5,
+          position: 'absolute', top: 6, right: 6,
           backgroundColor: C.primary,
-          minWidth: 16, height: 16,
+          minWidth: 17, height: 17,
           alignItems: 'center', justifyContent: 'center',
           paddingHorizontal: 3,
-          borderRadius: R.xs,
-          borderWidth: 1,
+          borderRadius: R.full,
+          borderWidth: 1.5,
           borderColor: bgColor,
         }}>
-          <Text style={{ color: '#fff', fontSize: F.xs, fontWeight: F.black, lineHeight: 14 }}>
+          <Text style={{ color: '#fff', fontSize: F.xs - 1, fontWeight: F.black, lineHeight: 15 }}>
             {badge > 99 ? '99+' : badge}
           </Text>
         </View>
@@ -136,7 +138,7 @@ export function SectionHeader({ label, accent = false }: { label: string; accent
   return (
     <View style={{ marginBottom: S.sm, marginTop: S.xs }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.sm }}>
-        <View style={{ width: 3, height: 12, backgroundColor: color, borderRadius: R.xs }} />
+        <View style={{ width: 3, height: 14, backgroundColor: color, borderRadius: R.full }} />
         <Text style={{
           fontSize: F.xs, fontWeight: F.bold,
           letterSpacing: F.widest, color,

@@ -156,73 +156,103 @@ export default function TasksScreen() {
     return (
       <View key={task.id} style={{
         backgroundColor: '#fff',
+        borderRadius: 10,
         borderWidth: 1,
-        borderColor: urgent ? '#FFCDD2' : '#E0E0E0',
-        borderLeftWidth: urgent ? 3 : 1,
-        borderLeftColor: urgent ? '#A62121' : '#E0E0E0',
-        padding: 13,
+        borderColor: urgent ? '#FFCDD2' : '#E8E8E2',
+        borderLeftWidth: 4,
+        borderLeftColor: urgent ? '#A62121' : canComplete ? '#2a7a3b' : '#1D2D44',
+        padding: 14,
         marginBottom: 10,
+        shadowColor: '#1D2D44',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.07,
+        shadowRadius: 4,
+        elevation: 2,
       }}>
         {/* 顶部标签行 */}
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 }}>
-          <View style={{ borderWidth: 1, borderColor: '#1D2D44', paddingHorizontal: 5, paddingVertical: 1 }}>
-            <Text style={{ fontSize: 9, color: '#1D2D44', fontWeight: '600' }}>{TASK_TYPE_LABEL[task.taskType] ?? task.taskType}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginBottom: 8, flexWrap: 'wrap' }}>
+          <View style={{
+            backgroundColor: '#1D2D44' + '18', borderWidth: 1, borderColor: '#1D2D44' + '40',
+            paddingHorizontal: 7, paddingVertical: 3, borderRadius: 4,
+          }}>
+            <Text style={{ fontSize: 9, color: '#1D2D44', fontWeight: '700', letterSpacing: 0.4 }}>{TASK_TYPE_LABEL[task.taskType] ?? task.taskType}</Text>
           </View>
           {urgent && (
-            <View style={{ backgroundColor: '#A62121', paddingHorizontal: 6, paddingVertical: 1 }}>
-              <Text style={{ fontSize: 9, color: '#fff', fontWeight: '700' }}>紧急</Text>
+            <View style={{ backgroundColor: '#A62121', paddingHorizontal: 7, paddingVertical: 3, borderRadius: 4 }}>
+              <Text style={{ fontSize: 9, color: '#fff', fontWeight: '700', letterSpacing: 0.4 }}>紧急</Text>
+            </View>
+          )}
+          {canComplete && (
+            <View style={{ backgroundColor: '#2a7a3b', paddingHorizontal: 7, paddingVertical: 3, borderRadius: 4 }}>
+              <Text style={{ fontSize: 9, color: '#fff', fontWeight: '700', letterSpacing: 0.4 }}>可领取</Text>
             </View>
           )}
           {task.isPostponed && (
-            <View style={{ borderWidth: 1, borderColor: '#e67e22', paddingHorizontal: 5, paddingVertical: 1 }}>
-              <Text style={{ fontSize: 9, color: '#e67e22' }}>已申请延期</Text>
+            <View style={{
+              borderWidth: 1, borderColor: '#e67e22' + '60', backgroundColor: '#e67e22' + '15',
+              paddingHorizontal: 7, paddingVertical: 3, borderRadius: 4,
+            }}>
+              <Text style={{ fontSize: 9, color: '#e67e22', fontWeight: '600' }}>已申请延期</Text>
             </View>
           )}
           <Text style={{ fontSize: 10, color: remainDays < 90 ? '#A62121' : '#aaa', marginLeft: 'auto' }}>
-            截止：{gameDaysToDate(task.deadlineDays)}（剩{remainDays}天）
+            剩 {remainDays} 天
           </Text>
         </View>
 
-        <Text style={{ fontSize: 14, fontWeight: '700', color: '#222', marginBottom: 3 }}>{task.title}</Text>
-        <Text style={{ fontSize: 11, color: '#666', lineHeight: 17, marginBottom: 8 }}>{task.description}</Text>
+        <Text style={{ fontSize: 14, fontWeight: '700', color: '#1A1A1A', marginBottom: 4, letterSpacing: 0.2 }}>{task.title}</Text>
+        <Text style={{ fontSize: 11, color: '#666', lineHeight: 18, marginBottom: 10 }}>{task.description}</Text>
 
-        {/* 进度条（颜色编码） */}
-        <View style={{ marginBottom: 8 }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 3 }}>
-            <Text style={{ fontSize: 10, color: '#888' }}>完成进度</Text>
-            <Text style={{ fontSize: 10, color: barColor, fontWeight: '700', fontVariant: ['tabular-nums'] }}>
-              {rawProgress.toFixed(0)} / {task.targetValue} ({pctNum}%)
+        {/* 进度条 */}
+        <View style={{ marginBottom: 10 }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 5 }}>
+            <Text style={{ fontSize: 10, color: '#999' }}>完成进度</Text>
+            <Text style={{ fontSize: 11, color: barColor, fontWeight: '700', fontVariant: ['tabular-nums'] }}>
+              {rawProgress.toFixed(0)} / {task.targetValue}
+              <Text style={{ fontSize: 10, color: barColor + 'CC' }}>  {pctNum}%</Text>
             </Text>
           </View>
-          <View style={{ height: 5, backgroundColor: '#EDEBE6' }}>
-            <View style={{ height: 5, width: `${pctNum}%`, backgroundColor: barColor }} />
+          <View style={{ height: 6, backgroundColor: '#EDEBE6', borderRadius: 3, overflow: 'hidden' }}>
+            <View style={{ height: 6, width: `${pctNum}%` as `${number}%`, backgroundColor: barColor, borderRadius: 3 }} />
           </View>
         </View>
 
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <View>
-            <Text style={{ fontSize: 10, color: '#888' }}>奖励：政绩 <Text style={{ color: '#A62121', fontWeight: '600' }}>+{task.rewardMerit}</Text>  好感 <Text style={{ color: '#1D2D44', fontWeight: '600' }}>+{task.rewardFavor}</Text></Text>
+        {/* 奖励 + 操作行 */}
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+          <View style={{
+            flexDirection: 'row', gap: 10, flex: 1,
+            backgroundColor: '#F7F6F2', borderRadius: 6, paddingHorizontal: 10, paddingVertical: 6,
+          }}>
+            <Text style={{ fontSize: 10, color: '#888' }}>
+              政绩 <Text style={{ color: '#A62121', fontWeight: '700' }}>+{task.rewardMerit}</Text>
+            </Text>
+            <Text style={{ fontSize: 10, color: '#888' }}>
+              好感 <Text style={{ color: '#1D2D44', fontWeight: '700' }}>+{task.rewardFavor}</Text>
+            </Text>
           </View>
           <View style={{ flexDirection: 'row', gap: 6 }}>
-            {/* 申请减负按钮 */}
             <Pressable
               onPress={() => void handlePostpone(task)}
               disabled={task.isPostponed || postponingId === task.id}
               style={{
-                paddingHorizontal: 10, paddingVertical: 6,
-                borderWidth: 1, borderColor: task.isPostponed ? '#CCC' : '#e67e22',
-                backgroundColor: '#fff',
+                paddingHorizontal: 10, paddingVertical: 7,
+                borderWidth: 1, borderRadius: 6,
+                borderColor: task.isPostponed ? '#DDD' : '#e67e22',
+                backgroundColor: task.isPostponed ? '#F7F6F2' : '#fff',
               }}
             >
               <Text style={{ fontSize: 10, color: task.isPostponed ? '#CCC' : '#e67e22', fontWeight: '600' }}>
-                {postponingId === task.id ? '...' : task.isPostponed ? '已延期' : '申请减负-10政'}
+                {postponingId === task.id ? '…' : task.isPostponed ? '已延期' : '减负-10'}
               </Text>
             </Pressable>
             <Pressable
               onPress={() => void handleComplete(task)}
-              style={{ paddingHorizontal: 12, paddingVertical: 6, backgroundColor: canComplete ? '#2a7a3b' : '#CCC' }}
+              style={{
+                paddingHorizontal: 14, paddingVertical: 7, borderRadius: 6,
+                backgroundColor: canComplete ? '#2a7a3b' : '#D0CEC9',
+              }}
             >
-              <Text style={{ color: '#fff', fontSize: 11, fontWeight: '700' }}>
+              <Text style={{ color: '#fff', fontSize: 11, fontWeight: '700', letterSpacing: 0.5 }}>
                 {canComplete ? '领取奖励' : '未达成'}
               </Text>
             </Pressable>
@@ -238,36 +268,59 @@ export default function TasksScreen() {
     <View style={{ flex: 1, backgroundColor: '#F4F4F0' }}>
       <StatusBar style="light" backgroundColor="#1D2D44" />
 
-      <View style={{ backgroundColor: '#1D2D44', paddingTop: 52, paddingBottom: 12, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <Pressable onPress={() => router.back()} style={{ marginRight: 12 }}>
-            <Text style={{ color: '#ccc', fontSize: 22 }}>‹</Text>
+      {/* 页头 */}
+      <View style={{
+        backgroundColor: '#1D2D44',
+        paddingTop: 52, paddingBottom: 14, paddingHorizontal: 16,
+        flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+        borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.10)',
+        shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.14, shadowRadius: 8, elevation: 4,
+      }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <Pressable onPress={() => router.back()} style={{
+            width: 32, height: 32, borderRadius: 16,
+            backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)',
+            alignItems: 'center', justifyContent: 'center',
+          }}>
+            <Text style={{ color: '#fff', fontSize: 20, lineHeight: 24, marginTop: -1 }}>‹</Text>
           </Pressable>
           <View>
-            <Text style={{ color: '#a0b4cc', fontSize: 10, letterSpacing: 2 }}>TASKS</Text>
-            <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700', letterSpacing: 1 }}>上司任务</Text>
+            <Text style={{ color: 'rgba(255,255,255,0.45)', fontSize: 9, letterSpacing: 2, textTransform: 'uppercase' }}>TASKS</Text>
+            <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700', letterSpacing: 0.8 }}>上司任务</Text>
           </View>
         </View>
-        <View style={{ alignItems: 'flex-end', gap: 2 }}>
-          <Text style={{ color: '#a0b4cc', fontSize: 10 }}>{save?.rankName}</Text>
-          <Pressable onPress={() => void handleRequestNewTask()} style={{ opacity: 1 }}>
-            <Text style={{ color: '#ffcdd2', fontSize: 12 }}>申请新任务</Text>
+        <View style={{ alignItems: 'flex-end', gap: 4 }}>
+          <Text style={{ color: 'rgba(255,255,255,0.45)', fontSize: 9 }}>{save?.rankName}</Text>
+          <Pressable onPress={() => void handleRequestNewTask()} style={{
+            backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 6,
+            paddingHorizontal: 10, paddingVertical: 5,
+            borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)',
+          }}>
+            <Text style={{ color: '#ffcdd2', fontSize: 11, fontWeight: '600' }}>+ 申请新任务</Text>
           </Pressable>
         </View>
       </View>
 
       {/* 三上司好感度概览 */}
       {save && (
-        <View style={{ backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#D9D9D9', padding: 10, flexDirection: 'row', gap: 0 }}>
+        <View style={{
+          backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#EBEBEB',
+          paddingHorizontal: 4, paddingVertical: 8, flexDirection: 'row',
+        }}>
           {[1, 2, 3].map(level => {
             const info = getBossLevelInfo(level, save);
+            const fc = info.favor >= 60 ? '#2a7a3b' : info.favor >= 40 ? '#e67e22' : '#A62121';
             return (
-              <View key={level} style={{ flex: 1, alignItems: 'center', borderRightWidth: level < 3 ? 1 : 0, borderRightColor: '#EEE' }}>
-                <Text style={{ fontSize: 9, color: '#888', marginBottom: 2 }}>{info.label}</Text>
-                <Text style={{ fontSize: 11, color: info.color, fontWeight: '700' }}>{info.name}</Text>
-                <Text style={{ fontSize: 13, color: info.favor >= 60 ? '#2a7a3b' : info.favor >= 40 ? '#e67e22' : '#A62121', fontWeight: '700', fontVariant: ['tabular-nums'], marginTop: 1 }}>
-                  {info.favor}
-                </Text>
+              <View key={level} style={{
+                flex: 1, alignItems: 'center', paddingVertical: 4,
+                borderRightWidth: level < 3 ? 1 : 0, borderRightColor: '#F0F0F0',
+              }}>
+                <Text style={{ fontSize: 9, color: '#aaa', marginBottom: 2, letterSpacing: 0.5 }}>{info.label}</Text>
+                <Text style={{ fontSize: 11, color: info.color, fontWeight: '700' }} numberOfLines={1}>{info.name}</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 2, marginTop: 2 }}>
+                  <Text style={{ fontSize: 15, fontWeight: '800', color: fc, fontVariant: ['tabular-nums'] }}>{info.favor}</Text>
+                  <Text style={{ fontSize: 9, color: '#aaa' }}>分</Text>
+                </View>
               </View>
             );
           })}
@@ -275,22 +328,46 @@ export default function TasksScreen() {
       )}
 
       {feedback !== '' && (
-        <View style={{ backgroundColor: feedbackOk ? '#e8f5e9' : '#ffebee', borderBottomWidth: 1, borderBottomColor: feedbackOk ? '#c8e6c9' : '#ffcdd2', padding: 10 }}>
-          <Text style={{ color: feedbackOk ? '#2a7a3b' : '#A62121', fontSize: 12, fontWeight: '600' }}>{feedback}</Text>
+        <View style={{
+          backgroundColor: feedbackOk ? '#F0FFF4' : '#FFF5F5',
+          borderBottomWidth: 1, borderBottomColor: feedbackOk ? '#C8E6C9' : '#FFCDD2',
+          paddingHorizontal: 16, paddingVertical: 10,
+          flexDirection: 'row', alignItems: 'center', gap: 8,
+        }}>
+          <Text style={{ fontSize: 14 }}>{feedbackOk ? '✅' : '⚠️'}</Text>
+          <Text style={{ color: feedbackOk ? '#2a7a3b' : '#A62121', fontSize: 12, fontWeight: '600', flex: 1 }}>{feedback}</Text>
         </View>
       )}
 
       {loading ? (
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <ActivityIndicator size="large" color="#C82829" />
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 }}>
+          <View style={{
+            width: 56, height: 56, borderRadius: 28,
+            backgroundColor: '#EBF0F7', alignItems: 'center', justifyContent: 'center',
+          }}>
+            <ActivityIndicator size="small" color="#1D2D44" />
+          </View>
+          <Text style={{ color: '#aaa', fontSize: 13 }}>加载任务中…</Text>
         </View>
       ) : (
-        <ScrollView contentContainerStyle={{ padding: 14 }} contentInsetAdjustmentBehavior="automatic">
+        <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: 32 }} contentInsetAdjustmentBehavior="automatic">
           {activeTasks.length === 0 ? (
-            <View style={{ alignItems: 'center', marginTop: 60 }}>
-              <Text style={{ color: '#888', fontSize: 14 }}>暂无进行中的任务</Text>
-              <Pressable onPress={() => void handleRequestNewTask()} style={{ marginTop: 12 }}>
-                <Text style={{ color: '#1D2D44', fontSize: 13 }}>点击申请新任务 ›</Text>
+            <View style={{ alignItems: 'center', marginTop: 60, gap: 12 }}>
+              <View style={{
+                width: 72, height: 72, borderRadius: 36,
+                backgroundColor: '#EBF0F7', alignItems: 'center', justifyContent: 'center',
+              }}>
+                <Text style={{ fontSize: 32 }}>📋</Text>
+              </View>
+              <Text style={{ color: '#888', fontSize: 14, fontWeight: '600' }}>暂无进行中的任务</Text>
+              <Pressable
+                onPress={() => void handleRequestNewTask()}
+                style={{
+                  backgroundColor: '#1D2D44', borderRadius: 8,
+                  paddingHorizontal: 20, paddingVertical: 10,
+                }}
+              >
+                <Text style={{ color: '#fff', fontSize: 13, fontWeight: '700' }}>申请新任务</Text>
               </Pressable>
             </View>
           ) : (
@@ -298,15 +375,24 @@ export default function TasksScreen() {
               if (!save) return null;
               const info = getBossLevelInfo(g.level, save);
               return (
-                <View key={g.level} style={{ marginBottom: 16 }}>
+                <View key={g.level} style={{ marginBottom: 18 }}>
                   {/* 上司分组标题 */}
-                  <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8, gap: 8 }}>
-                    <View style={{ width: 3, height: 16, backgroundColor: info.color }} />
-                    <Text style={{ fontSize: 12, color: info.color, fontWeight: '700', letterSpacing: 1 }}>
+                  <View style={{
+                    flexDirection: 'row', alignItems: 'center', marginBottom: 10, gap: 8,
+                    backgroundColor: info.color + '10', borderRadius: 8,
+                    paddingHorizontal: 10, paddingVertical: 7,
+                    borderLeftWidth: 3, borderLeftColor: info.color,
+                  }}>
+                    <Text style={{ fontSize: 12, color: info.color, fontWeight: '700', letterSpacing: 0.8, flex: 1 }}>
                       {info.label}：{info.name}
                     </Text>
-                    <Text style={{ fontSize: 10, color: '#aaa' }}>好感度 {info.favor}</Text>
-                    <Text style={{ fontSize: 10, color: '#aaa', marginLeft: 'auto' }}>{g.tasks.length}个任务</Text>
+                    <View style={{
+                      backgroundColor: info.color, borderRadius: 10,
+                      paddingHorizontal: 8, paddingVertical: 2,
+                    }}>
+                      <Text style={{ fontSize: 10, color: '#fff', fontWeight: '700' }}>好感 {info.favor}</Text>
+                    </View>
+                    <Text style={{ fontSize: 10, color: '#aaa' }}>{g.tasks.length}项</Text>
                   </View>
                   {g.tasks.map(renderTask)}
                 </View>
@@ -317,19 +403,34 @@ export default function TasksScreen() {
           {/* 已完成任务折叠 */}
           {completedTasks.length > 0 && (
             <View style={{ marginTop: 4 }}>
-              <Pressable onPress={() => setShowHistory(v => !v)} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 10, borderTopWidth: 1, borderTopColor: '#E0E0E0' }}>
-                <Text style={{ fontSize: 12, color: '#888', letterSpacing: 1 }}>已完成任务历史</Text>
-                <Text style={{ fontSize: 11, color: '#1D2D44' }}>{showHistory ? '收起' : `${completedTasks.length}项 ›`}</Text>
+              <Pressable
+                onPress={() => setShowHistory(v => !v)}
+                style={{
+                  flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
+                  paddingVertical: 11, paddingHorizontal: 4,
+                  borderTopWidth: 1, borderTopColor: '#E8E8E2',
+                }}
+              >
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <View style={{ width: 3, height: 12, backgroundColor: '#aaa', borderRadius: 2 }} />
+                  <Text style={{ fontSize: 12, color: '#888', letterSpacing: 0.8 }}>已完成任务历史</Text>
+                </View>
+                <Text style={{ fontSize: 11, color: '#1D2D44', fontWeight: '600' }}>{showHistory ? '收起 ∧' : `${completedTasks.length}项 ›`}</Text>
               </Pressable>
               {showHistory && completedTasks.map(t => (
-                <View key={t.id} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#F4F4F0', borderWidth: 1, borderColor: '#EEE', padding: 10, marginBottom: 6 }}>
-                  <View>
+                <View key={t.id} style={{
+                  flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
+                  backgroundColor: '#F7F6F2', borderRadius: 8,
+                  borderWidth: 1, borderColor: '#EBEBEB',
+                  padding: 12, marginBottom: 6,
+                }}>
+                  <View style={{ flex: 1 }}>
                     <Text style={{ fontSize: 12, color: '#555', fontWeight: '600' }}>{t.title}</Text>
-                    <Text style={{ fontSize: 10, color: '#aaa' }}>{TASK_TYPE_LABEL[t.taskType]} · {gameDaysToDate(t.createdDay)}完成</Text>
+                    <Text style={{ fontSize: 10, color: '#aaa', marginTop: 2 }}>{TASK_TYPE_LABEL[t.taskType]} · {gameDaysToDate(t.createdDay)}</Text>
                   </View>
-                  <View style={{ alignItems: 'flex-end' }}>
-                    <Text style={{ fontSize: 10, color: '#2a7a3b' }}>+{t.rewardMerit}政绩</Text>
-                    <Text style={{ fontSize: 10, color: '#1D2D44' }}>+{t.rewardFavor}好感</Text>
+                  <View style={{ alignItems: 'flex-end', gap: 2 }}>
+                    <Text style={{ fontSize: 11, color: '#2a7a3b', fontWeight: '600' }}>+{t.rewardMerit} 政绩</Text>
+                    <Text style={{ fontSize: 10, color: '#1D2D44' }}>+{t.rewardFavor} 好感</Text>
                   </View>
                 </View>
               ))}

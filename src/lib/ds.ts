@@ -105,10 +105,11 @@ export const S = {
 // ── 圆角 ─────────────────────────────────────────────────────
 export const R = {
   none: 0,
-  xs:   1, // 极简硬边（按钮/badge）
-  sm:   2, // 标准卡片
-  md:   4,
-  lg:   8,
+  xs:   3,  // badge / 状态标签
+  sm:   6,  // 小卡片 / 输入框
+  md:   10, // 标准卡片
+  lg:   14, // 大卡片 / 模态
+  xl:   20, // 突出展示卡片
   full: 999,
 } as const;
 
@@ -116,6 +117,49 @@ export const R = {
 // 卡片: shadow-sm shadow-black/5
 // 弹窗: shadow-lg shadow-black/10
 // 无阴影: 无 shadow 类
+
+// ── 阴影样式对象（直接用于 style 属性）──────────────────────
+export const SHADOW = {
+  none: {},
+  xs: {
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.06,
+    shadowRadius: 2,
+    elevation: 1,
+  },
+  sm: {
+    shadowColor: '#1D2D44',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  md: {
+    shadowColor: '#1D2D44',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.10,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  lg: {
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.14,
+    shadowRadius: 16,
+    elevation: 8,
+  },
+} as const;
+
+// ── 渐变预设（LinearGradient colors 数组）────────────────────
+export const GRADIENT = {
+  navy:       ['#1D2D44', '#243650'] as const,
+  navyDeep:   ['#152234', '#1D2D44'] as const,
+  primary:    ['#A62121', '#C02828'] as const,
+  gold:       ['#B8853A', '#C49A6C'] as const,
+  success:    ['#2A7A3B', '#348049'] as const,
+  cardHeader: ['#F7F6F2', '#FFFFFF'] as const,
+} as const;
 
 // ── 页头高度（用于 paddingTop 计算）────────────────────────
 export const HEADER = {

@@ -1,10 +1,10 @@
 /**
- * 通用小型 UI 组件集合
- * Tag / Divider / EmptyState / LoadingView / InfoRow / GradeTag
+ * 通用小型 UI 组件集合 v4
+ * Tag / Divider / EmptyState / LoadingView / InfoRow / GradeTag / ProgressBar
  */
 import React from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
-import { C, F, S, R, gradeColor } from '@/lib/ds';
+import { C, F, S, R, SHADOW, gradeColor } from '@/lib/ds';
 
 // ── Tag（标签/状态徽章）─────────────────────────────────────
 interface TagProps {
@@ -14,7 +14,7 @@ interface TagProps {
   size?: 'sm' | 'md';
 }
 export function Tag({ label, color = C.navy, bg, size = 'sm' }: TagProps) {
-  const bgColor = bg ?? (color + '18'); // 自动生成浅底（约 10% 透明度）
+  const bgColor = bg ?? (color + '18');
   const fs = size === 'md' ? F.base : F.xs;
   return (
     <View style={{
@@ -22,26 +22,26 @@ export function Tag({ label, color = C.navy, bg, size = 'sm' }: TagProps) {
       backgroundColor: bgColor,
       borderWidth: 1,
       borderColor: color + '40',
-      paddingHorizontal: S.xs + 2,
-      paddingVertical: 2,
+      paddingHorizontal: S.xs + 3,
+      paddingVertical: 3,
       borderRadius: R.xs,
     }}>
-      <Text style={{ fontSize: fs, color, fontWeight: F.bold, letterSpacing: 0.3 }}>{label}</Text>
+      <Text style={{ fontSize: fs, color, fontWeight: F.bold, letterSpacing: 0.4 }}>{label}</Text>
     </View>
   );
 }
 
-// ── SolidTag（纯色底标签，用于状态栏）──────────────────────
+// ── SolidTag（纯色底标签）──────────────────────────────────
 export function SolidTag({ label, color = C.navy }: { label: string; color?: string }) {
   return (
     <View style={{
       alignSelf: 'flex-start',
       backgroundColor: color,
       paddingHorizontal: S.sm,
-      paddingVertical: 2,
+      paddingVertical: 3,
       borderRadius: R.xs,
     }}>
-      <Text style={{ fontSize: F.xs, color: '#fff', fontWeight: F.bold }}>{label}</Text>
+      <Text style={{ fontSize: F.xs, color: '#fff', fontWeight: F.bold, letterSpacing: 0.3 }}>{label}</Text>
     </View>
   );
 }
@@ -68,7 +68,7 @@ export function Divider({ label, color = C.textMuted, marginV = S.sm }: DividerP
       flexDirection: 'row', alignItems: 'center',
       gap: S.sm, marginVertical: marginV,
     }}>
-      <View style={{ width: 3, height: 10, backgroundColor: color, borderRadius: R.xs }} />
+      <View style={{ width: 3, height: 11, backgroundColor: color, borderRadius: R.full }} />
       <Text style={{
         fontSize: F.xs, color, fontWeight: F.bold, letterSpacing: F.widest,
       }}>{label}</Text>
@@ -87,17 +87,26 @@ export function EmptyState({ icon = '📭', title, desc }: EmptyStateProps) {
   return (
     <View style={{
       alignItems: 'center', justifyContent: 'center',
-      paddingVertical: S.xxxl, gap: S.sm,
+      paddingVertical: S.xxxl, gap: S.md,
     }}>
-      <Text style={{ fontSize: 36 }}>{icon}</Text>
+      <View style={{
+        width: 72, height: 72, borderRadius: R.xl,
+        backgroundColor: C.navyPale,
+        alignItems: 'center', justifyContent: 'center',
+        marginBottom: S.xs,
+        ...SHADOW.xs,
+      }}>
+        <Text style={{ fontSize: 34 }}>{icon}</Text>
+      </View>
       <Text style={{
         fontSize: F.lg, color: C.textSub,
-        fontWeight: F.medium, textAlign: 'center',
+        fontWeight: F.bold, textAlign: 'center',
+        letterSpacing: 0.3,
       }}>{title}</Text>
       {desc && (
         <Text style={{
           fontSize: F.base, color: C.textMuted,
-          textAlign: 'center', lineHeight: 18,
+          textAlign: 'center', lineHeight: 20,
           maxWidth: 240,
         }}>{desc}</Text>
       )}
@@ -112,8 +121,15 @@ export function LoadingView({ text = '加载中…' }: { text?: string }) {
       flex: 1, alignItems: 'center', justifyContent: 'center',
       paddingVertical: S.xxxl, gap: S.md,
     }}>
-      <ActivityIndicator size="small" color={C.navy} />
-      <Text style={{ fontSize: F.base, color: C.textMuted }}>{text}</Text>
+      <View style={{
+        width: 56, height: 56, borderRadius: R.xl,
+        backgroundColor: C.navyPale,
+        alignItems: 'center', justifyContent: 'center',
+        ...SHADOW.xs,
+      }}>
+        <ActivityIndicator size="small" color={C.navy} />
+      </View>
+      <Text style={{ fontSize: F.base, color: C.textMuted, letterSpacing: 0.3 }}>{text}</Text>
     </View>
   );
 }
@@ -129,7 +145,7 @@ export function InfoRow({ label, value, valueColor: vc = C.text, border = true }
   return (
     <View style={{
       flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-      paddingVertical: S.sm,
+      paddingVertical: S.sm + 1,
       borderBottomWidth: border ? 1 : 0,
       borderBottomColor: C.divider,
     }}>
@@ -139,13 +155,13 @@ export function InfoRow({ label, value, valueColor: vc = C.text, border = true }
   );
 }
 
-// ── ProgressBar（通用进度条，用于非 StatBar 场景）──────────
+// ── ProgressBar（通用进度条）──────────────────────────────
 interface ProgressBarProps {
   progress: number; // 0-100
   color?: string;
   height?: number;
 }
-export function ProgressBar({ progress, color = C.gold, height = 4 }: ProgressBarProps) {
+export function ProgressBar({ progress, color = C.gold, height = 5 }: ProgressBarProps) {
   const w = Math.max(0, Math.min(100, progress));
   return (
     <View style={{
@@ -159,3 +175,5 @@ export function ProgressBar({ progress, color = C.gold, height = 4 }: ProgressBa
     </View>
   );
 }
+
+

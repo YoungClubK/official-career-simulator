@@ -204,36 +204,57 @@ export default function RecruitScreen() {
       <StatusBar style="light" backgroundColor="#1D3B5E" />
 
       {/* 顶栏 */}
-      <View style={{ backgroundColor: '#1D2D44', paddingTop: 52, paddingBottom: 12, paddingHorizontal: 16 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-          <Pressable onPress={() => router.back()} style={{ marginRight: 4 }}>
-            <Text style={{ color: '#ccc', fontSize: 22 }}>‹</Text>
+      <View style={{
+        backgroundColor: '#1D2D44',
+        paddingTop: 52, paddingBottom: 14, paddingHorizontal: 16,
+        borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.08)',
+        shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.16, shadowRadius: 8, elevation: 5,
+      }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+          <Pressable onPress={() => router.back()} style={{
+            width: 32, height: 32, borderRadius: 16,
+            backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)',
+            alignItems: 'center', justifyContent: 'center',
+          }}>
+            <Text style={{ color: '#fff', fontSize: 20, lineHeight: 24, marginTop: -1 }}>‹</Text>
           </Pressable>
           <View style={{ flex: 1 }}>
-            <Text style={{ color: '#a0b4cc', fontSize: 10, letterSpacing: 2 }}>人事管理</Text>
-            <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700', letterSpacing: 1 }}>组织部</Text>
-            <Text style={{ color: '#a0b4cc', fontSize: 9, marginTop: 1 }}>{save.rankName} · {save.cityName}</Text>
+            <Text style={{ color: 'rgba(255,255,255,0.40)', fontSize: 9, letterSpacing: 2, textTransform: 'uppercase' }}>人事管理</Text>
+            <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700', letterSpacing: 0.8 }}>组织部</Text>
+            <Text style={{ color: 'rgba(255,255,255,0.45)', fontSize: 9, marginTop: 1 }}>{save.rankName} · {save.cityName}</Text>
           </View>
-          <View style={{ alignItems: 'flex-end', gap: 3 }}>
-            <Text style={{ color: '#FFD700', fontSize: 11, fontWeight: '700' }}>第{staffYear + 1}年</Text>
-            <Text style={{ color: '#a0b4cc', fontSize: 9 }}>历史下属 {transferred.length} 人可召回</Text>
+          <View style={{ alignItems: 'flex-end', gap: 4 }}>
+            <View style={{ backgroundColor: 'rgba(255,215,0,0.18)', borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3 }}>
+              <Text style={{ color: '#FFD700', fontSize: 11, fontWeight: '800' }}>第{staffYear + 1}年</Text>
+            </View>
+            {transferred.length > 0 && (
+              <Text style={{ color: 'rgba(255,255,255,0.4)', fontSize: 9 }}>可召回 {transferred.length} 人</Text>
+            )}
           </View>
         </View>
         {/* Tab 切换 */}
-        <View style={{ flexDirection: 'row', gap: 0, borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', overflow: 'hidden' }}>
+        <View style={{
+          flexDirection: 'row', gap: 4,
+          backgroundColor: 'rgba(0,0,0,0.20)', borderRadius: 9, padding: 3,
+        }}>
           {([
             { key: 'recruit',  label: '招募干部' },
             { key: 'staff',    label: '编制分配' },
-            { key: 'recall',   label: `召回下属${transferred.length > 0 ? `(${transferred.length})` : ''}` },
-            // 市委以上（rank7+）显示年度提报Tab
+            { key: 'recall',   label: transferred.length > 0 ? `召回(${transferred.length})` : '召回下属' },
             ...(save.rankLevel >= 7 ? [{ key: 'nominate', label: '年度提报' }] : []),
           ] as { key: Tab; label: string }[]).map(t => (
             <Pressable
               key={t.key}
               onPress={() => setTab(t.key)}
-              style={{ flex: 1, paddingVertical: 8, alignItems: 'center', backgroundColor: tab === t.key ? '#A62121' : 'transparent' }}
+              style={{
+                flex: 1, paddingVertical: 7, alignItems: 'center', borderRadius: 7,
+                backgroundColor: tab === t.key ? '#A62121' : 'transparent',
+              }}
             >
-              <Text style={{ color: '#fff', fontSize: 11, fontWeight: tab === t.key ? '700' : '400' }}>{t.label}</Text>
+              <Text style={{
+                color: tab === t.key ? '#fff' : 'rgba(255,255,255,0.55)',
+                fontSize: 11, fontWeight: tab === t.key ? '800' : '500',
+              }}>{t.label}</Text>
             </Pressable>
           ))}
         </View>
@@ -241,102 +262,167 @@ export default function RecruitScreen() {
 
       {/* 反馈条 */}
       {feedback ? (
-        <View style={{ backgroundColor: feedbackOk ? '#e8f5e9' : '#ffebee', borderBottomWidth: 1, borderBottomColor: feedbackOk ? '#c8e6c9' : '#ffcdd2', padding: 10 }}>
-          <Text style={{ color: feedbackOk ? '#2a7a3b' : '#A62121', fontSize: 12, fontWeight: '600' }}>{feedback}</Text>
+        <View style={{
+          backgroundColor: feedbackOk ? '#E8F5E9' : '#FFEBEE',
+          borderBottomWidth: 1, borderBottomColor: feedbackOk ? '#C8E6C9' : '#FFCDD2',
+          paddingHorizontal: 16, paddingVertical: 10,
+          flexDirection: 'row', alignItems: 'center', gap: 8,
+        }}>
+          <Text style={{ fontSize: 14 }}>{feedbackOk ? '✅' : '⚠️'}</Text>
+          <Text style={{ color: feedbackOk ? '#2a7a3b' : '#A62121', fontSize: 12, fontWeight: '700', flex: 1 }}>{feedback}</Text>
         </View>
       ) : null}
 
       {loading ? (
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <ActivityIndicator size="large" color="#C82829" />
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 }}>
+          <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: '#EBF0F7', alignItems: 'center', justifyContent: 'center' }}>
+            <ActivityIndicator size="small" color="#1D2D44" />
+          </View>
+          <Text style={{ color: '#aaa', fontSize: 13 }}>加载中…</Text>
         </View>
       ) : (
         <>
           {/* ══════ Tab1：招募干部 ══════ */}
           {tab === 'recruit' && (
             alreadyRecruited || done ? (
-              <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 30 }}>
-                <Text style={{ fontSize: 36, marginBottom: 16 }}>✅</Text>
-                <Text style={{ fontSize: 16, fontWeight: '700', color: '#1D2D44', marginBottom: 8 }}>本期招募已完成</Text>
-                <Text style={{ fontSize: 13, color: '#888', textAlign: 'center', marginBottom: 24 }}>
-                  新录用干部已加入下属队伍，90天后可再次招募
+              <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 0 }}>
+                <View style={{ width: 80, height: 80, borderRadius: 40, backgroundColor: '#E8F5E9', alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>
+                  <Text style={{ fontSize: 40 }}>✅</Text>
+                </View>
+                <Text style={{ fontSize: 17, fontWeight: '800', color: '#1D2D44', marginBottom: 8 }}>本期招募已完成</Text>
+                <Text style={{ fontSize: 13, color: '#888', textAlign: 'center', marginBottom: 28, lineHeight: 20 }}>
+                  新录用干部已加入下属队伍{'\n'}90天后可再次招募
                 </Text>
-                <Pressable onPress={() => setTab('recall')} style={{ backgroundColor: '#1D2D44', paddingHorizontal: 28, paddingVertical: 12, marginBottom: 12 }}>
+                <Pressable onPress={() => setTab('recall')} style={{
+                  backgroundColor: '#1D2D44', borderRadius: 10,
+                  paddingHorizontal: 28, paddingVertical: 13, marginBottom: 10, width: '100%', alignItems: 'center',
+                }}>
                   <Text style={{ color: '#fff', fontSize: 14, fontWeight: '700' }}>查看可召回历史下属</Text>
                 </Pressable>
-                <Pressable onPress={() => router.back()} style={{ paddingHorizontal: 28, paddingVertical: 10, borderWidth: 1, borderColor: '#D9D9D9' }}>
-                  <Text style={{ color: '#666', fontSize: 13 }}>返回</Text>
+                <Pressable onPress={() => router.back()} style={{
+                  paddingHorizontal: 28, paddingVertical: 11, borderRadius: 10,
+                  borderWidth: 1, borderColor: '#E0E0DA', width: '100%', alignItems: 'center',
+                }}>
+                  <Text style={{ color: '#777', fontSize: 13 }}>返回</Text>
                 </Pressable>
               </View>
             ) : (
               <FlatList
                 data={pendingCandidates}
                 keyExtractor={item => item.id}
-                contentContainerStyle={{ padding: 14 }}
+                contentContainerStyle={{ padding: 14, paddingBottom: 32 }}
                 contentInsetAdjustmentBehavior="automatic"
                 ListHeaderComponent={
                   <View>
                     {selectedCandidates.length > 0 && (
-                      <View style={{ backgroundColor: '#fff', borderWidth: 1, borderColor: '#1D2D44', padding: 12, marginBottom: 12 }}>
-                        <Text style={{ fontSize: 11, color: '#1D2D44', fontWeight: '700', letterSpacing: 1, marginBottom: 8 }}>
-                          已选队列（优先顺序）· {selectedCandidates.length}/{MAX_SELECT}
-                        </Text>
+                      <View style={{
+                        backgroundColor: '#EBF0F7', borderRadius: 12,
+                        borderWidth: 1.5, borderColor: '#1D2D44',
+                        padding: 14, marginBottom: 14,
+                      }}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 }}>
+                          <View style={{ width: 3, height: 14, backgroundColor: '#1D2D44', borderRadius: 2 }} />
+                          <Text style={{ fontSize: 11, color: '#1D2D44', fontWeight: '700', letterSpacing: 1 }}>
+                            已选队列（优先顺序）· {selectedCandidates.length}/{MAX_SELECT}
+                          </Text>
+                        </View>
                         {selectedCandidates.map((c, idx) => (
-                          <View key={c.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-                            <View style={{ width: 22, height: 22, backgroundColor: '#1D2D44', alignItems: 'center', justifyContent: 'center' }}>
-                              <Text style={{ color: '#fff', fontSize: 12, fontWeight: '700' }}>{idx + 1}</Text>
+                          <View key={c.id} style={{
+                            flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8,
+                            backgroundColor: '#fff', borderRadius: 8, padding: 8,
+                          }}>
+                            <View style={{
+                              width: 24, height: 24, borderRadius: 12,
+                              backgroundColor: '#1D2D44', alignItems: 'center', justifyContent: 'center',
+                            }}>
+                              <Text style={{ color: '#fff', fontSize: 12, fontWeight: '800' }}>{idx + 1}</Text>
                             </View>
-                            <Text style={{ flex: 1, fontSize: 13, fontWeight: '600', color: '#222' }}>{c.name}</Text>
-                            <Text style={{ fontSize: 11, color: '#888' }}>能力{c.ability}</Text>
+                            <Text style={{ flex: 1, fontSize: 13, fontWeight: '700', color: '#1A1A1A' }}>{c.name}</Text>
+                            <Text style={{ fontSize: 11, color: '#888' }}>能力 {c.ability}</Text>
                             {idx > 0 && (
-                              <Pressable onPress={() => void handleMoveUp(c)} style={{ paddingHorizontal: 8, paddingVertical: 3, backgroundColor: '#E8F0F8' }}>
-                                <Text style={{ fontSize: 11, color: '#1D2D44' }}>↑优先</Text>
+                              <Pressable onPress={() => void handleMoveUp(c)} style={{
+                                paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6,
+                                backgroundColor: '#EBF0F7',
+                              }}>
+                                <Text style={{ fontSize: 11, color: '#1D2D44', fontWeight: '700' }}>↑优先</Text>
                               </Pressable>
                             )}
-                            <Pressable onPress={() => void handleDeselect(c)} style={{ paddingHorizontal: 8, paddingVertical: 3, backgroundColor: '#FFF0F0' }}>
-                              <Text style={{ fontSize: 11, color: '#A62121' }}>移除</Text>
+                            <Pressable onPress={() => void handleDeselect(c)} style={{
+                              paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6,
+                              backgroundColor: '#FFF0F0',
+                            }}>
+                              <Text style={{ fontSize: 11, color: '#A62121', fontWeight: '700' }}>移除</Text>
                             </Pressable>
                           </View>
                         ))}
                         <Pressable
                           onPress={() => void handleConfirm()}
                           disabled={confirming || selectedCandidates.length === 0}
-                          style={{ backgroundColor: '#A62121', paddingVertical: 10, alignItems: 'center', marginTop: 8 }}
+                          style={{
+                            backgroundColor: '#A62121', borderRadius: 8,
+                            paddingVertical: 12, alignItems: 'center', marginTop: 6,
+                          }}
                         >
-                          <Text style={{ color: '#fff', fontWeight: '700', fontSize: 13 }}>
+                          <Text style={{ color: '#fff', fontWeight: '800', fontSize: 13, letterSpacing: 0.5 }}>
                             {confirming ? '录用中…' : `确认录用 ${selectedCandidates.length} 名干部`}
                           </Text>
                         </Pressable>
                       </View>
                     )}
-                    <Text style={{ fontSize: 11, color: '#888', marginBottom: 10, lineHeight: 16 }}>
-                      本期共有{candidates.length}名候选人，最多选{MAX_SELECT}名，可调整录用优先顺序。每90天更新一批新候选人。
+                    <Text style={{ fontSize: 11, color: '#888', marginBottom: 10, lineHeight: 17 }}>
+                      本期共有 <Text style={{ color: '#1D2D44', fontWeight: '700' }}>{candidates.length}</Text> 名候选人，最多选 <Text style={{ color: '#1D2D44', fontWeight: '700' }}>{MAX_SELECT}</Text> 名。每90天更新一批新候选人。
                     </Text>
                   </View>
                 }
                 renderItem={({ item }) => {
                   const avatar = getSubAvatarEmoji(item.avatarId, item.gender);
+                  const isSelected = selectedCandidates.some(c => c.id === item.id);
+                  const isDismissed = item.status === 'dismissed';
                   return (
-                    <View style={{ backgroundColor: '#fff', borderWidth: 1, borderColor: '#D9D9D9', padding: 12, marginBottom: 8 }}>
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-                        <View style={{ width: 42, height: 42, backgroundColor: '#F0F4F8', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#D9D9D9' }}>
-                          <Text style={{ fontSize: 22 }}>{avatar}</Text>
+                    <View style={{
+                      backgroundColor: isDismissed ? '#F7F6F2' : '#fff',
+                      borderRadius: 10,
+                      borderWidth: 1,
+                      borderColor: isSelected ? '#1D2D44' : '#E8E8E2',
+                      borderLeftWidth: isSelected ? 4 : 1,
+                      borderLeftColor: isSelected ? '#1D2D44' : '#E8E8E2',
+                      padding: 14, marginBottom: 8,
+                      opacity: isDismissed ? 0.55 : 1,
+                      shadowColor: '#1D2D44',
+                      shadowOffset: { width: 0, height: isSelected ? 3 : 1 },
+                      shadowOpacity: isSelected ? 0.1 : 0.04,
+                      shadowRadius: isSelected ? 6 : 2,
+                      elevation: isSelected ? 2 : 1,
+                    }}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 10 }}>
+                        <View style={{
+                          width: 46, height: 46, borderRadius: 23,
+                          backgroundColor: '#EBF0F7',
+                          alignItems: 'center', justifyContent: 'center',
+                          borderWidth: 2, borderColor: isSelected ? '#1D2D44' : 'rgba(0,0,0,0.06)',
+                        }}>
+                          <Text style={{ fontSize: 24 }}>{avatar}</Text>
                         </View>
                         <View style={{ flex: 1 }}>
                           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                            <Text style={{ fontSize: 14, fontWeight: '700', color: '#222' }}>{item.name}</Text>
-                            <Text style={{ fontSize: 10, color: '#888' }}>{item.gender}</Text>
-                            <View style={{ backgroundColor: '#F0F4F8', paddingHorizontal: 6, paddingVertical: 1, borderWidth: 1, borderColor: '#CDD' }}>
-                              <Text style={{ fontSize: 9, color: '#1D2D44', fontWeight: '600' }}>{item.trait}</Text>
+                            <Text style={{ fontSize: 15, fontWeight: '700', color: '#1A1A1A', letterSpacing: 0.2 }}>{item.name}</Text>
+                            <Text style={{ fontSize: 10, color: '#bbb' }}>{item.gender}</Text>
+                            <View style={{ backgroundColor: '#EBF0F7', borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2 }}>
+                              <Text style={{ fontSize: 9, color: '#1D2D44', fontWeight: '700' }}>{item.trait}</Text>
                             </View>
                           </View>
                         </View>
-                        <Pressable
-                          onPress={() => void handleSelect(item)}
-                          style={{ paddingHorizontal: 14, paddingVertical: 7, backgroundColor: canSelectMore ? '#1D2D44' : '#AAA' }}
-                        >
-                          <Text style={{ color: '#fff', fontSize: 12, fontWeight: '700' }}>录用</Text>
-                        </Pressable>
+                        {!isDismissed && (
+                          <Pressable
+                            onPress={() => void handleSelect(item)}
+                            style={{
+                              paddingHorizontal: 14, paddingVertical: 8, borderRadius: 8,
+                              backgroundColor: isSelected ? '#0e2240' : canSelectMore ? '#1D2D44' : '#C0C0BA',
+                            }}
+                          >
+                            <Text style={{ color: '#fff', fontSize: 12, fontWeight: '700' }}>{isSelected ? '已选' : '录用'}</Text>
+                          </Pressable>
+                        )}
                       </View>
                       <View style={{ flexDirection: 'row', gap: 10 }}>
                         <View style={{ flex: 1 }}>
@@ -359,37 +445,50 @@ export default function RecruitScreen() {
           {tab === 'staff' && (
             <ScrollView contentContainerStyle={{ padding: 14, gap: 12 }} contentInsetAdjustmentBehavior="automatic">
               {/* 今年编制概况 */}
-              <View style={{ backgroundColor: '#1D2D44', padding: 14 }}>
-                <Text style={{ color: '#a0b4cc', fontSize: 10, letterSpacing: 2, marginBottom: 4 }}>第{staffYear + 1}年度</Text>
-                <Text style={{ color: '#fff', fontSize: 15, fontWeight: '700', marginBottom: 8 }}>分管部门编制情况</Text>
+              <View style={{
+                backgroundColor: '#1D2D44', borderRadius: 12,
+                padding: 16,
+                shadowColor: '#1D2D44', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.2, shadowRadius: 8, elevation: 4,
+              }}>
+                <Text style={{ color: 'rgba(160,180,204,0.8)', fontSize: 10, letterSpacing: 2, marginBottom: 4 }}>第{staffYear + 1}年度</Text>
+                <Text style={{ color: '#fff', fontSize: 15, fontWeight: '700', marginBottom: 12 }}>分管部门编制情况</Text>
                 <View style={{ flexDirection: 'row', gap: 8 }}>
                   {[
                     { label: '总编制', value: deptQuota.reduce((s, d) => s + d.quota, 0), color: '#FFD700' },
                     { label: '已用', value: deptQuota.reduce((s, d) => s + d.current, 0), color: '#90CAF9' },
                     { label: '空缺', value: deptQuota.reduce((s, d) => s + (d.quota - d.current), 0), color: '#A5D6A7' },
-                  ].map(item => (
-                    <View key={item.label} style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.1)', padding: 8, alignItems: 'center' }}>
-                      <Text style={{ color: item.color, fontSize: 18, fontWeight: '700' }}>{item.value}</Text>
-                      <Text style={{ color: '#a0b4cc', fontSize: 9, marginTop: 2 }}>{item.label}</Text>
+                  ].map(stat => (
+                    <View key={stat.label} style={{
+                      flex: 1, backgroundColor: 'rgba(255,255,255,0.10)',
+                      borderRadius: 8, padding: 10, alignItems: 'center',
+                    }}>
+                      <Text style={{ color: stat.color, fontSize: 20, fontWeight: '800' }}>{stat.value}</Text>
+                      <Text style={{ color: 'rgba(160,180,204,0.8)', fontSize: 9, marginTop: 3 }}>{stat.label}</Text>
                     </View>
                   ))}
                 </View>
               </View>
 
               {/* 各部门编制列表 */}
-              <View style={{ backgroundColor: '#fff', borderWidth: 1, borderColor: '#D9D9D9', padding: 12, gap: 8 }}>
-                <Text style={{ fontSize: 11, color: '#1D2D44', fontWeight: '700', letterSpacing: 1, marginBottom: 4 }}>各部门编制明细</Text>
+              <View style={{
+                backgroundColor: '#fff', borderRadius: 12,
+                borderWidth: 1, borderColor: '#EBEBEB', padding: 14, gap: 10,
+              }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+                  <View style={{ width: 3, height: 13, backgroundColor: '#1D2D44', borderRadius: 2 }} />
+                  <Text style={{ fontSize: 11, color: '#1D2D44', fontWeight: '700', letterSpacing: 1 }}>各部门编制明细</Text>
+                </View>
                 {deptQuota.map((dept, i) => {
                   const pct = Math.round((dept.current / dept.quota) * 100);
                   const fill = pct >= 90 ? '#A62121' : pct >= 60 ? '#2a7a3b' : '#7B5E2A';
                   return (
-                    <View key={i} style={{ gap: 4 }}>
-                      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                        <Text style={{ fontSize: 12, fontWeight: '600', color: '#222' }}>{dept.deptName}</Text>
-                        <Text style={{ fontSize: 11, color: '#888' }}>{dept.current}/{dept.quota} 人</Text>
+                    <View key={i} style={{ gap: 5 }}>
+                      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <Text style={{ fontSize: 12, fontWeight: '600', color: '#1A1A1A' }}>{dept.deptName}</Text>
+                        <Text style={{ fontSize: 11, color: '#888' }}>{dept.current} / {dept.quota} 人</Text>
                       </View>
-                      <View style={{ height: 6, backgroundColor: '#EEE' }}>
-                        <View style={{ height: 6, width: `${pct}%`, backgroundColor: fill }} />
+                      <View style={{ height: 7, backgroundColor: '#F0F0EC', borderRadius: 4, overflow: 'hidden' }}>
+                        <View style={{ height: 7, width: `${pct}%`, backgroundColor: fill, borderRadius: 4 }} />
                       </View>
                     </View>
                   );
@@ -397,31 +496,49 @@ export default function RecruitScreen() {
               </View>
 
               {/* 编制申请 */}
-              <View style={{ backgroundColor: '#fff', borderWidth: 1, borderColor: '#D9D9D9', padding: 12, gap: 8 }}>
-                <Text style={{ fontSize: 11, color: '#1D2D44', fontWeight: '700', letterSpacing: 1, marginBottom: 4 }}>📋 申请增加编制</Text>
-                <Text style={{ fontSize: 11, color: '#888', marginBottom: 6, lineHeight: 17 }}>
+              <View style={{
+                backgroundColor: '#fff', borderRadius: 12,
+                borderWidth: 1, borderColor: '#EBEBEB', padding: 14, gap: 10,
+              }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 2 }}>
+                  <View style={{ width: 3, height: 13, backgroundColor: '#1D2D44', borderRadius: 2 }} />
+                  <Text style={{ fontSize: 11, color: '#1D2D44', fontWeight: '700', letterSpacing: 1 }}>申请增加编制</Text>
+                </View>
+                <Text style={{ fontSize: 11, color: '#888', lineHeight: 17 }}>
                   每年可向组织部提交编制申请，经审批后增加部门人力资源配额。
                 </Text>
                 {STAFF_REQUEST_TYPES.map((req, idx) => {
                   const isDone = staffRequestDone.has(idx);
                   const canAfford = save.meritPoints >= req.meritCost;
                   return (
-                    <View key={idx} style={{ flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: isDone ? '#2a7a3b' : '#D9D9D9', padding: 10, gap: 8, backgroundColor: isDone ? '#f0faf3' : '#fff' }}>
+                    <View key={idx} style={{
+                      flexDirection: 'row', alignItems: 'center',
+                      borderRadius: 9, borderWidth: 1,
+                      borderColor: isDone ? '#C8E6C9' : '#E8E8E2',
+                      padding: 12, gap: 10,
+                      backgroundColor: isDone ? '#F0FFF4' : '#fff',
+                    }}>
                       <View style={{ flex: 1 }}>
-                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                          <Text style={{ fontSize: 12, fontWeight: '700', color: isDone ? '#2a7a3b' : '#222' }}>{req.label}</Text>
-                          <View style={{ backgroundColor: isDone ? '#2a7a3b' : '#1D2D44', paddingHorizontal: 5, paddingVertical: 1 }}>
-                            <Text style={{ color: '#fff', fontSize: 9 }}>{isDone ? '✓已申请' : `${req.meritCost}政绩`}</Text>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 3 }}>
+                          <Text style={{ fontSize: 12, fontWeight: '700', color: isDone ? '#2a7a3b' : '#1A1A1A' }}>{req.label}</Text>
+                          <View style={{
+                            backgroundColor: isDone ? '#2a7a3b' : '#1D2D44',
+                            borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2,
+                          }}>
+                            <Text style={{ color: '#fff', fontSize: 9, fontWeight: '700' }}>{isDone ? '✓ 已申请' : `${req.meritCost} 政绩`}</Text>
                           </View>
                         </View>
-                        <Text style={{ fontSize: 10, color: '#888', marginTop: 2 }}>{req.desc}</Text>
-                        {isDone && <Text style={{ fontSize: 10, color: '#2a7a3b', marginTop: 2 }}>✅ 已获批：{req.result}</Text>}
+                        <Text style={{ fontSize: 10, color: '#888', lineHeight: 14 }}>{req.desc}</Text>
+                        {isDone && <Text style={{ fontSize: 10, color: '#2a7a3b', marginTop: 3, fontWeight: '600' }}>已获批：{req.result}</Text>}
                       </View>
                       {!isDone && (
                         <Pressable
                           onPress={() => void handleStaffRequest(idx)}
                           disabled={!canAfford}
-                          style={{ backgroundColor: canAfford ? '#1D2D44' : '#CCC', paddingHorizontal: 12, paddingVertical: 7 }}
+                          style={{
+                            backgroundColor: canAfford ? '#1D2D44' : '#C0C0BA',
+                            borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8,
+                          }}
                         >
                           <Text style={{ color: '#fff', fontSize: 11, fontWeight: '700' }}>申请</Text>
                         </Pressable>
@@ -431,9 +548,15 @@ export default function RecruitScreen() {
                 })}
               </View>
 
-              <View style={{ backgroundColor: '#F0F4F8', borderWidth: 1, borderColor: '#D9D9D9', padding: 10 }}>
-                <Text style={{ fontSize: 10, color: '#1D2D44', fontWeight: '700', letterSpacing: 1, marginBottom: 4 }}>说明</Text>
-                <Text style={{ fontSize: 11, color: '#666', lineHeight: 17 }}>
+              <View style={{
+                backgroundColor: '#EBF0F7', borderRadius: 10,
+                borderWidth: 1, borderColor: '#C0D0E8', padding: 12,
+              }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 }}>
+                  <View style={{ width: 3, height: 12, backgroundColor: '#1D2D44', borderRadius: 2 }} />
+                  <Text style={{ fontSize: 10, color: '#1D2D44', fontWeight: '700', letterSpacing: 0.8 }}>说明</Text>
+                </View>
+                <Text style={{ fontSize: 11, color: '#555', lineHeight: 18 }}>
                   · 编制情况每年（360天）自动重置，根据职级重新分配{'\n'}
                   · 政绩充足时可申请增编，审批结果即时生效{'\n'}
                   · 每项申请在本年度内只能提交一次
@@ -445,20 +568,30 @@ export default function RecruitScreen() {
           {/* ══════ Tab3：申请召回历史下属 ══════ */}
           {tab === 'recall' && (
             <ScrollView contentContainerStyle={{ padding: 14, gap: 10 }} contentInsetAdjustmentBehavior="automatic">
-              <View style={{ backgroundColor: '#1D2D44', padding: 12, marginBottom: 4 }}>
-                <Text style={{ color: '#FFD700', fontSize: 14, fontWeight: '700', marginBottom: 4 }}>召回历史下属</Text>
-                <Text style={{ color: '#a0b4cc', fontSize: 11, lineHeight: 17 }}>
+              <View style={{
+                backgroundColor: '#1D2D44', borderRadius: 12,
+                padding: 16, marginBottom: 4,
+                shadowColor: '#1D2D44', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.18, shadowRadius: 6, elevation: 4,
+              }}>
+                <Text style={{ color: '#FFD700', fontSize: 15, fontWeight: '800', marginBottom: 6 }}>召回历史下属</Text>
+                <Text style={{ color: 'rgba(160,180,204,0.9)', fontSize: 11, lineHeight: 18 }}>
                   这里列出了您曾经共事、后调任他处的下属干部。您可申请将其召回，重新纳入当前职位的管辖队伍。
                 </Text>
               </View>
 
-              {recallLoading && <ActivityIndicator size="small" color="#C82829" />}
+              {recallLoading && (
+                <View style={{ alignItems: 'center', paddingVertical: 12 }}>
+                  <ActivityIndicator size="small" color="#1D2D44" />
+                </View>
+              )}
 
               {transferred.length === 0 ? (
-                <View style={{ alignItems: 'center', padding: 40 }}>
-                  <Text style={{ fontSize: 32, marginBottom: 12 }}>📭</Text>
-                  <Text style={{ fontSize: 14, color: '#888', fontWeight: '600', marginBottom: 6 }}>暂无可召回的历史下属</Text>
-                  <Text style={{ fontSize: 12, color: '#aaa', textAlign: 'center' }}>
+                <View style={{ alignItems: 'center', padding: 40, gap: 12 }}>
+                  <View style={{ width: 80, height: 80, borderRadius: 40, backgroundColor: '#EBF0F7', alignItems: 'center', justifyContent: 'center' }}>
+                    <Text style={{ fontSize: 38 }}>📭</Text>
+                  </View>
+                  <Text style={{ fontSize: 15, color: '#888', fontWeight: '700' }}>暂无可召回的历史下属</Text>
+                  <Text style={{ fontSize: 12, color: '#aaa', textAlign: 'center', lineHeight: 18 }}>
                     在下属管理中将干部调任后，可在此召回。
                   </Text>
                 </View>
@@ -471,34 +604,50 @@ export default function RecruitScreen() {
                   const levelName = SUB_LEVEL_NAMES[sub.subLevel] ?? '待定';
                   const recalled = recalledIds.has(sub.id);
                   return (
-                    <View key={sub.id} style={{ backgroundColor: recalled ? '#f0faf3' : '#fff', borderWidth: 1, borderColor: recalled ? '#2a7a3b' : '#D9D9D9', padding: 12 }}>
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-                        <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>
-                          <Text style={{ fontSize: 22 }}>{emoji}</Text>
+                    <View key={sub.id} style={{
+                      backgroundColor: recalled ? '#F0FFF4' : '#fff',
+                      borderRadius: 10,
+                      borderWidth: 1,
+                      borderColor: recalled ? '#C8E6C9' : '#E8E8E2',
+                      borderLeftWidth: recalled ? 4 : 1,
+                      borderLeftColor: recalled ? '#2a7a3b' : '#E8E8E2',
+                      padding: 14,
+                    }}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 8 }}>
+                        <View style={{
+                          width: 46, height: 46, borderRadius: 23,
+                          backgroundColor: bg, alignItems: 'center', justifyContent: 'center',
+                          borderWidth: 2, borderColor: 'rgba(255,255,255,0.4)',
+                        }}>
+                          <Text style={{ fontSize: 24 }}>{emoji}</Text>
                         </View>
                         <View style={{ flex: 1 }}>
-                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                            <Text style={{ fontSize: 14, fontWeight: '700', color: '#222' }}>{sub.name}</Text>
-                            <View style={{ backgroundColor: factionColor + '22', borderWidth: 1, borderColor: factionColor, paddingHorizontal: 5, paddingVertical: 1 }}>
+                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 3 }}>
+                            <Text style={{ fontSize: 14, fontWeight: '700', color: '#1A1A1A' }}>{sub.name}</Text>
+                            <View style={{
+                              backgroundColor: factionColor + '18', borderRadius: 4,
+                              borderWidth: 1, borderColor: factionColor + '50',
+                              paddingHorizontal: 6, paddingVertical: 2,
+                            }}>
                               <Text style={{ color: factionColor, fontSize: 9, fontWeight: '700' }}>{factionLabel}</Text>
                             </View>
-                            <View style={{ backgroundColor: '#E8F0F8', paddingHorizontal: 5, paddingVertical: 1 }}>
-                              <Text style={{ fontSize: 9, color: '#1D2D44' }}>{levelName}</Text>
+                            <View style={{ backgroundColor: '#EBF0F7', borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2 }}>
+                              <Text style={{ fontSize: 9, color: '#1D2D44', fontWeight: '600' }}>{levelName}</Text>
                             </View>
                           </View>
-                          <Text style={{ fontSize: 11, color: '#888', marginTop: 1 }}>
+                          <Text style={{ fontSize: 11, color: '#999' }}>
                             {sub.position} · 现任职于 {sub.transferredCity}
                           </Text>
                         </View>
                         {recalled ? (
-                          <View style={{ backgroundColor: '#2a7a3b', paddingHorizontal: 10, paddingVertical: 6 }}>
+                          <View style={{ backgroundColor: '#2a7a3b', borderRadius: 8, paddingHorizontal: 12, paddingVertical: 7 }}>
                             <Text style={{ color: '#fff', fontSize: 11, fontWeight: '700' }}>已召回</Text>
                           </View>
                         ) : (
                           <Pressable
                             onPress={() => void handleRecall(sub)}
                             disabled={recallLoading}
-                            style={{ backgroundColor: '#A62121', paddingHorizontal: 10, paddingVertical: 6 }}
+                            style={{ backgroundColor: '#A62121', borderRadius: 8, paddingHorizontal: 12, paddingVertical: 7 }}
                           >
                             <Text style={{ color: '#fff', fontSize: 11, fontWeight: '700' }}>申请召回</Text>
                           </Pressable>
@@ -525,10 +674,14 @@ export default function RecruitScreen() {
           {tab === 'nominate' && (
             <ScrollView contentInsetAdjustmentBehavior="automatic">
               {/* 说明横幅 */}
-              <View style={{ backgroundColor: '#1D2D44', padding: 14, gap: 4 }}>
-                <Text style={{ color: 'rgba(160,180,204,0.7)', fontSize: 9, letterSpacing: 2 }}>组织部 · 年度干部考察提报</Text>
-                <Text style={{ color: '#fff', fontWeight: '700', fontSize: 14 }}>📋 第 {currentYear + 1} 年度晋升提报</Text>
-                <Text style={{ color: 'rgba(160,180,204,0.85)', fontSize: 11, lineHeight: 17, marginTop: 4 }}>
+              <View style={{
+                backgroundColor: '#1D2D44',
+                padding: 16, gap: 4,
+                borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.08)',
+              }}>
+                <Text style={{ color: 'rgba(160,180,204,0.65)', fontSize: 9, letterSpacing: 2 }}>组织部 · 年度干部考察提报</Text>
+                <Text style={{ color: '#fff', fontWeight: '800', fontSize: 14 }}>第 {currentYear + 1} 年度晋升提报</Text>
+                <Text style={{ color: 'rgba(160,180,204,0.85)', fontSize: 11, lineHeight: 17, marginTop: 5 }}>
                   每年由组织部对市委以上干部进行考察提报，选拔优秀人才报上级党委审核晋升。
                   省级以下干部由省长/省委书记自行决定，无需通过此通道。每年度只能提报一次。
                 </Text>
@@ -536,32 +689,43 @@ export default function RecruitScreen() {
 
               {/* 已完成提示 */}
               {(alreadyNominated || nominateSubmitted) ? (
-                <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 40, gap: 12 }}>
-                  <Text style={{ fontSize: 40 }}>✅</Text>
-                  <Text style={{ fontSize: 16, fontWeight: '700', color: '#1D2D44' }}>本年度提报已完成</Text>
-                  <Text style={{ fontSize: 12, color: '#888', textAlign: 'center' }}>
-                    第 {currentYear + 1} 年度干部晋升提报已提交组织部，等待上级党委审批。
-                    {'\n'}下一年度可重新提报。
+                <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 40, gap: 14 }}>
+                  <View style={{ width: 80, height: 80, borderRadius: 40, backgroundColor: '#E8F5E9', alignItems: 'center', justifyContent: 'center' }}>
+                    <Text style={{ fontSize: 40 }}>✅</Text>
+                  </View>
+                  <Text style={{ fontSize: 16, fontWeight: '800', color: '#1D2D44' }}>本年度提报已完成</Text>
+                  <Text style={{ fontSize: 12, color: '#888', textAlign: 'center', lineHeight: 18 }}>
+                    第 {currentYear + 1} 年度干部晋升提报已提交组织部，等待上级党委审批。{'\n'}下一年度可重新提报。
                   </Text>
                 </View>
               ) : (
                 <View style={{ padding: 14, gap: 10 }}>
                   {nominateLoading ? (
-                    <View style={{ alignItems: 'center', padding: 30 }}>
-                      <ActivityIndicator color="#1D3B5E" />
+                    <View style={{ alignItems: 'center', padding: 30, gap: 12 }}>
+                      <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: '#EBF0F7', alignItems: 'center', justifyContent: 'center' }}>
+                        <ActivityIndicator color="#1D2D44" />
+                      </View>
                     </View>
                   ) : nominateSubs.length === 0 ? (
-                    <View style={{ alignItems: 'center', paddingVertical: 30 }}>
-                      <Text style={{ color: '#888', fontSize: 14 }}>暂无符合条件的提报对象</Text>
-                      <Text style={{ color: '#aaa', fontSize: 11, marginTop: 6, textAlign: 'center' }}>
+                    <View style={{ alignItems: 'center', paddingVertical: 36, gap: 10 }}>
+                      <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: '#F0F0EC', alignItems: 'center', justifyContent: 'center' }}>
+                        <Text style={{ fontSize: 32 }}>📋</Text>
+                      </View>
+                      <Text style={{ color: '#888', fontSize: 14, fontWeight: '600' }}>暂无符合条件的提报对象</Text>
+                      <Text style={{ color: '#aaa', fontSize: 11, textAlign: 'center', lineHeight: 17 }}>
                         需下属在职且职级在市委级别以下
                       </Text>
                     </View>
                   ) : (
                     <>
-                      <View style={{ backgroundColor: '#FFF9E6', borderWidth: 1, borderColor: '#E8D080', padding: 10 }}>
-                        <Text style={{ fontSize: 11, color: '#7B5E2A' }}>
-                          📌 已选 {nominatedIds.size} 人提报 · 建议优先选取能力值≥70、廉洁值≥60的干部
+                      <View style={{
+                        backgroundColor: '#FFFBEC', borderRadius: 9,
+                        borderWidth: 1, borderColor: '#E8D080', padding: 11,
+                        flexDirection: 'row', alignItems: 'center', gap: 8,
+                      }}>
+                        <Text style={{ fontSize: 13 }}>📌</Text>
+                        <Text style={{ fontSize: 11, color: '#7B5E2A', flex: 1, lineHeight: 16 }}>
+                          已选 <Text style={{ fontWeight: '800' }}>{nominatedIds.size}</Text> 人提报 · 建议优先选取能力值≥70、廉洁值≥60的干部
                         </Text>
                       </View>
 
@@ -572,7 +736,6 @@ export default function RecruitScreen() {
                         const factionLabel = FACTION_LABEL[sub.faction] ?? '无';
                         const factionColor = FACTION_COLOR[sub.faction] ?? '#888';
                         const levelName   = SUB_LEVEL_NAMES[sub.subLevel] ?? '待定';
-                        // 综合评分：能力40+廉洁30+忠诚20+政绩10
                         const score = Math.round(sub.ability * 0.4 + sub.integrity * 0.3 + sub.loyalty * 0.2 + Math.min(100, sub.experience / 50) * 0.1);
                         const isHighScore = score >= 65;
 
@@ -581,49 +744,60 @@ export default function RecruitScreen() {
                             key={sub.id}
                             onPress={() => handleToggleNominate(sub)}
                             style={{
-                              backgroundColor: isSelected ? '#EEF4FF' : '#fff',
-                              borderWidth: 1.5,
-                              borderColor: isSelected ? '#1D2D44' : '#D0D0D0',
+                              backgroundColor: isSelected ? '#EBF0F7' : '#fff',
+                              borderRadius: 10,
+                              borderWidth: isSelected ? 2 : 1,
+                              borderColor: isSelected ? '#1D2D44' : '#E8E8E2',
+                              borderLeftWidth: isSelected ? 4 : 1,
+                              borderLeftColor: isSelected ? '#1D2D44' : '#E8E8E2',
                               padding: 12,
                               flexDirection: 'row',
-                              gap: 10,
+                              gap: 12,
                               alignItems: 'flex-start',
                             }}
                           >
                             {/* 头像 */}
-                            <View style={{ width: 38, height: 38, backgroundColor: avatarBg, alignItems: 'center', justifyContent: 'center' }}>
-                              <Text style={{ fontSize: 18 }}>{avatarEmoji}</Text>
+                            <View style={{
+                              width: 42, height: 42, borderRadius: 21,
+                              backgroundColor: avatarBg, alignItems: 'center', justifyContent: 'center',
+                              borderWidth: 2, borderColor: 'rgba(255,255,255,0.35)',
+                            }}>
+                              <Text style={{ fontSize: 20 }}>{avatarEmoji}</Text>
                             </View>
 
                             {/* 信息 */}
-                            <View style={{ flex: 1, gap: 3 }}>
-                              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                                <Text style={{ fontSize: 13, fontWeight: '700', color: '#222' }}>{sub.name}</Text>
+                            <View style={{ flex: 1, gap: 4 }}>
+                              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                                <Text style={{ fontSize: 13, fontWeight: '700', color: '#1A1A1A' }}>{sub.name}</Text>
                                 {isHighScore && (
-                                  <View style={{ backgroundColor: '#2a7a3b', paddingHorizontal: 5, paddingVertical: 1 }}>
-                                    <Text style={{ fontSize: 8, color: '#fff', fontWeight: '700' }}>优秀</Text>
+                                  <View style={{ backgroundColor: '#2a7a3b', borderRadius: 4, paddingHorizontal: 5, paddingVertical: 2 }}>
+                                    <Text style={{ fontSize: 8, color: '#fff', fontWeight: '800' }}>优秀</Text>
                                   </View>
                                 )}
-                                <View style={{ backgroundColor: factionColor + '22', paddingHorizontal: 5, paddingVertical: 1 }}>
-                                  <Text style={{ fontSize: 8, color: factionColor }}>{factionLabel}</Text>
+                                <View style={{
+                                  backgroundColor: factionColor + '18', borderRadius: 4,
+                                  borderWidth: 1, borderColor: factionColor + '44',
+                                  paddingHorizontal: 5, paddingVertical: 2,
+                                }}>
+                                  <Text style={{ fontSize: 8, color: factionColor, fontWeight: '700' }}>{factionLabel}</Text>
                                 </View>
                               </View>
-                              <Text style={{ fontSize: 10, color: '#888' }}>{levelName} · 综合评分 {score}</Text>
-                              <View style={{ flexDirection: 'row', gap: 8, marginTop: 2 }}>
-                                <Text style={{ fontSize: 9, color: '#555' }}>能力 {sub.ability}</Text>
-                                <Text style={{ fontSize: 9, color: '#555' }}>廉洁 {sub.integrity}</Text>
-                                <Text style={{ fontSize: 9, color: '#555' }}>忠诚 {sub.loyalty}</Text>
+                              <Text style={{ fontSize: 10, color: '#888' }}>{levelName} · 综合评分 <Text style={{ color: isHighScore ? '#2a7a3b' : '#888', fontWeight: '700' }}>{score}</Text></Text>
+                              <View style={{ flexDirection: 'row', gap: 10, marginTop: 2 }}>
+                                <Text style={{ fontSize: 9, color: '#666' }}>能力 {sub.ability}</Text>
+                                <Text style={{ fontSize: 9, color: '#666' }}>廉洁 {sub.integrity}</Text>
+                                <Text style={{ fontSize: 9, color: '#666' }}>忠诚 {sub.loyalty}</Text>
                               </View>
                             </View>
 
                             {/* 勾选状态 */}
                             <View style={{
-                              width: 22, height: 22,
+                              width: 24, height: 24, borderRadius: 12,
                               backgroundColor: isSelected ? '#1D2D44' : '#fff',
-                              borderWidth: 1.5, borderColor: isSelected ? '#1D2D44' : '#CCC',
+                              borderWidth: 2, borderColor: isSelected ? '#1D2D44' : '#D0D0D0',
                               alignItems: 'center', justifyContent: 'center',
                             }}>
-                              {isSelected && <Text style={{ color: '#fff', fontSize: 14, fontWeight: '700' }}>✓</Text>}
+                              {isSelected && <Text style={{ color: '#fff', fontSize: 13, fontWeight: '800' }}>✓</Text>}
                             </View>
                           </Pressable>
                         );
@@ -634,13 +808,14 @@ export default function RecruitScreen() {
                         onPress={() => void handleSubmitNominate()}
                         disabled={nominatedIds.size === 0}
                         style={{
-                          backgroundColor: nominatedIds.size > 0 ? '#1D2D44' : '#CCC',
-                          paddingVertical: 14,
+                          backgroundColor: nominatedIds.size > 0 ? '#1D2D44' : '#C0C0BA',
+                          paddingVertical: 15,
                           alignItems: 'center',
-                          marginTop: 6,
+                          borderRadius: 10,
+                          marginTop: 8,
                         }}
                       >
-                        <Text style={{ color: '#fff', fontWeight: '700', fontSize: 14 }}>
+                        <Text style={{ color: '#fff', fontWeight: '800', fontSize: 14, letterSpacing: 0.5 }}>
                           {nominatedIds.size > 0
                             ? `📤 提报 ${nominatedIds.size} 名干部至上级组织部`
                             : '请先选择提报对象'}

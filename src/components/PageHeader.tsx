@@ -1,12 +1,12 @@
 /**
- * PageHeader — 统一页面标题栏
- * 消除各子页面重复的 View+StatusBar+返回按钮模板代码
+ * PageHeader — 统一页面标题栏 v4
+ * 精致深色页头 + 圆形返回按钮 + 副标题徽章
  */
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useRouter } from 'expo-router';
-import { C, F, S, HEADER } from '@/lib/ds';
+import { C, F, S, R, HEADER, SHADOW } from '@/lib/ds';
 
 interface PageHeaderProps {
   title: string;
@@ -22,7 +22,7 @@ interface PageHeaderProps {
   bgColor?: string;
 }
 
-// ── 返回按钮子组件（避免 function-style Pressable）────────────
+// ── 返回按钮子组件 ────────────────────────────────────────────
 function BackButton({ onPress }: { onPress: () => void }) {
   const [pressed, setPressed] = useState(false);
   return (
@@ -30,15 +30,19 @@ function BackButton({ onPress }: { onPress: () => void }) {
       onPress={onPress}
       onPressIn={() => setPressed(true)}
       onPressOut={() => setPressed(false)}
-      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+      hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
       style={{
-        opacity: pressed ? 0.6 : 1,
-        marginRight: S.xs,
-        width: 28, height: 28,
+        opacity: pressed ? 0.55 : 1,
+        marginRight: S.sm,
+        width: 32, height: 32,
+        borderRadius: R.full,
+        backgroundColor: 'rgba(255,255,255,0.12)',
         alignItems: 'center', justifyContent: 'center',
+        borderWidth: 1,
+        borderColor: 'rgba(255,255,255,0.18)',
       }}
     >
-      <Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: F.xl, lineHeight: 22 }}>‹</Text>
+      <Text style={{ color: '#FFFFFF', fontSize: 20, lineHeight: 24, marginTop: -1 }}>‹</Text>
     </Pressable>
   );
 }
@@ -65,13 +69,13 @@ export const PageHeader = React.memo(function PageHeader({
         backgroundColor: bgColor,
         paddingTop: HEADER.paddingTop,
         paddingHorizontal: HEADER.paddingH,
-        paddingBottom: HEADER.paddingB,
+        paddingBottom: HEADER.paddingB + 2,
         flexDirection: 'row',
         alignItems: 'center',
-        gap: S.sm,
-        // 底部细线增加层次感
+        gap: S.xs,
         borderBottomWidth: 1,
-        borderBottomColor: 'rgba(255,255,255,0.08)',
+        borderBottomColor: 'rgba(255,255,255,0.10)',
+        ...SHADOW.md,
       }}>
         {/* 返回按钮 */}
         {!noBack && (
@@ -83,7 +87,7 @@ export const PageHeader = React.memo(function PageHeader({
           {subtitle && (
             <Text style={{
               fontSize: F.xs,
-              color: 'rgba(255,255,255,0.45)',
+              color: 'rgba(255,255,255,0.50)',
               letterSpacing: F.widest,
               marginBottom: 2,
               textTransform: 'uppercase',
