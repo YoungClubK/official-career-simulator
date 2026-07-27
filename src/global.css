@@ -1,0 +1,73 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* ── 背景层 ──────────────────────────────────────────── */
+    /* 档案纸白 #F4F4F0 — 主背景 */
+    --background: 60 10% 95%;
+    --foreground: 0 0% 15%;
+    /* 卡片白 #FFFFFF */
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 15%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 15%;
+
+    /* ── 主色：权威印泥红 #A62121 ────────────────────────── */
+    --primary: 0 67% 38%;
+    --primary-foreground: 0 0% 100%;
+
+    /* ── 次色：深政务蓝 #1D2D44 ─────────────────────────── */
+    --secondary: 214 40% 19%;
+    --secondary-foreground: 0 0% 100%;
+
+    /* ── 弱化区域 ─────────────────────────────────────────── */
+    --muted: 60 8% 92%;
+    --muted-foreground: 0 0% 35%;
+
+    /* ── 强调：黄铜金 #C49A6C ────────────────────────────── */
+    --accent: 31 42% 60%;
+    --accent-foreground: 0 0% 100%;
+
+    /* ── 危险/错误 ────────────────────────────────────────── */
+    --destructive: 0 67% 38%;
+    --destructive-foreground: 0 0% 98%;
+
+    /* ── 线条/分割 ────────────────────────────────────────── */
+    --border: 60 5% 87%;
+    --input: 60 5% 90%;
+    --ring: 0 67% 38%;
+
+    /* ── 圆角：极简硬边 ─────────────────────────────────── */
+    --radius: 0.125rem;
+
+    /* ── 成功色 #2A7A3B ─────────────────────────────────── */
+    --success: 133 48% 32%;
+    --success-foreground: 0 0% 100%;
+  }
+
+  .dark {
+    --background: 214 30% 10%;
+    --foreground: 60 5% 92%;
+    --card: 214 28% 13%;
+    --card-foreground: 60 5% 92%;
+    --popover: 214 28% 13%;
+    --popover-foreground: 60 5% 92%;
+    --primary: 0 67% 45%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 214 35% 25%;
+    --secondary-foreground: 60 5% 92%;
+    --muted: 214 25% 18%;
+    --muted-foreground: 60 5% 55%;
+    --accent: 31 38% 52%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 62% 40%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 214 20% 22%;
+    --input: 214 20% 20%;
+    --ring: 0 67% 45%;
+    --success: 133 45% 38%;
+    --success-foreground: 0 0% 100%;
+  }
+}

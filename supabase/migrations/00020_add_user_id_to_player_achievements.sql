@@ -1,0 +1,1 @@
+ALTER TABLE player_achievements ADD COLUMN IF NOT EXISTS user_id uuid;
