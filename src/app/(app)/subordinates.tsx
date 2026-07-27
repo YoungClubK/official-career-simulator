@@ -368,8 +368,7 @@ export default function SubordinatesScreen() {
       setLoading(true);
       getSubordinatesByRank(save.id, save.rankLevel).then(data => {
         setSubordinates(data);
-        setLoading(false);
-      });
+      }).catch(() => {}).finally(() => setLoading(false));
     }, [save?.id])
   );
 
@@ -464,21 +463,31 @@ export default function SubordinatesScreen() {
       return;
     }
     setPromotingId(sub.id);
-    const deptName = DEPT_CONFIG[sub.appointedDept ?? 'police']?.name ?? '机关';
-    await promoteSubordinate(save.id, sub.id, sub.subLevel, save.gameDays, sub.position, deptName);
-    showFeedback(`✅ ${sub.name} 晋升为 ${SUB_LEVEL_NAMES[sub.subLevel + 1]}`);
-    setPromotingId(null);
-    getSubordinatesByRank(save.id, save.rankLevel).then(setSubordinates);
+    try {
+      const deptName = DEPT_CONFIG[sub.appointedDept ?? 'police']?.name ?? '机关';
+      await promoteSubordinate(save.id, sub.id, sub.subLevel, save.gameDays, sub.position, deptName);
+      showFeedback(`✅ ${sub.name} 晋升为 ${SUB_LEVEL_NAMES[Math.min(12, sub.subLevel + 1)]}`);
+      getSubordinatesByRank(save.id, save.rankLevel).then(setSubordinates);
+    } catch {
+      showFeedback('操作失败，请重试');
+    } finally {
+      setPromotingId(null);
+    }
   };
 
   const handleDemote = async (sub: Subordinate) => {
     if (!save || sub.subLevel <= 1) return;
     setPromotingId(sub.id);
-    const deptName = DEPT_CONFIG[sub.appointedDept ?? 'police']?.name ?? '机关';
-    await demoteSubordinate(save.id, sub.id, sub.subLevel, save.gameDays, sub.position, deptName);
-    showFeedback(`⚠️ ${sub.name} 降级为 ${SUB_LEVEL_NAMES[sub.subLevel - 1]}`);
-    setPromotingId(null);
-    getSubordinatesByRank(save.id, save.rankLevel).then(setSubordinates);
+    try {
+      const deptName = DEPT_CONFIG[sub.appointedDept ?? 'police']?.name ?? '机关';
+      await demoteSubordinate(save.id, sub.id, sub.subLevel, save.gameDays, sub.position, deptName);
+      showFeedback(`⚠️ ${sub.name} 降级为 ${SUB_LEVEL_NAMES[sub.subLevel - 1]}`);
+      getSubordinatesByRank(save.id, save.rankLevel).then(setSubordinates);
+    } catch {
+      showFeedback('操作失败，请重试');
+    } finally {
+      setPromotingId(null);
+    }
   };
 
   const handleViewResume = async (sub: Subordinate) => {
@@ -505,10 +514,15 @@ export default function SubordinatesScreen() {
   const handleBatchAssess = async () => {
     if (!save) return;
     setBatchLoading(true);
-    const count = await batchAssessSubordinates(save.id, save.gameDays);
-    await getSubordinatesByRank(save.id, save.rankLevel).then(setSubordinates);
-    setBatchLoading(false);
-    showFeedback(count > 0 ? `✅ 一键考评完成，共考评 ${count} 名在岗人员` : '暂无在岗下属可考评');
+    try {
+      const count = await batchAssessSubordinates(save.id, save.gameDays);
+      await getSubordinatesByRank(save.id, save.rankLevel).then(setSubordinates);
+      showFeedback(count > 0 ? `✅ 一键考评完成，共考评 ${count} 名在岗人员` : '暂无在岗下属可考评');
+    } catch {
+      showFeedback('操作失败，请重试');
+    } finally {
+      setBatchLoading(false);
+    }
   };
 
   // ── 分配工作任务 ──

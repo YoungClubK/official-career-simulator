@@ -38,17 +38,22 @@ export default function AnnualReportScreen() {
     useCallback(() => {
       if (!save) return;
       setLoading(true);
-      supabase
-        .from('monthly_reports')
-        .select('*')
-        .eq('save_id', save.id)
-        .eq('dept_key', 'annual_rank')
-        .order('year_key', { ascending: false })
-        .limit(20)
-        .then(({ data }) => {
+      (async () => {
+        try {
+          const { data } = await supabase
+            .from('monthly_reports')
+            .select('*')
+            .eq('save_id', save.id)
+            .eq('dept_key', 'annual_rank')
+            .order('year_key', { ascending: false })
+            .limit(20);
           setReports((data ?? []).map(r => rowToReport(r as Record<string, unknown>)));
+        } catch {
+          // 保持上次数据
+        } finally {
           setLoading(false);
-        });
+        }
+      })();
     }, [save?.id])
   );
 

@@ -31,9 +31,14 @@ export default function FinancePage() {
   const load = useCallback(async () => {
     if (!save) return;
     setLoading(true);
-    const f = await getOrCreateFinance(save.id, save.userId);
-    setFinance(f);
-    setLoading(false);
+    try {
+      const f = await getOrCreateFinance(save.id, save.userId);
+      setFinance(f);
+    } catch {
+      // 保持上次数据
+    } finally {
+      setLoading(false);
+    }
   }, [save]);
 
   useFocusEffect(useCallback(() => { void load(); }, [load]));

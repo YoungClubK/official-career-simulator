@@ -66,8 +66,7 @@ export default function TasksScreen() {
       setLoading(true);
       getBossTasks(save.id).then(data => {
         setTasks(data);
-        setLoading(false);
-      });
+      }).catch(() => {}).finally(() => setLoading(false));
     }, [save?.id])
   );
 
@@ -103,15 +102,20 @@ export default function TasksScreen() {
       return;
     }
     setPostponingId(task.id);
-    const ok = await postponeTask(task.id, 30);
-    if (ok) {
-      await updateGameSave({ meritPoints: save.meritPoints - 10 });
-      showFeedback('减负申请已通过，任务期限延长30天', true);
-      getBossTasks(save.id).then(setTasks);
-    } else {
+    try {
+      const ok = await postponeTask(task.id, 30);
+      if (ok) {
+        await updateGameSave({ meritPoints: save.meritPoints - 10 });
+        showFeedback('减负申请已通过，任务期限延长30天', true);
+        getBossTasks(save.id).then(setTasks);
+      } else {
+        showFeedback('申请失败，请重试', false);
+      }
+    } catch {
       showFeedback('申请失败，请重试', false);
+    } finally {
+      setPostponingId(null);
     }
-    setPostponingId(null);
   };
 
   const handleRequestNewTask = async () => {

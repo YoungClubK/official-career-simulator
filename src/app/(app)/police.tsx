@@ -42,8 +42,7 @@ export default function PoliceScreen() {
       setLoading(true);
       getPoliceCases(save.id).then(data => {
         setCases(data);
-        setLoading(false);
-      });
+      }).catch(() => {}).finally(() => setLoading(false));
     }, [save?.id])
   );
 

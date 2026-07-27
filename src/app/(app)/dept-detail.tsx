@@ -774,8 +774,14 @@ export default function DepartmentScreen() {
       return;
     }
     setOnekeyLoading(true);
-    await handleExecutePolicy(available);
-    setOnekeyLoading(false);
+    try {
+      await handleExecutePolicy(available);
+    } catch {
+      setFeedback('操作失败，请重试');
+      setTimeout(() => setFeedback(''), 2500);
+    } finally {
+      setOnekeyLoading(false);
+    }
   };
 
   // 一键全部布置：累积所有未冷却行动的效果，单次提交，避免循环读取陈旧 save 状态
@@ -788,70 +794,81 @@ export default function DepartmentScreen() {
       return;
     }
     setBatchAllLoading(true);
+    try {
+      // 以当前 save 为基准，逐行动累积效果，不依赖 React 状态更新时序
+      let accGdp = save.cityGdp;
+      let accLivel = save.cityLivelihood;
+      let accEco = save.cityEcology;
+      let accBiz = save.cityBusiness;
+      let accSec = save.securityIndex;
+      let accPolice = save.policeForce;
+      let accMerit = save.meritPoints;
+      let accFavor = save.bossFavor;
+      let accMoral = save.moralValue;
+      let accFund = save.fundBalance ?? 0;
+      let accTax = save.taxRevenue ?? 0;
+      const clamp = (v: number) => Math.max(0, Math.min(100, v));
 
-    // 以当前 save 为基准，逐行动累积效果，不依赖 React 状态更新时序
-    let accGdp = save.cityGdp;
-    let accLivel = save.cityLivelihood;
-    let accEco = save.cityEcology;
-    let accBiz = save.cityBusiness;
-    let accSec = save.securityIndex;
-    let accPolice = save.policeForce;
-    let accMerit = save.meritPoints;
-    let accFavor = save.bossFavor;
-    let accMoral = save.moralValue;
-    let accFund = save.fundBalance ?? 0;
-    let accTax = save.taxRevenue ?? 0;
-    const clamp = (v: number) => Math.max(0, Math.min(100, v));
+      for (const action of available) {
+        const fx = action.effect;
+        if (fx.cityGdp)       accGdp    = clamp(accGdp + fx.cityGdp);
+        if (fx.cityLivelihood) accLivel  = clamp(accLivel + fx.cityLivelihood);
+        if (fx.cityEcology)   accEco    = clamp(accEco + fx.cityEcology);
+        if (fx.cityBusiness)  accBiz    = clamp(accBiz + fx.cityBusiness);
+        if (fx.securityIndex) accSec    = clamp(accSec + fx.securityIndex);
+        if (fx.policeForce)   accPolice = Math.max(0, accPolice + fx.policeForce);
+        if (fx.meritPoints)   accMerit  = accMerit + fx.meritPoints;
+        if (fx.bossFavor)     accFavor  = clamp(accFavor + fx.bossFavor);
+        if (fx.moralValue)    accMoral  = clamp(accMoral + fx.moralValue);
+        if (fx.fundBalance)   accFund   = Math.max(0, accFund + fx.fundBalance);
+        if (fx.taxRevenue)    accTax    = Math.max(0, accTax + fx.taxRevenue);
+      }
 
-    for (const action of available) {
-      const fx = action.effect;
-      if (fx.cityGdp)       accGdp    = clamp(accGdp + fx.cityGdp);
-      if (fx.cityLivelihood) accLivel  = clamp(accLivel + fx.cityLivelihood);
-      if (fx.cityEcology)   accEco    = clamp(accEco + fx.cityEcology);
-      if (fx.cityBusiness)  accBiz    = clamp(accBiz + fx.cityBusiness);
-      if (fx.securityIndex) accSec    = clamp(accSec + fx.securityIndex);
-      if (fx.policeForce)   accPolice = Math.max(0, accPolice + fx.policeForce);
-      if (fx.meritPoints)   accMerit  = accMerit + fx.meritPoints;
-      if (fx.bossFavor)     accFavor  = clamp(accFavor + fx.bossFavor);
-      if (fx.moralValue)    accMoral  = clamp(accMoral + fx.moralValue);
-      if (fx.fundBalance)   accFund   = Math.max(0, accFund + fx.fundBalance);
-      if (fx.taxRevenue)    accTax    = Math.max(0, accTax + fx.taxRevenue);
-    }
+      // 单次写库，避免多次覆盖
+      await updateGameSave({
+        cityGdp: accGdp, cityLivelihood: accLivel, cityEcology: accEco,
+        cityBusiness: accBiz, securityIndex: accSec, policeForce: accPolice,
+        meritPoints: accMerit, bossFavor: accFavor, moralValue: accMoral,
+        fundBalance: accFund, taxRevenue: accTax,
+      });
 
-    // 单次写库，避免多次覆盖
-    await updateGameSave({
-      cityGdp: accGdp, cityLivelihood: accLivel, cityEcology: accEco,
-      cityBusiness: accBiz, securityIndex: accSec, policeForce: accPolice,
-      meritPoints: accMerit, bossFavor: accFavor, moralValue: accMoral,
-      fundBalance: accFund, taxRevenue: accTax,
-    });
-
-    // 招商局特殊处理：生成企业入驻（仅含招商推介行动时触发）
-    if (deptKey === 'invest') {
-      const investActions = available.filter(a => ['inv1', 'inv2', 'inv3'].includes(a.id));
-      if (investActions.length > 0) {
-        const headAbility = deptChief?.ability ?? 50;
-        const newEnts = await generateImmediateEnterprises(save.id, save.userId, save.gameDays, headAbility, investActions.length);
-        if (newEnts.length > 0) {
-          setEnterprises(prev => [...newEnts, ...prev]);
+      // 招商局特殊处理：生成企业入驻（仅含招商推介行动时触发）
+      if (deptKey === 'invest') {
+        const investActions = available.filter(a => ['inv1', 'inv2', 'inv3'].includes(a.id));
+        if (investActions.length > 0) {
+          const headAbility = deptChief?.ability ?? 50;
+          const newEnts = await generateImmediateEnterprises(save.id, save.userId, save.gameDays, headAbility, investActions.length);
+          if (newEnts.length > 0) {
+            setEnterprises(prev => [...newEnts, ...prev]);
+          }
         }
       }
-    }
 
-    setExecutedToday(prev => new Set([...prev, ...available.map(a => a.id)]));
-    setBatchAllLoading(false);
-    setFeedback(`全部布置完成，共执行 ${available.length} 项行动`);
-    setTimeout(() => setFeedback(''), 4000);
+      setExecutedToday(prev => new Set([...prev, ...available.map(a => a.id)]));
+      setFeedback(`全部布置完成，共执行 ${available.length} 项行动`);
+      setTimeout(() => setFeedback(''), 4000);
+    } catch {
+      setFeedback('批量执行失败，请重试');
+      setTimeout(() => setFeedback(''), 3000);
+    } finally {
+      setBatchAllLoading(false);
+    }
   };
 
   // 组织部：一键考评所有在岗下属
   const handleOrgBatchAssess = async () => {
     if (!save || onekeyLoading) return;
     setOnekeyLoading(true);
-    const count = await batchAssessSubordinates(save.id, save.gameDays);
-    setOnekeyLoading(false);
-    setFeedback(count > 0 ? `✅ 一键考评完成，共考评 ${count} 名在岗人员，政绩+${count * 2}` : '暂无在岗下属可考评');
-    setTimeout(() => setFeedback(''), 4000);
+    try {
+      const count = await batchAssessSubordinates(save.id, save.gameDays);
+      setFeedback(count > 0 ? `✅ 一键考评完成，共考评 ${count} 名在岗人员，政绩+${count * 2}` : '暂无在岗下属可考评');
+      setTimeout(() => setFeedback(''), 4000);
+    } catch {
+      setFeedback('操作失败，请重试');
+      setTimeout(() => setFeedback(''), 3000);
+    } finally {
+      setOnekeyLoading(false);
+    }
   };
 
   const handlePromote = async (sub: Subordinate) => {
@@ -863,12 +880,18 @@ export default function DepartmentScreen() {
       return;
     }
     setPromotingId(sub.id);
-    const deptName = DEPT_CONFIG[sub.appointedDept ?? 'personnel']?.name ?? '人事局';
-    await promoteSubordinate(save.id, sub.id, sub.subLevel, save.gameDays, sub.position, deptName);
-    setPersonnelCandidates(prev => prev.map(s => s.id === sub.id ? { ...s, subLevel: Math.min(12, s.subLevel + 1) } : s));
-    setFeedback(`✓ ${sub.name} 晋升为 ${SUB_LEVEL_NAMES[Math.min(12, sub.subLevel + 1)]}，履历已更新`);
-    setTimeout(() => setFeedback(''), 3000);
-    setPromotingId(null);
+    try {
+      const deptName = DEPT_CONFIG[sub.appointedDept ?? 'personnel']?.name ?? '人事局';
+      await promoteSubordinate(save.id, sub.id, sub.subLevel, save.gameDays, sub.position, deptName);
+      setPersonnelCandidates(prev => prev.map(s => s.id === sub.id ? { ...s, subLevel: Math.min(12, s.subLevel + 1) } : s));
+      setFeedback(`✓ ${sub.name} 晋升为 ${SUB_LEVEL_NAMES[Math.min(12, sub.subLevel + 1)]}，履历已更新`);
+      setTimeout(() => setFeedback(''), 3000);
+    } catch {
+      setFeedback('操作失败，请重试');
+      setTimeout(() => setFeedback(''), 3000);
+    } finally {
+      setPromotingId(null);
+    }
   };
 
   if (!cfg) {
@@ -1842,19 +1865,25 @@ export default function DepartmentScreen() {
               onPress={async () => {
                 if (!save) return;
                 setFinanceApplyLoading(true);
-                // 根据分配比例计算加成
-                const livBonus = Math.floor((financeSliders.livelihood - 35) / 5);
-                const infraBonus = Math.floor((financeSliders.infrastructure - 30) / 5);
-                const eduBonus = Math.floor((financeSliders.education - 20) / 5);
-                await updateGameSave({
-                  cityLivelihood: Math.min(100, save.cityLivelihood + Math.max(0, livBonus)),
-                  cityGdp: Math.min(100, save.cityGdp + Math.max(0, infraBonus + eduBonus)),
-                  meritPoints: save.meritPoints + 12,
-                  bossFavor: Math.min(100, save.bossFavor + 2),
-                });
-                setFinanceApplyLoading(false);
-                setFeedback('预算调整已执行，各项指数已按比例更新');
-                setTimeout(() => setFeedback(''), 3500);
+                try {
+                  // 根据分配比例计算加成
+                  const livBonus = Math.floor((financeSliders.livelihood - 35) / 5);
+                  const infraBonus = Math.floor((financeSliders.infrastructure - 30) / 5);
+                  const eduBonus = Math.floor((financeSliders.education - 20) / 5);
+                  await updateGameSave({
+                    cityLivelihood: Math.min(100, save.cityLivelihood + Math.max(0, livBonus)),
+                    cityGdp: Math.min(100, save.cityGdp + Math.max(0, infraBonus + eduBonus)),
+                    meritPoints: save.meritPoints + 12,
+                    bossFavor: Math.min(100, save.bossFavor + 2),
+                  });
+                  setFeedback('预算调整已执行，各项指数已按比例更新');
+                  setTimeout(() => setFeedback(''), 3500);
+                } catch {
+                  setFeedback('操作失败，请重试');
+                  setTimeout(() => setFeedback(''), 3000);
+                } finally {
+                  setFinanceApplyLoading(false);
+                }
               }}
               style={{
                 backgroundColor: financeApplyLoading ? '#ccc' : '#A62121',

@@ -34,20 +34,25 @@ export default function CharacterCreateScreen() {
     if (!save) { setError('存档未就绪，请稍后重试'); return; }
     setLoading(true);
     setError('');
-    const result = await completeCharacterCreation(save.id, {
-      playerName: name.trim(),
-      playerGender: gender,
-      playerAge: age,
-      avatarId: avatarIdx,
-      school,
-    });
-    if (!result) {
+    try {
+      const result = await completeCharacterCreation(save.id, {
+        playerName: name.trim(),
+        playerGender: gender,
+        playerAge: age,
+        avatarId: avatarIdx,
+        school,
+      });
+      if (!result) {
+        setError('创建失败，请重试');
+        return;
+      }
+      await refreshSave();
+      router.replace('/(app)/home');
+    } catch {
       setError('创建失败，请重试');
+    } finally {
       setLoading(false);
-      return;
     }
-    await refreshSave();
-    router.replace('/(app)/home');
   };
 
   return (

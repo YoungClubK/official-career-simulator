@@ -136,16 +136,21 @@ export default function SecretaryPage() {
   const load = useCallback(async () => {
     if (!save) return;
     setLoading(true);
-    const [sec, subs, rpts] = await Promise.all([
-      getOrCreateSecretary(save.id, save.userId),
-      getSubordinates(save.id),
-      getAllReports(save.id),
-    ]);
-    setSecretary(sec);
-    setSubordinates(subs);
-    setReports(rpts);
-    if (sec?.dailySchedule) setScheduleText(sec.dailySchedule);
-    setLoading(false);
+    try {
+      const [sec, subs, rpts] = await Promise.all([
+        getOrCreateSecretary(save.id, save.userId),
+        getSubordinates(save.id),
+        getAllReports(save.id),
+      ]);
+      setSecretary(sec);
+      setSubordinates(subs);
+      setReports(rpts);
+      if (sec?.dailySchedule) setScheduleText(sec.dailySchedule);
+    } catch {
+      // 保持上次数据
+    } finally {
+      setLoading(false);
+    }
   }, [save]);
 
   useFocusEffect(useCallback(() => { void load(); }, [load]));

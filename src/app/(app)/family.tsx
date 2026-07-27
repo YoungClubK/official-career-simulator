@@ -112,8 +112,7 @@ export default function FamilyScreen() {
       setLoading(true);
       getFamilyMembers(save.id).then(data => {
         setMembers(data);
-        setLoading(false);
-      });
+      }).catch(() => {}).finally(() => setLoading(false));
     }, [save?.id])
   );
 

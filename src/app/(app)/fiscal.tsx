@@ -53,9 +53,14 @@ export default function FiscalScreen() {
   const load = useCallback(async () => {
     if (!save) return;
     setLoading(true);
-    const data = await getFiscalSummary(save.id, save.userId);
-    setFs(data);
-    setLoading(false);
+    try {
+      const data = await getFiscalSummary(save.id, save.userId);
+      setFs(data);
+    } catch {
+      // 保持上次数据
+    } finally {
+      setLoading(false);
+    }
   }, [save]);
 
   useFocusEffect(useCallback(() => { void load(); }, [load]));

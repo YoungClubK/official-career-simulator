@@ -17,11 +17,16 @@ export default function ExchangeOfficerScreen() {
   const handleAccept = async () => {
     if (!save || !exchangeOfficer) return;
     setLoading(true);
-    const ok = await acceptExchangeOfficer(save.id, save.userId, exchangeOfficer);
-    setLoading(false);
-    if (ok) {
-      clearExchangeOfficer();
-      setDone('accepted');
+    try {
+      const ok = await acceptExchangeOfficer(save.id, save.userId, exchangeOfficer);
+      if (ok) {
+        clearExchangeOfficer();
+        setDone('accepted');
+      }
+    } catch {
+      // 接受失败，保持当前状态
+    } finally {
+      setLoading(false);
     }
   };
 

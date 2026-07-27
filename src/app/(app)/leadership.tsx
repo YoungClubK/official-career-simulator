@@ -43,6 +43,7 @@ export default function LeadershipScreen() {
       ]).then(([b, s]) => {
         setBand(b);
         setSubs(s);
+      }).catch(() => {/* 忽略加载错误，保持上次数据 */}).finally(() => {
         setLoading(false);
       });
     }, [save?.id])

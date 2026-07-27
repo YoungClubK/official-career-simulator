@@ -295,8 +295,7 @@ export default function MonthlyReportScreen() {
         // 标记当月已读
         const monthKey = Math.floor(save.gameDays / 30);
         markReportsRead(save.id, monthKey);
-        setLoading(false);
-      });
+      }).catch(() => {}).finally(() => setLoading(false));
     }, [save?.id])
   );
 

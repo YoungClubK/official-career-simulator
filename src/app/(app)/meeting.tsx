@@ -201,17 +201,22 @@ export default function MeetingPage() {
   const load = useCallback(async () => {
     if (!save) return;
     setLoading(true);
-    const [subs, meeting, recent, b] = await Promise.all([
-      getSubordinates(save.id),
-      getMeetingByMonth(save.id, monthKey),
-      getRecentMeetings(save.id, 6),
-      getLeadershipBand(save.id),
-    ]);
-    setSubordinates(subs);
-    setCurrentMeeting(meeting);
-    setRecentMeetings(recent.filter(m => m.monthKey !== monthKey));
-    setBand(b);
-    setLoading(false);
+    try {
+      const [subs, meeting, recent, b] = await Promise.all([
+        getSubordinates(save.id),
+        getMeetingByMonth(save.id, monthKey),
+        getRecentMeetings(save.id, 6),
+        getLeadershipBand(save.id),
+      ]);
+      setSubordinates(subs);
+      setCurrentMeeting(meeting);
+      setRecentMeetings(recent.filter(m => m.monthKey !== monthKey));
+      setBand(b);
+    } catch {
+      // 保持上次数据
+    } finally {
+      setLoading(false);
+    }
   }, [save, monthKey]);
 
   useFocusEffect(useCallback(() => { void load(); }, [load]));

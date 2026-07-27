@@ -87,8 +87,7 @@ export default function RecruitScreen() {
     ]).then(([cands, trans]) => {
       setCandidates(cands);
       setTransferred(trans);
-      setLoading(false);
-    });
+    }).catch(() => {}).finally(() => setLoading(false));
     // 同时加载提报候选人（市委以上 rankLevel >= 7）
     if (save.rankLevel >= 7) {
       setNominateLoading(true);

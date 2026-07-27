@@ -34,9 +34,14 @@ export default function EnterpriseListScreen() {
   const loadData = useCallback(async () => {
     if (!save) return;
     setLoading(true);
-    const data = await getEnterprises(save.id);
-    setEnterprises(data);
-    setLoading(false);
+    try {
+      const data = await getEnterprises(save.id);
+      setEnterprises(data);
+    } catch {
+      // 保持上次数据
+    } finally {
+      setLoading(false);
+    }
   }, [save]);
 
   useFocusEffect(useCallback(() => { void loadData(); }, [loadData]));
