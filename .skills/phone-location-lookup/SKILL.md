@@ -235,7 +235,7 @@ async function fetchMobileLocation(mobileNumber: string) {
 - **密钥安全**：`INTEGRATIONS_API_KEY` 仅可在 Edge Function 服务端读取，严禁暴露到前端。
 - **参数传递方式**：`mobile_number` 必须通过 URL Query 参数传递，不在请求体中，请勿放入 POST body。
 - **错误处理**：务必处理 429（配额超限）和 402（余额不足），以及业务错误码 400 / 501 / 999。
-- **计费**：每次调用折扣价 ¥0.02（原价 ¥0.10），请避免不必要的重复调用。
+- **调用注意**：每次调用按次计费，请避免不必要的重复调用。
 - **数据时效**：接口直连三大运营商实时查询，非缓存数据，可用于携号转网状态识别。
 - **Plugin ID**：`693a129f-b564-47d3-8d45-a080bab70148`
 - **API ID**：`api-ELbWz8OmB58Y`

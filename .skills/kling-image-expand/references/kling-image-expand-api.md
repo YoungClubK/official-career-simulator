@@ -9,7 +9,7 @@
 | 认证模式 | `platform_managed` |
 | Auth Header | `X-Gateway-Authorization: Bearer ${INTEGRATIONS_API_KEY}` |
 | third_part_domain | `app-bochysnr083m-api-Q9KWnzwVQMk9-gateway.appmiaoda.com` |
-| 计费 | 原价 ¥12.00 / 折扣价 ¥8.00（`enable_billing: false` 当前未计费） |
+| 说明 | 图片扩展任务提交接口（`enable_billing: false` 当前未计费） |
 
 ---
 
@@ -800,8 +800,7 @@ async function klingImageExpandMiniProgram(
    - `402`：余额不足（已透传原始错误体）
    - `500`：Edge Function 内部错误（含超时、转存失败等）
 
-7. **计费**：原价 ¥12.00 / 折扣价 ¥8.00（`price_unit: 8`）。
-   当前 `enable_billing: false`，实际计费以平台配置为准，避免不必要的重复提交。
+7. **调用注意**：当前 `enable_billing: false`，实际计费以平台配置为准，避免不必要的重复提交。
 
 8. **Supabase Storage Bucket**：Edge Function 使用 `generated-media` bucket，
    请确保该 bucket 已在 Supabase 控制台创建并设置为 Public 访问。

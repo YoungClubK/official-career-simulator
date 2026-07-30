@@ -180,7 +180,7 @@ curl -L -o <本地路径> "<downloadUrl>"
 ## 注意事项
 
 - **密钥安全**：`INTEGRATIONS_API_KEY` 仅在 Edge Function 服务端读取，严禁暴露到前端。
-- **计费**：仅提交任务接口（`api-oLpZbv47qvea`）计费，查询状态和文件获取接口免费。插件当前 `original_price: 0.00`，以平台实际定价为准。
+- **计费**：仅提交任务接口（`api-oLpZbv47qvea`）计费，查询状态和文件获取接口免费，以平台实际定价为准。
 - **错误处理**：务必处理 429（配额超限）、402（余额不足）和 `base_resp.status_code` 非 0 的业务错误。
 - **视频下载链接有效期**：`download_url` 有效期仅 1 小时，建议生成后立即转存至 Supabase Storage（参见模板 Appendix A）。
 - **轮询超时**：视频生成时长不定，建议轮询间隔 7 秒，总超时设为 10 分钟。

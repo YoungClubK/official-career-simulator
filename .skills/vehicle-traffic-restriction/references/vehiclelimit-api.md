@@ -10,7 +10,7 @@
 | Auth Header | `X-Gateway-Authorization: Bearer ${INTEGRATIONS_API_KEY}` | 同左 |
 | Content-Type | `application/json;charset=UTF-8` | `application/json;charset=UTF-8` |
 | third_part_domain | `app-bochysnr083m-api-pLVzAxRQyMWL-gateway.appmiaoda.com` | 同左 |
-| 计费 | 是（¥0.85/千次，原价 ¥1.10/千次） | 否 |
+| 计费 | 是 | 否 |
 
 ---
 
@@ -382,7 +382,7 @@ async function fetchVehicleLimit(city: string, date: string) {
 
 - **密钥安全：** `INTEGRATIONS_API_KEY` 仅可在 Edge Function 服务端读取，严禁暴露到前端。
 - **错误处理：** 务必处理 429（配额超限）和 402（余额不足），这两种错误由 Edge Function 原文透传。
-- **计费：** 城市限行查询（`vehiclelimit/query`）按调用次数计费，折后单价 **¥0.85/千次**（原价 ¥1.10/千次）。
+- **调用注意：** 城市限行查询（`vehiclelimit/query`）按调用次数计费。
   获取城市列表（`vehiclelimit/city`）不计费，建议应用启动时缓存结果，避免频繁重复调用。
 - **城市代号：** 请求前可先调用 `vehiclelimit/city` 获取合法代号列表，避免因城市代号错误导致查询失败。
 - **日期格式：** `date` 参数格式必须为 `YYYY-MM-DD`，如 `2026-04-27`。若不传则默认为今天（由上游 API 决定）。

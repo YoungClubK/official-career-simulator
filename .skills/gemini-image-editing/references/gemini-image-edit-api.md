@@ -12,7 +12,7 @@
 | Auth Header | `X-Gateway-Authorization: Bearer ${INTEGRATIONS_API_KEY}` |
 | 第三方域名 | `app-bochysnr083m-api-o9wN0AExZQ8a-gateway.appmiaoda.com` |
 | 流式响应 | 否 |
-| 计费 | 按调用次数计费，原价 `0.00` |
+| 计费 | 按调用次数计费 |
 
 ---
 
@@ -515,7 +515,7 @@ async function base64ToTempFile(base64Data: string, ext = "png"): Promise<string
 3. **Token 计费**：
    - 图片模态 Token 约 500–1000 Token/MB，文本 Token 约 2–3 Token/字（中文）。
    - 一次典型编辑（约 1 MB 图片）消耗约 1500–2000 Token。
-   - 接口原价 `0.00`，按调用次数计费（`need_count_calls: true`）。
+   - 按调用次数计费（`need_count_calls: true`）。
 4. **错误处理**：务必处理 `429`（配额超限）和 `402`（余额不足），Edge Function 已将这两类错误原文转发。
 5. **响应结构**：`candidates[].content.parts` 中可能同时包含 `thought: true` 的文本（思考过程日志）和 `inlineData`（图片数据），提取图片时需过滤 `thought: true` 的元素。
 6. **MiniProgram 真机**：微信小程序真机不支持 `data:` URI 渲染图片，必须通过 `FileSystemManager.writeFile` 写临时文件后使用临时路径。

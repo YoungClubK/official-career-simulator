@@ -297,6 +297,6 @@ async function fetchWebPageSummary(
 - **超时设置**: 上游接口要求 apiClient timeout 60s，Edge Function 和生成期调用均需设置 `AbortSignal.timeout(60_000)`。
 - **URL 数量限制**: `web_url` 数组当前只支持一个地址，传入多个地址可能导致异常。
 - **错误处理**: 务必检查 `content[0].event.error_code_int` 是否为 0，同时处理 HTTP 429（配额超限）和 402（余额不足）。
-- **计费**: 此插件当前免费（`original_price: "0"`，`enable_billing: false`），但 `need_count_calls: true`，调用次数会被统计，避免不必要的重复调用。
+- **说明**: 此插件当前不启用计费，但调用次数会被统计，避免不必要的重复调用。
 - **Plugin ID**: `c3f8d97a-7532-4927-9467-cb79344ae5eb`
 - **API ID**: `api-DY8MNXjBpKAa`

@@ -414,10 +414,8 @@ async function recognizeTaxiReceiptMiniProgram(): Promise<TaxiReceiptResult> {
 ### 密钥安全
 `INTEGRATIONS_API_KEY` 仅可在 Edge Function 服务端通过 `Deno.env.get("INTEGRATIONS_API_KEY")` 读取，严禁暴露到前端代码或客户端环境变量中。
 
-### 计费
-- **原价**：¥2.40 / 次
-- **折扣价**：¥2.00 / 次
-- 每次成功调用均计费（`need_count_calls: true`），请在应用中避免不必要的重复调用，建议对相同图片做本地缓存。
+### 调用注意
+- 请在应用中避免不必要的重复调用，建议对相同图片做本地缓存。
 
 ### 错误处理
 - 务必处理 429（配额超限）和 402（余额不足）两种情况，Edge Function 已将这两类错误透传给客户端。

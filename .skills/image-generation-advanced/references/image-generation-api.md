@@ -21,7 +21,7 @@
 | Endpoint | `POST https://app-bochysnr083m-api-ra5EZDjVKkXa-gateway.appmiaoda.com/image-generation/submit` |
 | Content-Type | `application/json` |
 | third_part_domain | `app-bochysnr083m-api-ra5EZDjVKkXa-gateway.appmiaoda.com` |
-| 计费 | 启用（discount_price: 45.00，original_price: 65.00，单价 45） |
+| 计费 | 启用，按调用次数计费 |
 
 ### 请求参数
 
@@ -988,7 +988,7 @@ export default function ImageGenerationScreen() {
 
 1. **密钥安全**：`INTEGRATIONS_API_KEY` 仅可在 Edge Function 服务端读取，严禁暴露到前端。
 
-2. **计费**：提交接口（`api-ra5EZDjVKkXa`）启用计费，折扣单价 45.00，原价 65.00；
+2. **计费**：提交接口（`api-ra5EZDjVKkXa`）启用计费；
    查询接口（`api-VaOwP2jDmAga`）不计费。请避免不必要的重复提交。
 
 3. **错误处理**：务必处理 429（配额超限）和 402（余额不足）两种错误状态码，

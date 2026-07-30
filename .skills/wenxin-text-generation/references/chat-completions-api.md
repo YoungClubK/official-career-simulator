@@ -12,7 +12,6 @@
 | 认证模式 | `platform_managed`（密钥由平台注入，读取 `INTEGRATIONS_API_KEY`） |
 | Third-party Domain | `app-bochysnr083m-api-zYkZz8qovQ1L-gateway.appmiaoda.com` |
 | 响应模式 | SSE 流式 |
-| 计费 | 原价 ¥0.20 / 0.1单位，优惠价 ¥0.10 / 0.1单位 |
 
 ---
 
@@ -757,11 +756,9 @@ export function ChatApp() {
 - `INTEGRATIONS_API_KEY` 由平台注入到 Edge Function 的 Deno 运行时环境，**严禁暴露到前端**。
 - Auth Header 统一使用 `X-Gateway-Authorization`，不使用原始 `authKey` 值。
 
-### 计费
+### 调用注意
 
-- **原价**：¥0.20 / 0.1单位
-- **优惠价**：¥0.10 / 0.1单位
-- `need_count_calls: true`，每次调用均计费，避免不必要的重复调用。
+- `need_count_calls: true`，避免不必要的重复调用。
 
 ### 错误处理
 

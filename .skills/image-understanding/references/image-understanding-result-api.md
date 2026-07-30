@@ -300,4 +300,4 @@ async function getImageUnderstandingResult(
 - **查询接口免费**：本接口不计费，可根据业务需要适当缩短轮询间隔。
 - **轮询策略**：建议间隔 3 秒，超时时间设为 3 分钟，避免长时间占用资源。
 - **ret_code 判断**：`0` 表示成功取结果；`1` 表示处理中继续等待；其他值视为异常需抛出错误。
-- **提交接口计费提醒**：提交请求（`image-understanding-request`）按次计费，避免因前端 Bug 重复提交。
+- **提交接口计费提醒**：提交请求（`image-understanding-request`）启用计费，避免因前端 Bug 重复提交。

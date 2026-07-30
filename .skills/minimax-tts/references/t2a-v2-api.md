@@ -12,7 +12,7 @@
 | Auth Header | `X-Gateway-Authorization: Bearer ${INTEGRATIONS_API_KEY}` |
 | Content-Type | `application/json` |
 | third_part_domain | `app-bochysnr083m-api-DLEO7Bj0lORa-gateway.appmiaoda.com` |
-| 计费 | 原价 ¥3.60 / 次，优惠价 ¥2.50 / 次 |
+| 计费 | 按次计费 |
 
 ---
 
@@ -608,7 +608,7 @@ export function TTSApp() {
 
 3. **weapp 自动播放限制**：在 weapp / H5 中，`await` 异步操作后调用 `audio.play()` 可能被浏览器策略静默拦截。务必将"播放"拆成独立的用户手势（两步 UI）。
 
-4. **计费**：每次调用按字符计费（`extra_info.usage_characters`），原价 ¥3.60 / 次，优惠价 ¥2.50 / 次。请做好前端防抖，避免重复触发。
+4. **计费**：每次调用按字符计费（`extra_info.usage_characters`）。请做好前端防抖，避免重复触发。
 
 5. **错误处理**：务必处理 429（配额超限）和 402（余额不足），以及 `base_resp.status_code !== 0` 的业务错误。
 

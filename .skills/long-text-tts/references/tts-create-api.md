@@ -12,7 +12,7 @@
 | Auth Header | `X-Gateway-Authorization: Bearer ${INTEGRATIONS_API_KEY}` |
 | Content-Type | `application/json` |
 | Third-party domain | `app-bochysnr083m-api-nYWNozBb8X3L-gateway.appmiaoda.com` |
-| 计费 | 启用（原价 ¥13.5/千次，折扣价 ¥11.25/千次） |
+| 计费 | 启用（按调用次数计费） |
 
 ---
 
@@ -239,7 +239,7 @@ async function createTTSTask(
 ## 注意事项
 
 - **密钥安全**：`INTEGRATIONS_API_KEY` 仅在 Edge Function 服务端读取，严禁暴露到前端
-- **计费**：调用 `tts-create` 会产生费用，原价 ¥13.5/千次，折扣价 ¥11.25/千次；避免重复提交相同任务
+- **计费**：调用 `tts-create` 会产生费用；避免重复提交相同任务
 - **错误处理**：务必处理 429（配额超限）和 402（余额不足）；`error_code: 18` 表示 QPS 超限，需退避后重试
 - **任务 ID 持久化**：获取 `task_id` 后应立即存入 Supabase DB，防止页面刷新后丢失轮询状态
 - **文本长度限制**：总字数不超过 10 万字符，超出需分批提交

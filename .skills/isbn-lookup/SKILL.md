@@ -269,6 +269,6 @@ async function queryIsbnInfo(isbn: string) {
 - **密钥安全**：`INTEGRATIONS_API_KEY` 仅可在 Edge Function 服务端读取，严禁暴露到前端。
 - **封面图片**：`img` 字段返回的封面图片链接仅 24 小时有效，如需持久化展示请及时转存到 Supabase Storage。
 - **错误处理**：务必处理 429（配额超限）和 402（余额不足）两种状态码。
-- **计费**：原价 ¥0.90 / 次，折扣价 ¥0.70 / 次（`enable_billing: true`）。请避免对同一 ISBN 重复查询，建议在应用层缓存查询结果。
+- **调用注意**：该接口按调用次数计费，请避免对同一 ISBN 重复查询，建议在应用层缓存查询结果。
 - **Plugin ID**：`cc7cdb9b-5cb2-40f4-a6e5-da9f8d753c98`
 - **API ID**：`api-ra5EZDjVKbza`

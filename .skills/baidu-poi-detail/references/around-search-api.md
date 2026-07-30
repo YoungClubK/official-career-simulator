@@ -10,7 +10,7 @@
 | Auth | `X-Gateway-Authorization: Bearer <INTEGRATIONS_API_KEY>`（platform_managed） |
 | Content-Type | 无请求体（GET 参数通过 URL 查询串传递） |
 | Third-party domain | `app-bochysnr083m-api-DLEO7eMnzMwa-gateway.appmiaoda.com` |
-| 计费 | 按次计费，折扣价 ¥0.75 / 千次，原价 ¥1.20 / 千次 |
+| 计费 | 按次计费 |
 
 ---
 
@@ -315,7 +315,7 @@ async function searchPoiAround(params: AroundSearchParams) {
 
 - **密钥安全**：`INTEGRATIONS_API_KEY` 仅可在 Edge Function 服务端读取，严禁暴露到前端。
 - **错误处理**：务必处理 429（配额超限）和 402（余额不足）。
-- **计费**：按次计费，折扣价 ¥0.75 / 千次，原价 ¥1.20 / 千次，避免不必要的重复调用。
+- **计费**：按次计费，避免不必要的重复调用。
 - **location 格式**：必须为「纬度,经度」顺序，如「39.915,116.404」，不可颠倒。
 - **多关键字**：query 支持用 `$` 分隔多个关键字，如「银行$ATM$金融」可同时搜索多类 POI。
 - **filter 排序**：按评分排序示例：`industry_type:cater|sort_name:overall_rating|sort_rule:1`（1 为降序）。

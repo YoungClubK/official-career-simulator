@@ -10,8 +10,8 @@ license: MIT
 
 | 接口 | Endpoint | Method | 是否计费 |
 |------|----------|--------|---------|
-| 人脸注册 | `POST /rest/2.0/face/v3/faceset/user/add` | POST | 是（¥0.15/次） |
-| 人脸搜索 | `POST /rest/2.0/face/v3/search` | POST | 是（¥0.15/次） |
+| 人脸注册 | `POST /rest/2.0/face/v3/faceset/user/add` | POST | 是 |
+| 人脸搜索 | `POST /rest/2.0/face/v3/search` | POST | 是 |
 | 用户信息查询 | `POST /rest/2.0/face/v3/faceset/user/get` | POST | 否 |
 | 用户列表获取 | `POST /rest/2.0/face/v3/faceset/group/getusers` | POST | 否 |
 | 删除用户 | `POST /rest/2.0/face/v3/faceset/user/delete` | POST | 否 |

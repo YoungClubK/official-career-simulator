@@ -11,7 +11,7 @@
 | Auth Header | `X-Gateway-Authorization: Bearer ${apiKey}` |
 | Content-Type | `application/json` |
 | third_part_domain | `app-bochysnr083m-api-5YrZz81oerkY-gateway.appmiaoda.com` |
-| 计费 | 启用，原价 ¥0.20/次，折扣价 ¥0.15/次 |
+| 计费 | 启用，按调用次数计费 |
 
 ---
 
@@ -354,7 +354,7 @@ async function fetchFaceMatch(face1: FaceImage, face2: FaceImage) {
    - HTTP 402 — 账户余额不足，需充值后继续使用
    - `error_code !== 0` — 上游 API 业务错误，常见原因：图片质量不达标、未检测到人脸、图片格式不支持
 
-3. **计费**: 每次调用费用 ¥0.15（折扣价），原价 ¥0.20，请避免不必要的重复调用（如用户未确认时勿频繁发送）。
+3. **计费**: 每次调用均计费，请避免不必要的重复调用（如用户未确认时勿频繁发送）。
 
 4. **图片格式**: 支持 jpg、jpeg、png、bmp 格式，使用 BASE64 时请确保编码后不含 data URI 前缀
    （即 `data:image/jpeg;base64,` 这类前缀需去掉，仅传纯 Base64 字符串）。

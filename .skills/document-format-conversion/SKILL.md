@@ -19,7 +19,7 @@ license: MIT
 | 认证模式 | `platform_managed`（`traefik: true`） |
 | 输入格式 | 图片 base64（jpg/jpeg/png/bmp，≤4M）、图片 URL，或 PDF base64（≤10M） |
 | 输出格式 | Word 和 Excel 文件下载链接（有效期 30 天） |
-| 计费 | 原价 ¥2.20 / 次，折扣价 ¥1.80 / 次（按提交请求计次，获取结果不计费） |
+| 计费 | 按提交请求计次，获取结果不计费 |
 
 **关键约束：**
 - `ret_code = 1`（未开始）、`ret_code = 2`（进行中）时**必须继续轮询**，不可停止

@@ -10,7 +10,7 @@
 | Auth | `X-Gateway-Authorization: Bearer <INTEGRATIONS_API_KEY>`（platform_managed） |
 | Content-Type | 无请求体（GET 参数通过 URL 查询串传递） |
 | Third-party domain | `app-bochysnr083m-api-GaDwZekp8WzY-gateway.appmiaoda.com` |
-| 计费 | 按次计费，折扣价 ¥0.75 / 千次，原价 ¥1.20 / 千次 |
+| 计费 | 按次计费 |
 
 ---
 
@@ -325,7 +325,7 @@ async function getPoiDetail(params: DetailParams) {
 
 - **密钥安全**：`INTEGRATIONS_API_KEY` 仅可在 Edge Function 服务端读取，严禁暴露到前端。
 - **错误处理**：务必处理 429（配额超限）和 402（余额不足）。
-- **计费**：按次计费，折扣价 ¥0.75 / 千次，原价 ¥1.20 / 千次。批量查询（uids）仍按 1 次计费，推荐合并请求。
+- **计费**：按次计费。批量查询（uids）仍按 1 次计费，推荐合并请求。
 - **uid 来源**：uid 通常从「行政区划检索」或「圆形区域检索」的 `results[].uid` 字段获取。
 - **批量上限**：`uids` 最多传 10 个 uid，超出需分批调用。
 - **photo_show**：图片输出需要商用授权，普通账号请勿设为 true，否则可能报错。

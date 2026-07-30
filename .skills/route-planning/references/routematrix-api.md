@@ -376,8 +376,7 @@ async function batchCalcRoute(
 
 - **密钥安全**：`INTEGRATIONS_API_KEY` 仅可在 Edge Function 服务端读取，严禁暴露到前端。
 - **错误处理**：务必处理 429（配额超限）和 402（余额不足）。
-- **计费**：原价 ¥1.20 / 千次调用，折扣价 ¥0.75 / 千次调用（每次调用单独计费）。
-  批量算路每次请求计为一次调用，含多对起终点；请合理合批请求以控制成本。
+- **调用注意**：批量算路每次请求计为一次调用，含多对起终点；请合理合批请求，避免不必要的重复调用。
 - **结果顺序**：返回数组按 origins × destinations 笛卡尔积顺序排列，即
   `origins[0]→destinations[0]`、`origins[0]→destinations[1]`、…、`origins[n]→destinations[m]`。
 - **坐标格式**：默认使用百度经纬度（`bd09ll`），支持 bd09ll、bd09mc、gcj02、wgs84，

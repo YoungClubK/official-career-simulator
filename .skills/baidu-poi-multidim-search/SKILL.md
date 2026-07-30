@@ -376,7 +376,7 @@ async function searchPoi(query: string, region: string, options?: Record<string,
 
 - **密钥安全**：`INTEGRATIONS_API_KEY` 仅可在 Edge Function 服务端读取，严禁暴露到前端。
 - **错误处理**：务必处理 429（配额超限）和 402（余额不足）两种特殊状态码。
-- **计费**：单次调用定价 ¥0.75（原价 ¥1.20），请避免不必要的重复调用。
+- **计费**：按调用次数计费，请避免不必要的重复调用。
 - **分页限制**：`total` 最多返回 150 条，单页 `page_size` 最大 20 条；如需全量数据，需循环翻页。
 - **详细信息**：评分、价格、营业时间等字段在 `detail_info` 中，需设置 `scope=2` 才能返回。
 - **排序筛选**：`filter` 参数格式为空格分隔的键值对，例如：`industry_type:cater sort_name:overall_rating sort_rule:1`（sort_rule: 1 降序，0 升序）。

@@ -45,10 +45,10 @@ license: MIT
 
 需要为两个接口分别部署 Edge Function：
 
-| Edge Function | 功能 | 计费 |
+| Edge Function | 功能 | 说明 |
 |--------------|------|------|
-| `vehiclelimit-query` | 按城市+日期查询限行规则 | 是（¥0.85/千次，原价 ¥1.10/千次） |
-| `vehiclelimit-city` | 获取支持限行查询的城市列表 | 否 |
+| `vehiclelimit-query` | 按城市+日期查询限行规则 | 计费接口 |
+| `vehiclelimit-city` | 获取支持限行查询的城市列表 | 不计费 |
 
 Web 与 MiniProgram 平台均返回 JSON，前端调用方式相同，可统一使用 `supabase.functions.invoke`。
 

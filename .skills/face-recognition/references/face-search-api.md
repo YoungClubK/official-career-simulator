@@ -11,7 +11,7 @@
 | Auth Header | `X-Gateway-Authorization: Bearer <INTEGRATIONS_API_KEY>` |
 | Content-Type | `application/json` |
 | third_part_domain | `app-bochysnr083m-api-e94GZ5j0PwVa-gateway.appmiaoda.com` |
-| 计费 | 是，原价 ¥0.20/次，折扣价 ¥0.15/次 |
+| 计费 | 是，按调用次数计费 |
 
 ## 请求参数表
 
@@ -237,7 +237,7 @@ async function searchFace(
 ## 注意事项
 
 - **密钥安全**：`INTEGRATIONS_API_KEY` 仅可在 Edge Function 服务端读取，严禁暴露到前端。
-- **计费**：本接口启用计费，原价 ¥0.20/次，折扣价 ¥0.15/次，请避免不必要的重复调用。
+- **计费**：本接口启用计费，请避免不必要的重复调用。
 - **图片限制**：base64 编码后不超过 2M，分辨率小于 1920×1080。
 - **匹配阈值**：推荐设置为 80 分，低于此分数视为不匹配。
 - **FACE_TOKEN 有效期**：face_token 有效期为 60 分钟。

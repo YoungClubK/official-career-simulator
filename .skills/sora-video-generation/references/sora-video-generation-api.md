@@ -1006,16 +1006,14 @@ export function VideoGeneratorMiniProgram() {
 
 - `INTEGRATIONS_API_KEY` 仅可在 Edge Function 服务端通过 `Deno.env.get("INTEGRATIONS_API_KEY")` 读取，**严禁暴露到前端**。
 
-### 计费
+### 调用职责
 
 | 接口 | 计费状态 | 说明 |
 |------|----------|------|
-| Create Video | 启用 | 每次调用计费，避免重复发起任务 |
+| Create Video | 启用 | 避免重复发起任务 |
 | Query Status | 不计费 | 可频繁轮询 |
-| Video from Reference | 启用 | 每次调用计费 |
-| Remix Video | 启用 | 每次调用计费 |
-
-**original_price:** `0.00`（当前插件原价配置）
+| Video from Reference | 启用 | 用于图生视频 |
+| Remix Video | 启用 | 用于视频 Remix |
 
 ### 错误处理
 
@@ -1032,7 +1030,7 @@ export function VideoGeneratorMiniProgram() {
 ### input_reference 校验要点
 
 - **格式**：仅支持 JPEG / PNG / WebP；其他格式（如 GIF、BMP、HEIC）须在提交前转换，不可直接上传。
-- **文件大小**：≤ 10 MB；超出时应在生成期 / Edge Function 侧提前报错，避免浪费计费调用次数。
+- **文件大小**：≤ 10 MB；超出时应在生成期 / Edge Function 侧提前报错，避免无效调用。
 - **严禁压缩或重新编码**：获取到原始字节后，直接以 Blob 形式传入 FormData，**不得** resize、调整 quality、或做任何有损处理。压缩会改变像素数据，可能导致上游校验失败或参考帧生成质量下降。
 - **分辨率须与 size 一致**：若用户上传图片尺寸不符，应提示用户自行裁剪到对应分辨率后重新上传，而非在服务端静默缩放（缩放同样属于重新编码，且会破坏像素对齐）。
 

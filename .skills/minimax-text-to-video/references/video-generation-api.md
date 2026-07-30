@@ -711,7 +711,7 @@ async function generateMinimaxVideoFull(
 ## 注意事项
 
 - **密钥安全**：`INTEGRATIONS_API_KEY` 仅可在 Edge Function 服务端读取，严禁暴露到前端。
-- **计费**：原价 ¥130.00 / 折扣价 ¥100.00，**仅创建任务接口（api-V9gDzg15D7BL）计费**，查询和下载接口不计费。
+- **计费**：**仅创建任务接口（api-V9gDzg15D7BL）计费**，查询和下载接口不计费。
   避免重复提交相同 prompt，轮询查询不产生额外费用。
 - **下载链接有效期**：`/v1/files/retrieve` 返回的 `download_url` 有效期仅 **1 小时**，
   必须立即转存至 Supabase Storage 以获得永久访问链接。

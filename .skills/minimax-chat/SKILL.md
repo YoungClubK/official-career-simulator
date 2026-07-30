@@ -10,11 +10,11 @@ license: MIT
 
 | 属性 | 值 |
 |------|----|
-| Endpoint | `POST https://api-Aa2PqMJnJGwL@api.minimaxi.com/v1/text/chatcompletion_v2` |
+| Endpoint | `POST https://app-bochysnr083m-api-Aa2PqMJnJGwL-gateway.appmiaoda.com/v1/text/chatcompletion_v2` |
 | 认证方式 | Platform Managed（`X-Gateway-Authorization: Bearer ${INTEGRATIONS_API_KEY}`） |
 | Content-Type | `application/json` |
 | 支持平台 | Web、MiniProgram |
-| 计费 | 免费（original_price: 0.00） |
+| 计费 | 免费 |
 
 **核心能力：**
 - 多轮对话：通过 `messages` 数组传递完整对话历史

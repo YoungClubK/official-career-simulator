@@ -289,7 +289,7 @@ async function verifyCompanyThreeFactors(
 
 - **密钥安全**：`INTEGRATIONS_API_KEY` 仅可在 Edge Function 服务端读取，严禁暴露到前端。
 - **错误处理**：务必处理 429（配额超限）和 402（余额不足）两种错误状态码。
-- **计费**：每次调用按次计费，折扣价 ¥3.75 / 次（原价 ¥4.50 / 次），避免不必要的重复调用。
+- **计费**：每次调用按次计费，避免不必要的重复调用。
 - **结果判断**：`data.result === 0` 表示三要素完全一致；其他值表示具体哪项不一致，详见 result 对照表。
 - **必填参数**：`companyName`、`creditNo`、`legalPerson` 三个参数均为必填，任一缺失将返回 400 入参错误。
 - **Plugin ID**: `a7c30985-2084-4205-9dbd-9d84238e0b3f`

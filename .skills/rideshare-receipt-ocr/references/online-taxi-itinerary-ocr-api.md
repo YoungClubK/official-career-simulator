@@ -344,7 +344,7 @@ async function recognizeTaxiItinerary(input: TaxiOcrInput) {
 
 - **密钥安全**: `INTEGRATIONS_API_KEY` 仅可在 Edge Function 服务端通过 `Deno.env.get` 读取，严禁将密钥暴露到前端代码或版本库。
 - **错误处理**: 务必处理 429（配额超限）和 402（余额不足）两种错误，并向用户给出友好提示。
-- **计费**: 原价 **¥2.40 / 次**，折扣价 **¥2.00 / 次**（`price_unit=2`，即按次计费）。请在业务层做好防重复提交，避免同一张行程单多次识别。
+- **调用注意**: 请在业务层做好防重复提交，避免同一张行程单多次识别。
 - **图片大小**: `image` 参数（base64）最大 4 MB，超出需压缩或改用 `url` 方式。
 - **输入优先级**: 同时传入多个输入参数时，优先级为 `image > url > pdf_file > ofd_file`，Edge Function 已按此顺序处理，客户端无需担心。
 - **PDF/OFD 页码**: `pdf_file_num` 和 `ofd_file_num` 不填时默认识别第 1 页，若行程单跨页需按需传入。

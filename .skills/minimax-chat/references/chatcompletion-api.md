@@ -6,8 +6,8 @@
 |------|----|
 | Plugin ID | `e5ac922c-fb39-4131-a4c3-bdc4121db2be` |
 | API ID | `api-Aa2PqMJnJGwL` |
-| Endpoint | `POST https://api-Aa2PqMJnJGwL@api.minimaxi.com/v1/text/chatcompletion_v2` |
-| Third-party Domain | `api.minimaxi.com` |
+| Endpoint | `POST https://app-bochysnr083m-api-Aa2PqMJnJGwL-gateway.appmiaoda.com/v1/text/chatcompletion_v2` |
+| Third-party Domain | `app-bochysnr083m-api-Aa2PqMJnJGwL-gateway.appmiaoda.com` |
 | Auth 模式 | `platform_managed`（`traefik: true`） |
 | Auth Header | `X-Gateway-Authorization: Bearer ${INTEGRATIONS_API_KEY}` |
 | Content-Type | `application/json` |
@@ -174,7 +174,7 @@ interface ChatCompletionResponse {
  */
 async function callMiniMaxChat(request: ChatCompletionRequest): Promise<ChatCompletionResponse> {
   const response = await fetch(
-    "https://api-Aa2PqMJnJGwL@api.minimaxi.com/v1/text/chatcompletion_v2",
+    "https://app-bochysnr083m-api-Aa2PqMJnJGwL-gateway.appmiaoda.com/v1/text/chatcompletion_v2",
     {
       method: "POST",
       headers: {
@@ -274,7 +274,7 @@ serve(async (req: Request): Promise<Response> => {
 
   // --- 调用上游 ---
   const upstream = await fetch(
-    "https://api-Aa2PqMJnJGwL@api.minimaxi.com/v1/text/chatcompletion_v2",
+    "https://app-bochysnr083m-api-Aa2PqMJnJGwL-gateway.appmiaoda.com/v1/text/chatcompletion_v2",
     {
       method: "POST",
       headers: {
@@ -354,7 +354,7 @@ serve(async (req: Request): Promise<Response> => {
 
   // --- 调用上游（流式）---
   const upstream = await fetch(
-    "https://api-Aa2PqMJnJGwL@api.minimaxi.com/v1/text/chatcompletion_v2",
+    "https://app-bochysnr083m-api-Aa2PqMJnJGwL-gateway.appmiaoda.com/v1/text/chatcompletion_v2",
     {
       method: "POST",
       headers: {
@@ -587,7 +587,7 @@ async function fetchMiniMaxChatMP(
    - 务必检查 `base_resp.status_code`（非 0 表示业务错误）；
    - 处理 HTTP 429（触发限流）和 402（余额不足）；
    - 输入/输出命中敏感词时（`input_sensitive`/`output_sensitive` 为 `true`），回复内容可能为空。
-3. **计费**：当前 original_price 为 0.00（免费），但 `need_count_calls: true` 表示调用次数仍会统计，避免不必要的重复调用。
+3. **计费**：当前免费，但 `need_count_calls: true` 表示调用次数仍会统计，避免不必要的重复调用。
 4. **流式输出**：推理模型（MiniMax-M2.5）建议使用流式输出以获得最佳体验；流式请求结束后会在最后一个 chunk 中附带 `usage` 统计（需设置 `stream_options.include_usage: true`）。
 5. **Token 限制**：MiniMax-M2.5 默认 `max_completion_tokens` 为 10240；若生成因 `length` 原因中断，请调高此值。
 6. **图文混合输入**：`content` 传数组格式时，`image_url.url` 支持公网 URL 或 Base64 Data URL；MiniProgram 中建议使用公网 URL。

@@ -11,7 +11,7 @@
 | Auth 模式 | `platform_managed`（`traefik: true`） |
 | Auth Header | `X-Gateway-Authorization: Bearer ${INTEGRATIONS_API_KEY}` |
 | third_part_domain | `app-bochysnr083m-api-rY7JZ6jqrneL-gateway.appmiaoda.com` |
-| 计费 | 启用计费，按调用次数计费；原价 ¥2.20 / 次，折扣价 ¥1.80 / 次 |
+| 计费 | 启用计费，按调用次数计费；查询接口不计费 |
 
 ---
 
@@ -273,7 +273,7 @@ async function submitDocConvert(
 ## 注意事项
 
 - **密钥安全**：`INTEGRATIONS_API_KEY` 仅可在 Edge Function 服务端读取，严禁暴露到前端。
-- **计费**：提交请求接口按调用次数计费，原价 ¥2.20 / 次，折扣价 ¥1.80 / 次。获取结果接口不计费。
+- **计费**：提交请求接口按调用次数计费。获取结果接口不计费。
 - **错误处理**：务必处理 429（配额超限）和 402（余额不足）。
 - **输入优先级**：`image` > `url` > `pdf_file`，当 `image` 存在时，其余字段无效。
 - **文件限制**：图片 base64 后 ≤ 4M，PDF base64 后 ≤ 10M。

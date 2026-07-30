@@ -555,7 +555,7 @@ function TTSPlayerMP({ articleId }: { articleId: string }) {
 ## 注意事项
 
 - **密钥安全**：`INTEGRATIONS_API_KEY` 仅在 Edge Function 服务端读取，严禁暴露到前端
-- **计费**：`tts-query` 本身不计费，但需配合 `tts-create`（¥11.25/千次）使用
+- **计费**：`tts-query` 本身不计费，但需配合 `tts-create`（按调用次数计费）使用
 - **轮询实现 CRITICAL**：
   - 必须使用 `useRef` 而非 `useState` 管理重试计数器
   - 使用 `useState` 会导致每次状态更新重建函数引用，触发 `useEffect` 重复执行，产生指数级增长的并发轮询链

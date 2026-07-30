@@ -272,5 +272,5 @@ async function queryCaipiao(caipiaoid: string, issueno?: string) {
 
 - **密钥安全**：`INTEGRATIONS_API_KEY` 仅可在 Edge Function 服务端读取，严禁暴露到前端。
 - **错误处理**：务必处理 429（配额超限）和 402（余额不足）。
-- **计费**：每次调用折扣价 ¥0.09（原价 ¥0.20），避免不必要的重复调用。
+- **调用注意**：避免不必要的重复调用。
 - **参数说明**：`caipiaoid` 可通过彩票分类接口（`caipiao-class`）获取，如双色球为 `11`，福彩3D 为 `12`，七乐彩为 `13`。

@@ -379,7 +379,7 @@ async function submitVideoTask(params: CreateVideoParams): Promise<string> {
 
 - **密钥安全**：`INTEGRATIONS_API_KEY` 仅可在 Edge Function 服务端读取，严禁暴露到前端。
 - **错误处理**：务必处理 429（配额超限）和 402（余额不足）。
-- **计费**：折扣价 400 元 / 原价 480 元。避免重复提交相同任务。
+- **调用注意**：创建任务接口按调用次数计费，避免重复提交相同任务。
 - **视频时长**：使用视频编辑（`refer_type: "base"`）时 `duration` 参数无效，输出时长跟随输入视频。
 - **宽高比**：指令转换（视频编辑）和图生视频（含首尾帧）时不支持设置 `aspect_ratio`。
 - **多镜头**：`multi_shot=true` 时 `prompt` 参数无效，需改用 `multi_prompt`；不支持首尾帧模式。

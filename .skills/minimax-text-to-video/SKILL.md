@@ -13,7 +13,7 @@ license: MIT
 | 认证模式 | `platform_managed`（密钥由平台注入，无需用户配置） |
 | 第三方域名 | `app-bochysnr083m-api-V9gDzg15D7BL-gateway.appmiaoda.com` |
 | 支持平台 | Web、MiniProgram |
-| 计费 | 原价 ¥130.00 / 折扣价 ¥100.00（仅创建任务接口计费，查询和下载接口不计费） |
+| 计费 | 仅创建任务接口计费，查询和下载接口不计费 |
 
 **接口列表：**
 

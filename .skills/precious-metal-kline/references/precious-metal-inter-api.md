@@ -9,7 +9,7 @@
 | Auth Header | `X-Gateway-Authorization: Bearer ${apiKey}` |
 | Content-Type | `application/x-www-form-urlencoded` |
 | Third-part Domain | `app-bochysnr083m-api-2Y00VV8Rkb2Y-gateway.appmiaoda.com` |
-| 计费单价 | 折扣价 ¥0.06 / 次（原价 ¥0.10 / 次） |
+| 计费 | 按次计费 |
 
 ---
 
@@ -513,7 +513,7 @@ async function getInterContract(symbol: string) {
 ## 注意事项
 
 - **密钥安全**：`INTEGRATIONS_API_KEY` 仅可在 Edge Function 服务端读取，严禁暴露到前端。
-- **计费**：本 plugin 单次调用折扣价 ¥0.06（原价 ¥0.10），避免频繁轮询造成不必要费用。
+- **调用注意**：本 plugin 单次调用即计费，避免频繁轮询造成不必要费用。
 - **错误处理**：务必处理 429（配额超限）和 402（余额不足）状态码。
 - **调用约束**：除非用户明确要求实时刷新，否则只在用户主动请求时调用一次，不主动轮询。
 - **品种代码区分**：国际现货品种（如 XAU）与国际期货品种（如 GC）使用同一国际报价接口，但期货合约信息需调用期货合约接口。

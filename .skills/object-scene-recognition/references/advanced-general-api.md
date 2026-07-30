@@ -380,7 +380,7 @@ async function recognizeLocalImage(filePath: string): Promise<AdvancedGeneralRes
 
 - **密钥安全**：`INTEGRATIONS_API_KEY` 仅可在 Edge Function 服务端读取，严禁暴露到前端。
 - **错误处理**：务必处理 429（配额超限）和 402（余额不足），以及上游返回的 `error_code`/`error_msg`。
-- **计费**：原价 ¥0.20 / 次，折后价 ¥0.15 / 次。请避免重复调用同一张图片，建议在前端缓存识别结果。
+- **调用注意**：按调用次数计费，请避免重复调用同一张图片，建议在前端缓存识别结果。
 - **Base64 编码头**：传递 `image` 参数时须去掉编码头（如 `data:image/png;base64,` 前缀），仅保留 Base64 字符串本体。
 - **图片格式**：支持 jpg、jpeg、png、bmp；图片大小不超过 8M；最短边 ≥ 15px，最长边 ≤ 8192px。
 - **image 与 url 互斥**：当 `image` 参数存在时，`url` 参数自动失效。

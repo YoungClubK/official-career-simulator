@@ -12,7 +12,7 @@
 | Auth 模式 | platform_managed |
 | Auth Header | `X-Gateway-Authorization: Bearer ${INTEGRATIONS_API_KEY}` |
 | third_part_domain | `app-bochysnr083m-api-79jKP8yo70AL-gateway.appmiaoda.com` |
-| 计费 | 启用，折后价 ¥4.00 / 原价 ¥4.80（每次调用计费） |
+| 计费 | 启用（每次调用计费） |
 
 ---
 
@@ -281,7 +281,7 @@ async function fetchPatentList(params: PatentListParams) {
 ## 注意事项
 
 - **密钥安全**：`INTEGRATIONS_API_KEY` 仅可在 Edge Function 服务端读取，严禁暴露到前端或写入客户端代码。
-- **计费**：此接口启用计费，折后价 ¥4.00 / 次（原价 ¥4.80），请避免不必要的重复调用。
+- **计费**：此接口启用计费，请避免不必要的重复调用。
 - **错误处理**：务必处理 429（配额超限）和 402（余额不足），并将错误信息透明传递给用户。
 - **分页**：`pageSize` 最大为 10，若需遍历全量数据请循环翻页，注意控制调用次数以节约费用。
 - **keyword 为空**：上游会返回 `code: 400, msg: "关键字不能为空"`，需在前端提前校验。

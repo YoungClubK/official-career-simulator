@@ -10,7 +10,7 @@
 | Auth | `X-Gateway-Authorization: Bearer <INTEGRATIONS_API_KEY>`（platform_managed） |
 | Content-Type | 无请求体（GET 参数通过 URL 查询串传递） |
 | Third-party domain | `app-bochysnr083m-api-ra5EZvmRrG4a-gateway.appmiaoda.com` |
-| 计费 | 按次计费，折扣价 ¥0.75 / 千次，原价 ¥1.20 / 千次 |
+| 计费 | 按次计费 |
 
 ---
 
@@ -318,7 +318,7 @@ async function searchPoiByRegion(params: RegionSearchParams) {
 
 - **密钥安全**：`INTEGRATIONS_API_KEY` 仅可在 Edge Function 服务端读取，严禁暴露到前端。
 - **错误处理**：务必处理 429（配额超限）和 402（余额不足）。
-- **计费**：按次计费，折扣价 ¥0.75 / 千次，原价 ¥1.20 / 千次，避免不必要的重复调用。
+- **计费**：按次计费，避免不必要的重复调用。
 - **region 参数**：支持到区县级，如「北京市」「海淀区」均可，过于宽泛可能导致结果过多。
 - **scope=2**：返回详细信息，但会增加响应数据量，按需使用。
 - **page_size**：范围 10-20 条，超出范围可能被截断。

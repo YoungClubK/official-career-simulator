@@ -13,7 +13,7 @@ license: MIT
 | Endpoint | `POST https://app-bochysnr083m-api-DLEO7Bj0lORa-gateway.appmiaoda.com/v1/t2a_v2` |
 | 认证方式 | platform_managed（`X-Gateway-Authorization: Bearer ${INTEGRATIONS_API_KEY}`） |
 | 响应格式 | JSON（`data.audio` 默认为 hex 编码音频；设置 `output_format: "url"` 可获取 CDN URL） |
-| 计费单价 | 原价 ¥3.60 / 次，优惠价 ¥2.50 / 次 |
+| 计费 | 按次计费 |
 
 ### 平台差异说明
 

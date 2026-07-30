@@ -348,7 +348,7 @@ async function fetchWeatherByLocation(latitude: number, longitude: number, dataT
 
 - **密钥安全**：`INTEGRATIONS_API_KEY` 仅可在 Edge Function 服务端读取，严禁暴露到前端代码或客户端日志中。
 - **错误处理**：务必处理 HTTP 429（配额超限）和 402（余额不足）两类错误，并给用户友好提示。
-- **计费**：该接口启用计费，原价 ¥1.20 / 千次，折扣价 ¥0.75 / 千次（`discount_price: 0.75`）。避免在循环或高频场景中不必要地重复调用。
+- **计费**：该接口启用计费。避免在循环或高频场景中不必要地重复调用。
 - **坐标格式**：`location` 参数格式为 `纬度,经度`（latitude first），与常见 GeoJSON 的 `[longitude, latitude]` 顺序相反，务必注意。例如北京天安门：`39.91489,116.40387`。
 - **MiniProgram 位置权限**：使用 `Taro.getLocation()` 前需在 `app.config.ts` 中配置 `permission.scope.userLocation`，否则小程序无法获取用户位置。
 - **hourly 字段**：仅当 `data_type` 为 `all` 或 `hourly` 时，响应中才包含 `hourly`（24小时逐小时预报）字段；`district_id` 接口不支持此字段，该字段是经纬度接口独有的能力。

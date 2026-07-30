@@ -148,7 +148,7 @@ async function generateLongTextTTS(
 ## 注意事项
 
 - **密钥安全**：`INTEGRATIONS_API_KEY` 仅在 Edge Function 服务端使用，严禁暴露到前端
-- **计费**：每次调用 `tts-create` 计费，原价 ¥13.5/千次，折扣价 ¥11.25/千次；`tts-query` 不计费
+- **计费**：每次调用 `tts-create` 计费；`tts-query` 不计费
 - **错误处理**：务必处理 429（配额超限）和 402（余额不足）；Baidu TTS `error_code: 18` 表示 QPS 超限，需退避重试
 - **音频链接有效期**：`speech_url` 仅保留 72 小时，应在 Edge Function 侧及时转存至 Supabase Storage
 - **MiniProgram 特别说明**：原始 `speech_url` 使用 http，微信小程序会阻断非 https 资源，需升级协议或使用 Supabase Storage 的 https URL

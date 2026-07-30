@@ -24,7 +24,7 @@ license: MIT
 | 视频宽高比 | 16:9、9:16、1:1 |
 | 生成模式 | `std`（标准）、`pro`（高品质，默认） |
 | 视频返回 | 视频 URL（含水印版和无水印版），需转存至 Supabase Storage |
-| 计费 | 折扣价 400 元，原价 480 元 |
+| 计费 | 创建任务接口按调用次数计费 |
 
 **端点：**
 - 创建任务：`POST https://app-bochysnr083m-api-oLpZb03wbNBa-gateway.appmiaoda.com/v1/videos/omni-video`

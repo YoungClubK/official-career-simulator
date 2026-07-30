@@ -12,7 +12,7 @@
 | Auth Header | `X-Gateway-Authorization: Bearer ${INTEGRATIONS_API_KEY}` |
 | 认证模式 | `platform_managed` |
 | third_part_domain | `app-bochysnr083m-api-DYJwo27V85oa-gateway.appmiaoda.com` |
-| 计费 | 启用，原价 ¥10.40/千次，折扣价 ¥7.50/千次 |
+| 计费 | 启用 |
 
 ---
 
@@ -317,7 +317,7 @@ async function submitImageUnderstanding(
 
 - **密钥安全**：`INTEGRATIONS_API_KEY` 仅可在 Edge Function 服务端读取，严禁暴露到前端。
 - **错误处理**：务必处理 429（配额超限）和 402（余额不足）。
-- **计费**：提交请求接口启用计费，原价 ¥10.40/千次，折扣价 ¥7.50/千次，避免不必要的重复提交。
+- **调用注意**：提交请求接口启用计费，避免不必要的重复提交。
 - **图片优先级**：`image`（Base64）字段优先级高于 `url`，两者同时传入时以 `image` 为准。
 - **小程序必须用 base64**：小程序选择图片后得到 `wxfile://` 临时路径，外部 API 无法访问，必须读取为 base64 后传 `image` 字段。直接传临时路径到 `url` 会返回 `image fetch failed (282115)`。
 - **App（Expo）base64 无前缀**：`expo-image-picker` 的 `base64: true` 返回的是纯 Base64 字符串，不含 `data:image/...;base64,` 前缀，可直接传给 `image` 字段，无需任何处理。App 本地图片 URI（如 `file://...`）同样不可传给 `url` 字段，外部 API 无法访问设备本地路径，必须使用 `image` 字段传 base64。

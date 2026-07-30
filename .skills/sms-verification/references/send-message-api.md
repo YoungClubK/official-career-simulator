@@ -11,7 +11,7 @@
 | Auth Header | `X-Gateway-Authorization: Bearer ${INTEGRATIONS_API_KEY}` |
 | Content-Type | `application/json` |
 | third_part_domain | `app-bochysnr083m-api-W9z3M74x6ZNL-gateway.appmiaoda.com` |
-| 计费 | 启用，原价 ¥2.70 / 次，折扣价 ¥2.00 / 次（price_unit: 2） |
+| 说明 | 用于向指定手机号发送短信验证码 |
 
 ---
 
@@ -248,7 +248,7 @@ async function sendSmsCode(
 ## 注意事项
 
 - **密钥安全**：`INTEGRATIONS_API_KEY` 仅可在 Edge Function 服务端读取，严禁暴露到前端。
-- **计费**：发送接口已启用计费，折扣价 ¥2.00 / 次，原价 ¥2.70 / 次，避免不必要的重复调用。
+- **调用注意**：避免不必要的重复调用。
 - **sessionId 生命周期**：sessionId 需在发送和验证接口中保持一致，以关联同一业务会话。
   若前端自行管理会话，建议在发送时传入自定义 sessionId；否则从响应中提取自动生成的值。
 - **错误处理**：务必处理 429（配额超限）和 402（余额不足），这两类错误由 Edge Function 原样转发。

@@ -401,9 +401,8 @@ async function recognizeSpeechMiniProgram(m4aFilePath: string): Promise<string> 
    - HTTP 402（余额不足）：提示充值
    - `err_no !== 0`（业务错误）：根据错误码提示用户，常见原因包括音频质量差（3301）、格式不支持、时长超限
 
-3. **计费**：
-   - 计费信息以平台实际配置为准
-   - 避免在循环或高频场景中重复调用，每次请求均计费
+3. **调用注意**：
+   - 避免在循环或高频场景中重复调用
 
 4. **录音格式转换（Web）**：
    - MediaRecorder 默认录制格式为 `audio/webm`，**必须**转换为 `audio/wav` 后才能传给此 API

@@ -16,7 +16,6 @@ license: MIT
 | 响应 | 二进制音频流（`application/octet-stream`），aue=3 为 MP3，aue=6 为 WAV |
 | 文本长度限制 | 不超过 500 个汉字（需 URL encode） |
 | 语言 | 中英文混合模式 |
-| 计费 | 计费信息以平台实际配置为准 |
 
 **支持平台：Web、MiniProgram、App（三套实现，差异显著）**
 

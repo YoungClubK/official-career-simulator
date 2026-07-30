@@ -39,7 +39,7 @@ license: MIT
 | 前端调用方式 | `supabase.functions.invoke` | `supabase.functions.invoke` |
 | 图片展示 | `<img src={publicUrl} />` | `<Image src={publicUrl} />` |
 
-**计费：** 折扣价 8.00，原价 12.00，单位：元/单次（具体以平台计费页面为准）。
+**计费：** 按调用次数计费，具体以平台计费页面为准。
 
 ---
 

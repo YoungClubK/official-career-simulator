@@ -11,7 +11,7 @@
 | Auth Header | `X-Gateway-Authorization: Bearer ${apiKey}` |
 | Content-Type | `application/json` |
 | third_part_domain | `app-bochysnr083m-api-V9gDz8wo0V5L-gateway.appmiaoda.com` |
-| 计费 | 启用，原价 ¥0.30/次，折扣价 ¥0.24/次 |
+| 计费 | 启用，按次计费 |
 
 ---
 
@@ -288,6 +288,6 @@ async function fetchExpressList(type?: string): Promise<Record<string, string>> 
 ## 注意事项
 
 - **密钥安全**：`INTEGRATIONS_API_KEY` 仅可在 Edge Function 服务端读取，严禁暴露到前端。
-- **计费**：此接口启用计费，原价 ¥0.30/次，折扣价 ¥0.24/次。建议缓存快递公司列表（该数据变动频率低），避免不必要的重复调用。
+- **计费**：此接口启用计费，按次计费。建议缓存快递公司列表（该数据变动频率低），避免不必要的重复调用。
 - **错误处理**：务必处理 429（配额超限）和 402（余额不足）响应。
 - **参数说明**：`type` 参数不填或填 `ALL` 均可获取完整列表；若只需验证某家快递是否支持，传入对应简码即可。

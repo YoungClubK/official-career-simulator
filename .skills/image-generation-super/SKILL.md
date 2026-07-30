@@ -26,7 +26,7 @@ license: MIT
 
 **核心能力：**
 
-- **文生图**：通过 `prompt` 描述生成全新图片，支持多种尺寸和数量配置
+- **文生图**：通过 `prompt` 描述生成全新图片，支持多种尺寸；每次调用只生成 1 张图片
 - **多图编辑**：上传 1–3 张图片，通过文本描述控制融合、背景替换、风格统一、局部重绘等效果
 - **提示词优化**：接口返回 `revised_prompt`，展示模型自动优化后的提示词
 
@@ -101,6 +101,8 @@ A golden retriever puppy, sitting and looking up curiously, in a cozy living roo
 两个接口均为同步调用，直接返回 Base64 编码图片，不含 URL。
 
 **核心原则：Base64 数据绝不进入模型上下文。** 图片 Base64 通常达 1–3 MB，折合 25 万–75 万 token。应直接调用 `scripts/generate_image.py`，脚本内完成请求、解码、写文件全部操作，模型只接收最终元数据。
+
+**单条命令限制：每次 Bash 工具执行的 `command` 中只能包含 1 个 `python3 scripts/generate_image.py` 调用。** 如果用户需要生成多张图片，必须拆成多次 Bash 工具调用，每次单独执行一条 `python3 scripts/generate_image.py ... --output <不同文件>` 命令；禁止在同一条命令里用 `&&`、`;` 或换行串联多个 `generate_image.py`，避免单次执行耗时过长导致 Bash 工具超时。
 
 **完整生成期工作流：**
 

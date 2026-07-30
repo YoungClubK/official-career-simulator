@@ -11,7 +11,7 @@
 | Auth Header | `X-Gateway-Authorization: Bearer ${INTEGRATIONS_API_KEY}` |
 | Content-Type | `application/json` |
 | third_part_domain | `app-bochysnr083m-api-Xa6JZxjyqK0a-gateway.appmiaoda.com` |
-| 计费 | 未启用（`enable_billing: false`） |
+| 说明 | 用于验证短信验证码，可放心轮询 |
 
 ---
 
@@ -244,7 +244,7 @@ async function verifySmsCode(
 ## 注意事项
 
 - **密钥安全**：`INTEGRATIONS_API_KEY` 仅可在 Edge Function 服务端读取，严禁暴露到前端。
-- **计费**：验证接口未启用计费（`enable_billing: false`），调用不产生费用。
+- **调用职责**：验证接口仅用于校验短信验证码。
 - **sessionId 一致性**：必须使用与发送接口相同的 sessionId，确保发送和验证属于同一业务会话。
   sessionId 来源：若发送时未提供，从发送接口响应的 `data.sessionId` 中读取。
 - **错误处理**：务必处理 429（配额超限）和 402（余额不足），这两类错误由 Edge Function 原样转发。

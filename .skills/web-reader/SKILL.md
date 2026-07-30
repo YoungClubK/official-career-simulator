@@ -353,7 +353,7 @@ async function fetchWebPage(
 
 - **API Key Security**: `INTEGRATIONS_API_KEY` may only be read on the Edge Function server side; it must never be exposed to the frontend.
 - **Error Handling**: Always handle 401 (invalid token), 403 (GFW filter), 429 (quota exceeded), and 402 (insufficient balance).
-- **Billing**: This plugin is free (`original_price: 0.00`, `enable_billing: false`), but call counts are still recorded.
+- **Billing**: This plugin is free (`enable_billing: false`), but call counts are still recorded.
 - **GFW Filtering**: The `filter_gfw` field in the JWT Payload controls whether GFW-blocked domains are filtered; blocked URLs will return 403.
 - **URL Encoding**: The target URL must be encoded with `encodeURIComponent` before being appended to the path to prevent special characters from causing routing errors.
 - **Response Format**: Returns Markdown in `text/plain` format by default; the Edge Function wraps it as `{ content: string }` JSON for convenient frontend consumption.

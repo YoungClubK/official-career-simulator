@@ -11,7 +11,7 @@
 | Auth Header | `X-Gateway-Authorization: Bearer ${apiKey}` |
 | Content-Type | `application/json;charset=UTF-8` |
 | third_part_domain | `app-bochysnr083m-api-e94GZ5j0Kxja-gateway.appmiaoda.com` |
-| 计费单价 | 原价 ¥12.00 / 次，折扣价 ¥7.50 / 次 |
+| 计费 | 启用（`enable_billing: true`），按调用次数计费 |
 
 ---
 
@@ -481,7 +481,7 @@ const handleSearch = async (keyword: string) => {
 
 1. **密钥安全**：`INTEGRATIONS_API_KEY` 仅可在 Edge Function 服务端读取，严禁暴露到前端。
 2. **错误处理**：务必处理 429（配额超限）和 402（余额不足）两种状态码，直接向用户展示友好提示。
-3. **计费**：原价 ¥12.00 / 次，折扣价 ¥7.50 / 次（`enable_billing: true`）。每次查询均计费，避免重复查询相同公司；建议在前端缓存查询结果或加防抖处理。
+3. **计费**：每次查询均计费（`enable_billing: true`），避免重复查询相同公司；建议在前端缓存查询结果或加防抖处理。
 4. **输入关键字**：`keyword` 支持公司名全称、注册号（companyCode）、组织机构代码（orgCode）或统一社会信用代码（creditNo）；不支持模糊匹配，建议优先使用全称或信用代码以获得精准结果。
 5. **数据时效**：返回数据有 `base.updatedDate` 字段，可用于判断数据新鲜度；部分字段（如 `taxCredits`、`spotChecks`）在初次注册企业中可能为空数组，属于正常情况。
 6. **失败响应**：`success: false` 时，`data` 为空对象，需检查 `code` 和 `msg` 定位原因（如入参错误 code=400）。

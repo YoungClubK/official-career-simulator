@@ -507,7 +507,7 @@ const handleGenerate = async () => {
 1. **密钥安全**：`INTEGRATIONS_API_KEY` 仅在 Edge Function 服务端读取，严禁暴露到前端。
 2. **图片 URL 有效期**：MiniMax 返回的图片 URL 有效期仅 24 小时，Edge Function 中必须将其转存至 Supabase Storage，并向前端返回永久公开链接。
 3. **Supabase Storage 桶**：需在 Supabase 项目中提前创建名为 `generated-media` 的公开存储桶，或根据实际项目需求修改桶名称。
-4. **计费**：实际调用费用以 MiniMax 官方定价为准，避免不必要的批量生成。
+4. **计费**：按调用次数计费，具体以平台实际配置为准，避免不必要的批量生成。
 5. **错误处理**：
    - `status_code 1002`：触发限流，建议添加重试逻辑（指数退避）。
    - `status_code 1026`：prompt 涉及敏感内容，需调整描述文本。

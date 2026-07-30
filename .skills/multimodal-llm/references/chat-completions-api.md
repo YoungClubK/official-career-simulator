@@ -948,8 +948,6 @@ export function MultimodalChatApp() {
 
 ### 计费
 
-- **原价**：¥0.60 / 千次调用
-- **优惠价**：¥0.45 / 千次调用
 - 每次调用均计费（`need_count_calls: true`），避免重复调用或无意义的测试请求
 
 ### 错误处理

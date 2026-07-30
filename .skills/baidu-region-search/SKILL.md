@@ -13,7 +13,7 @@ license: MIT
 | Endpoint | `GET https://app-bochysnr083m-api-DYJwn2VZXvEa-gateway.appmiaoda.com/api_region_search/v1/` |
 | 认证模式 | platform_managed（密钥由平台注入，读取 `INTEGRATIONS_API_KEY`） |
 | 响应格式 | JSON |
-| 计费 | 原价 ¥1.20 / 千次，折扣价 ¥0.75 / 千次 |
+| 计费 | 按调用次数计费 |
 
 **响应示例：**
 
@@ -321,7 +321,7 @@ async function fetchAdminRegion(
 
 - **密钥安全**：`INTEGRATIONS_API_KEY` 仅可在 Edge Function 服务端读取，严禁暴露到前端。
 - **错误处理**：务必处理 429（配额超限）和 402（余额不足），以及 `status` 非 0 的业务错误（-1 关键字为空，-3 未知错误）。
-- **计费**：原价 ¥1.20 / 千次，折扣价 ¥0.75 / 千次，避免不必要的重复调用。
+- **计费**：按调用次数计费，避免不必要的重复调用。
 - **boundary 限制**：`boundary=1` 时仅返回所查询区划的边界数据，不返回子级数据，且仅支持省、市、区三级。
 - **单关键字限制**：`keyword` 不支持多关键字检索，每次只能查询一个区划名称或 adcode。
 - **sub_admin 与 boundary 互斥**：同时传 `sub_admin>0` 和 `boundary=1` 时，边界数据不返回子级，以 API 文档约定为准。

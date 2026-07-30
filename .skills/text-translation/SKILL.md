@@ -11,7 +11,6 @@ license: MIT
 - **Endpoint**: `POST https://app-bochysnr083m-api-e94GZ5j0PWpa-gateway.appmiaoda.com/rpc/2.0/mt/texttrans/v1`
 - **认证方式**: platform_managed（密钥由平台注入，无需用户提供）
 - **Content-Type**: `application/json;charset=utf-8`
-- **计费**: ¥0.13 / 次（原价 ¥0.20 / 次）
 - **支持平台**: Web / MiniProgram / App
 
 **响应示例：**
@@ -265,7 +264,7 @@ async function translateText(
 
 - **密钥安全**: `INTEGRATIONS_API_KEY` 仅可在 Edge Function 服务端读取，严禁暴露到前端。
 - **错误处理**: 务必处理 429（配额超限）和 402（余额不足），以及 API 返回的 `error_code`/`error_msg`。
-- **计费**: 折扣价 ¥0.13 / 次（原价 ¥0.20 / 次），请避免不必要的重复调用。
+- **调用注意**: 请避免不必要的重复调用。
 - **文本长度**: 单次请求最多 6000 字符，超出需拆分。
 - **目标语言限制**: `to` 字段不可设置为 `auto`，须指定明确的语言代码。
 - **自动检测**: `from` 设置为 `auto` 时，实际检测到的源语言可从响应的 `result.from` 字段获取。

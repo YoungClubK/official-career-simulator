@@ -15,7 +15,7 @@ license: MIT
 | 流式协议 | SSE（Server-Sent Events），每块为 `data: {...}` 格式 |
 | 图片格式 | JPG / JPEG / PNG / BMP，单图不超过 10 MB |
 | 上下文限制 | 32k token（单次最大 27k token） |
-| 计费单价 | 原价 ¥0.60 / 千次，优惠价 ¥0.45 / 千次 |
+| 计费 | 按调用次数计费 |
 
 Auth Header 为 `X-Gateway-Authorization: Bearer ${INTEGRATIONS_API_KEY}`（注意不是标准的 `Authorization`）。
 
