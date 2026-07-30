@@ -107,6 +107,32 @@ export default function RecruitScreen() {
   const pendingCandidates  = candidates.filter(c => c.status === 'pending');
   const canSelectMore = selectedCandidates.length < MAX_SELECT;
 
+  // ─── 一键择优招募 ───
+  const [autoConfirmVisible, setAutoConfirmVisible] = useState(false);
+  const [autoSelected, setAutoSelected] = useState<RecruitCandidate[]>([]);
+
+  const handleAutoRecruit = () => {
+    // 综合评分：能力40+廉洁30+忠诚20+经验10
+    const score = (c: RecruitCandidate) => c.ability * 0.4 + c.integrity * 0.3 + c.loyalty * 0.2 + c.experience * 0.1;
+    const available = candidates.filter(c => c.status !== 'dismissed').sort((a, b) => score(b) - score(a));
+    setAutoSelected(available.slice(0, MAX_SELECT));
+    setAutoConfirmVisible(true);
+  };
+
+  const handleAutoConfirmApply = async () => {
+    setAutoConfirmVisible(false);
+    // 先清除已有选择
+    for (const c of selectedCandidates) await dismissRecruit(c.id);
+    // 批量选中择优结果
+    for (let i = 0; i < autoSelected.length; i++) await selectRecruit(autoSelected[i].id, i + 1);
+    setCandidates(prev => prev.map(p => {
+      const idx = autoSelected.findIndex(a => a.id === p.id);
+      if (idx >= 0) return { ...p, status: 'selected', rankOrder: idx + 1 };
+      return { ...p, status: p.status === 'selected' ? 'pending' : p.status, rankOrder: null };
+    }));
+    showMsg(`✅ 已自动择优选出 ${autoSelected.length} 名候选人，请确认录用`);
+  };
+
   // ─── 招募操作 ───
   const handleSelect = async (c: RecruitCandidate) => {
     if (!canSelectMore) { showMsg(`最多选择${MAX_SELECT}名候选人`, false); return; }
@@ -369,6 +395,21 @@ export default function RecruitScreen() {
                         </Pressable>
                       </View>
                     )}
+                    {/* 一键择优招募按钮 */}
+                    <Pressable
+                      onPress={handleAutoRecruit}
+                      style={{
+                        backgroundColor: '#1D2D44', borderRadius: 10,
+                        paddingVertical: 12, alignItems: 'center',
+                        marginBottom: 12,
+                        flexDirection: 'row', justifyContent: 'center', gap: 6,
+                      }}
+                    >
+                      <Text style={{ fontSize: 14 }}>⚡</Text>
+                      <Text style={{ color: '#fff', fontWeight: '800', fontSize: 13, letterSpacing: 0.5 }}>
+                        一键择优招募（自动选前 {MAX_SELECT} 名）
+                      </Text>
+                    </Pressable>
                     <Text style={{ fontSize: 11, color: '#888', marginBottom: 10, lineHeight: 17 }}>
                       本期共有 <Text style={{ color: '#1D2D44', fontWeight: '700' }}>{candidates.length}</Text> 名候选人，最多选 <Text style={{ color: '#1D2D44', fontWeight: '700' }}>{MAX_SELECT}</Text> 名。每90天更新一批新候选人。
                     </Text>
@@ -828,6 +869,68 @@ export default function RecruitScreen() {
             </ScrollView>
           )}
         </>
+      )}
+
+      {/* ── 一键择优招募确认弹窗 ── */}
+      {autoConfirmVisible && (
+        <View style={{
+          position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
+          backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'center', alignItems: 'center', padding: 24,
+        }}>
+          <View style={{
+            backgroundColor: '#fff', width: '100%', borderRadius: 14, overflow: 'hidden',
+            shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.2, shadowRadius: 20, elevation: 12,
+          }}>
+            {/* 弹窗标题 */}
+            <View style={{ backgroundColor: '#1D2D44', paddingVertical: 14, paddingHorizontal: 18 }}>
+              <Text style={{ color: '#fff', fontWeight: '800', fontSize: 15, letterSpacing: 0.8 }}>⚡ 一键择优招募</Text>
+              <Text style={{ color: 'rgba(160,180,204,0.85)', fontSize: 11, marginTop: 3 }}>
+                按综合评分自动选出以下 {autoSelected.length} 名优质候选人
+              </Text>
+            </View>
+            <View style={{ padding: 16, gap: 8 }}>
+              {autoSelected.map((c, idx) => {
+                const score = Math.round(c.ability * 0.4 + c.integrity * 0.3 + c.loyalty * 0.2 + c.experience * 0.1);
+                return (
+                  <View key={c.id} style={{
+                    flexDirection: 'row', alignItems: 'center', gap: 10,
+                    backgroundColor: '#F4F7FB', borderRadius: 9, padding: 10,
+                    borderWidth: 1, borderColor: '#D8E4F0',
+                  }}>
+                    <View style={{
+                      width: 24, height: 24, borderRadius: 12,
+                      backgroundColor: '#1D2D44', alignItems: 'center', justifyContent: 'center',
+                    }}>
+                      <Text style={{ color: '#fff', fontSize: 11, fontWeight: '800' }}>{idx + 1}</Text>
+                    </View>
+                    <Text style={{ flex: 1, fontSize: 13, fontWeight: '700', color: '#1A1A1A' }}>{c.name}</Text>
+                    <Text style={{ fontSize: 11, color: '#888' }}>能力 {c.ability}</Text>
+                    <View style={{ backgroundColor: '#EBF0F7', borderRadius: 5, paddingHorizontal: 7, paddingVertical: 2 }}>
+                      <Text style={{ fontSize: 10, color: '#1D2D44', fontWeight: '700' }}>综合 {score}</Text>
+                    </View>
+                  </View>
+                );
+              })}
+              <Text style={{ fontSize: 11, color: '#999', lineHeight: 17, marginTop: 4 }}>
+                * 综合评分 = 能力×40% + 廉洁×30% + 忠诚×20% + 经验×10%
+              </Text>
+              <View style={{ flexDirection: 'row', gap: 10, marginTop: 4 }}>
+                <Pressable
+                  onPress={() => setAutoConfirmVisible(false)}
+                  style={{ flex: 1, borderWidth: 1, borderColor: '#D0D0D0', borderRadius: 9, paddingVertical: 13, alignItems: 'center', backgroundColor: '#fff' }}
+                >
+                  <Text style={{ color: '#666', fontSize: 13, fontWeight: '600' }}>取消</Text>
+                </Pressable>
+                <Pressable
+                  onPress={() => void handleAutoConfirmApply()}
+                  style={{ flex: 2, backgroundColor: '#1D2D44', borderRadius: 9, paddingVertical: 13, alignItems: 'center' }}
+                >
+                  <Text style={{ color: '#fff', fontSize: 13, fontWeight: '800', letterSpacing: 0.5 }}>确认择优选入</Text>
+                </Pressable>
+              </View>
+            </View>
+          </View>
+        </View>
       )}
     </View>
   );

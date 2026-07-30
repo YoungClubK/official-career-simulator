@@ -64,6 +64,42 @@ export default function LeadershipScreen() {
     setTimeout(() => setFeedback(''), 2500);
   };
 
+  // ─── 一键任命所有空缺 ───
+  const [autoAppointing, setAutoAppointing] = useState(false);
+
+  const handleAutoAppoint = async () => {
+    if (!save || autoAppointing) return;
+    setAutoAppointing(true);
+    // 获取当前空缺职位
+    const vacantRoles = allRoles.filter(r => !bandMap.has(r.key));
+    if (vacantRoles.length === 0) {
+      showFeedback('所有职位已任命完毕，无需操作');
+      setAutoAppointing(false);
+      return;
+    }
+    // 按能力降序排列未在班子中的下属
+    const available = [...subs]
+      .filter(s => !s.transferredCity && !band.some(b => b.subId === s.id))
+      .sort((a, b) => b.ability - a.ability);
+    let appointed = 0;
+    for (let i = 0; i < vacantRoles.length; i++) {
+      const role = vacantRoles[i];
+      const sub = available[i];
+      if (!sub) break;
+      const ok = await assignLeadershipRole(
+        save.id, save.userId, sub.id,
+        role.key, role.label,
+        sub.name, sub.avatarId ?? 0, sub.gender ?? '男',
+        save.gameDays,
+      );
+      if (ok) appointed++;
+    }
+    const updated = await getLeadershipBand(save.id);
+    setBand(updated);
+    setAutoAppointing(false);
+    showFeedback(`✅ 已自动任命 ${appointed} 名干部至空缺职位`);
+  };
+
   const handleAssign = async (sub: Subordinate) => {
     if (!save || !selectingRole) return;
     const ok = await assignLeadershipRole(
@@ -218,6 +254,32 @@ export default function LeadershipScreen() {
             </View>
           ) : (
             <>
+              {/* 一键任命按钮 */}
+              {vacantCount > 0 && (
+                <Pressable
+                  onPress={() => void handleAutoAppoint()}
+                  disabled={autoAppointing}
+                  style={{
+                    backgroundColor: autoAppointing ? '#C0C0BA' : '#1D2D44',
+                    borderRadius: 10, paddingVertical: 13,
+                    alignItems: 'center', flexDirection: 'row',
+                    justifyContent: 'center', gap: 6,
+                    shadowColor: '#1D2D44', shadowOffset: { width: 0, height: 3 },
+                    shadowOpacity: 0.18, shadowRadius: 6, elevation: 3,
+                  }}
+                >
+                  {autoAppointing
+                    ? <ActivityIndicator size="small" color="#fff" />
+                    : <>
+                        <Text style={{ fontSize: 14 }}>⚡</Text>
+                        <Text style={{ color: '#fff', fontWeight: '800', fontSize: 13, letterSpacing: 0.5 }}>
+                          一键任命全部空缺（{vacantCount} 个职位）
+                        </Text>
+                      </>
+                  }
+                </Pressable>
+              )}
+
               {/* 职级权限说明 */}
               <View style={{ backgroundColor: '#E8F0F8', borderLeftWidth: 3, borderLeftColor: '#1D2D44', padding: 12 }}>
                 <Text style={{ fontSize: 12, color: '#1D2D44', fontWeight: '700' }}>任命权限：{playerRankName}及以下职位</Text>

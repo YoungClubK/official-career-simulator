@@ -116,6 +116,16 @@ export default function TrainingCenterScreen() {
     setPhase('select');
   };
 
+  // ─── 一键择优培训 ───
+  const handleAutoSelectBest = () => {
+    if (!selectedProgram) return;
+    // 综合评分：能力40+廉洁30+忠诚20+经验10
+    const score = (s: Subordinate) => s.ability * 0.4 + s.integrity * 0.3 + s.loyalty * 0.2 + s.experience * 0.1;
+    const sorted = [...subs].sort((a, b) => score(b) - score(a));
+    const best = sorted.slice(0, selectedProgram.maxAttendees);
+    setSelectedSubIds(new Set(best.map(s => s.id)));
+  };
+
   const toggleSub = (subId: string) => {
     if (!selectedProgram) return;
     setSelectedSubIds(prev => {
@@ -291,6 +301,21 @@ export default function TrainingCenterScreen() {
               已选 {selectedSubIds.size}/{selectedProgram.maxAttendees}
             </Text>
           </View>
+
+          {/* 一键择优培训 */}
+          <Pressable
+            onPress={handleAutoSelectBest}
+            style={{
+              backgroundColor: selectedProgram.color, marginHorizontal: 12, marginTop: 10,
+              borderRadius: 9, paddingVertical: 11, alignItems: 'center',
+              flexDirection: 'row', justifyContent: 'center', gap: 6,
+            }}
+          >
+            <Text style={{ fontSize: 13 }}>⚡</Text>
+            <Text style={{ color: '#fff', fontWeight: '800', fontSize: 13, letterSpacing: 0.5 }}>
+              一键择优（自动选 {selectedProgram.maxAttendees} 名优秀干部）
+            </Text>
+          </Pressable>
 
           {loadingSubs
             ? <ActivityIndicator style={{ marginTop: 40 }} color="#1D2D44" />
