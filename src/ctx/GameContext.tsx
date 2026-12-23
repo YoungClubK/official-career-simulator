@@ -1,7 +1,7 @@
 // 游戏状态Context管理
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ExchangeOfficer } from '@/db/gameApi';
-import { addNewCases, archiveCalendarEntry, autoGrowSecretaryAbility, calcMonthlyTax, checkCorruptionReport, completeBuildProjects, execDeptAutoActions, expireOverdueBossTasks, generateAnnualRankReport, generateExchangeOfficer, generateMonthlyEnterprises, generateMonthlyReports, generatePetitionEvent, getAnnualPromoEligible, getChildrenAvgScore, getOrCreateSave, getSubordinates, getUnreadReports, growPopulation, hasChildMilestoneRewarded, markChildMilestoneRewarded, processFinanceMonth, resolveMeetingTasks, runAnnualSubAssessment, supplementSubordinates, triggerSubVisit, updateSave } from '@/db/gameApi';
+import { addNewCases, archiveCalendarEntry, autoGrowSecretaryAbility, calcMonthlyTax, checkAndGrantAchievements, checkCorruptionReport, clearAchievementCache, completeBuildProjects, execDeptAutoActions, expireOverdueBossTasks, generateAnnualRankReport, generateExchangeOfficer, generateMonthlyEnterprises, generateMonthlyReports, generatePetitionEvent, getAnnualPromoEligible, getCareerRecords, getChildrenAvgScore, getOrCreateSave, getSubordinatePromotionCount, getSubordinates, getUnreadReports, growPopulation, hasChildMilestoneRewarded, markChildMilestoneRewarded, processFinanceMonth, resolveMeetingTasks, runAnnualSubAssessment, supplementSubordinates, triggerSubVisit, updateSave } from '@/db/gameApi';
 import type { MonthlyReport, PlayerSave } from '@/types/game';
 import { GAME_YEAR_DAYS, gameDaysToDate, getRandomMinistry, RANK_CONFIG } from '@/types/game';
 
@@ -82,6 +82,8 @@ interface GameControlContextType {
   clearGameOver: () => void;
   childMilestoneNotice: string | null;
   clearChildMilestoneNotice: () => void;
+  newAchievementNotice: string | null;
+  clearNewAchievementNotice: () => void;
   setTimeGranularity: (g: '天' | '周' | '月') => void;
   setIsRunning: (v: boolean) => void;
   advanceTime: () => Promise<void>;
@@ -126,6 +128,8 @@ const GameControlContext = createContext<GameControlContextType>({
   clearGameOver: () => {},
   childMilestoneNotice: null,
   clearChildMilestoneNotice: () => {},
+  newAchievementNotice: null,
+  clearNewAchievementNotice: () => {},
   setTimeGranularity: () => {},
   setIsRunning: () => {},
   advanceTime: async () => {},
@@ -163,6 +167,8 @@ const GameContext = createContext<GameContextType>({
   clearGameOver: () => {},
   childMilestoneNotice: null,
   clearChildMilestoneNotice: () => {},
+  newAchievementNotice: null,
+  clearNewAchievementNotice: () => {},
   setTimeGranularity: () => {},
   setIsRunning: () => {},
   advanceTime: async () => {},
@@ -172,6 +178,7 @@ const GameContext = createContext<GameContextType>({
 
 export function GameProvider({ children }: { children: React.ReactNode }) {
   const [save, setSave] = useState<PlayerSave | null>(null);
+  const [newAchievementNotice, setNewAchievementNotice] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [timeGranularity, setTimeGranularity] = useState<'天' | '周' | '月'>('月');
   const [isRunning, setIsRunning] = useState(false);
@@ -276,7 +283,32 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     const optimistic = { ...saveRef.current, ...updates } as PlayerSave;
     setSave(optimistic);
     const updated = await updateSave(saveRef.current.id, updates);
-    if (updated) setSave(updated);
+    if (updated) { saveRef.current = updated; setSave(updated); }
+  }, []);
+
+  // 自动检测并授予成就（月度/关键操作后触发），新解锁时弹出荣誉提示
+  const grantAchievements = useCallback(async (target: PlayerSave) => {
+    try {
+      clearAchievementCache(target.id);
+      const [careerRecords, childResult, subPromoCount] = await Promise.all([
+        getCareerRecords(target.id),
+        getChildrenAvgScore(target.id),
+        getSubordinatePromotionCount(target.id),
+      ]);
+      const extra = {
+        careerRecords,
+        eventCount: careerRecords.reduce((sum, r) => sum + (r.eventCount ?? 0), 0) + (target.eventsThisYear ?? 0),
+        promotionCount: subPromoCount,
+        childCount: childResult.childCount,
+        totalMerit: careerRecords.reduce((sum, r) => sum + (r.meritTotal ?? 0), 0) + (target.meritPoints ?? 0),
+      };
+      const fresh = await checkAndGrantAchievements(target.id, target.userId, target, extra);
+      if (fresh.length > 0) {
+        setNewAchievementNotice(fresh.map(a => `${a.title}`).join('、'));
+      }
+    } catch {
+      // 成就检测失败不阻塞主流程
+    }
   }, []);
 
   // 每天增量计算（纯数值运算，避免展开整个 save 对象）
@@ -452,7 +484,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       annualRankPct: newAnnualRankPct,
       isExcellentRank: newIsExcellentRank,
     });
-    if (updated) setSave(updated);
+    if (updated) { saveRef.current = updated; setSave(updated); }
 
     // 补充下属（如晋升后下属不足）
     if (updated && updated.rankLevel !== current.rankLevel) {
@@ -668,7 +700,8 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       }
 
       const withMonthly = await updateSave(updated.id, monthlyUpdates);
-      if (withMonthly) setSave(withMonthly);
+      if (withMonthly) { saveRef.current = withMonthly; setSave(withMonthly); }
+      if (withMonthly) void grantAchievements(withMonthly);
       if (inspectEvent) setUpperInspectEvent(inspectEvent);
 
       // 月度施政实绩归档 → 政务日历「履历」时间轴
@@ -748,6 +781,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
         const fresh = await getUnreadReports(savedForYear.id);
         setUnreadReports(fresh);
       }
+      void grantAchievements(savedForYear);
 
       // 下属随机拜访（30%概率）
       if (!current.subVisitPending && Math.random() < 0.30) {
@@ -758,7 +792,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
             subVisitSubId: visit.subId,
             subVisitSubName: visit.subName,
           });
-          if (withVisit) setSave(withVisit);
+          if (withVisit) { saveRef.current = withVisit; setSave(withVisit); }
         }
       }
     }
@@ -766,7 +800,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     } finally {
       isAdvancingRef.current = false;
     }
-  }, [computeDailyDelta, computeAnnualRank, updateGameSave, generateUpperInspect]);
+  }, [computeDailyDelta, computeAnnualRank, updateGameSave, generateUpperInspect, grantAchievements]);
 
   // 自动推进定时器
   useEffect(() => {
@@ -807,6 +841,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   const clearCorruptionReportCb    = useCallback(() => setCorruptionReportEvent(null), []);
   const clearGameOverCb            = useCallback(() => setIsGameOver(false), []);
   const clearChildMilestoneCb      = useCallback(() => setChildMilestoneNotice(null), []);
+  const clearNewAchievementCb      = useCallback(() => setNewAchievementNotice(null), []);
 
   const controlValue = useMemo<GameControlContextType>(
     () => ({
@@ -824,6 +859,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       corruptionReportEvent,  clearCorruptionReportEvent: clearCorruptionReportCb,
       isGameOver,             clearGameOver:             clearGameOverCb,
       childMilestoneNotice,   clearChildMilestoneNotice: clearChildMilestoneCb,
+      newAchievementNotice,   clearNewAchievementNotice: clearNewAchievementCb,
     }),
     // 仅在事件状态变化时重建，save 不在依赖里
     [
@@ -841,6 +877,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       corruptionReportEvent, clearCorruptionReportCb,
       isGameOver, clearGameOverCb,
       childMilestoneNotice, clearChildMilestoneCb,
+      newAchievementNotice, clearNewAchievementCb,
     ],
   );
 

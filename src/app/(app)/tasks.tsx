@@ -1,10 +1,10 @@
 // 上司任务页面
 
 import { useFocusEffect, useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, ScrollView, Text, View } from 'react-native';
-import { SealBadge, StatusPulse, TickScale } from '@/components/DetailDecor';
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ArchiveHeader } from '@/components/ArchiveHeader';
+import { DossierCode, SealBadge, StatusPulse, TickScale } from '@/components/DetailDecor';
 import { C } from '@/lib/ds';
 import { useGame } from '@/ctx/GameContext';
 import { addNewTask, completeTask, getBossTasks, postponeTask } from '@/db/gameApi';
@@ -150,7 +150,6 @@ export default function TasksScreen() {
     if (!save) return null;
     const canComplete = isTaskComplete(task, save);
     const rawProgress = getTaskProgress(task, save);
-    const pct = Math.min(100, (rawProgress / task.targetValue) * 100);
     const pctNum = Math.min(100, Math.round((rawProgress / task.targetValue) * 100));
     const barColor = progressColor(pctNum);
     const urgent = isUrgent(task, save.gameDays);
@@ -272,43 +271,29 @@ export default function TasksScreen() {
     );
   };
 
-  const pct = (n: number) => 0; void pct;
-
   return (
     <View style={{ flex: 1, backgroundColor: '#F4F4F0' }}>
-      <StatusBar style="light" backgroundColor="#1D2D44" />
 
-      {/* 页头 */}
-      <View style={{
-        backgroundColor: '#1D2D44',
-        paddingTop: 52, paddingBottom: 14, paddingHorizontal: 16,
-        flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-        borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.10)',
-        shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.14, shadowRadius: 8, elevation: 4,
-      }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <Pressable onPress={() => router.back()} style={{
-            width: 32, height: 32, borderRadius: 16,
-            backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)',
-            alignItems: 'center', justifyContent: 'center',
-          }}>
-            <Text style={{ color: '#fff', fontSize: 20, lineHeight: 24, marginTop: -1 }}>‹</Text>
-          </Pressable>
-          <View>
-            <Text style={{ color: 'rgba(255,255,255,0.45)', fontSize: 9, letterSpacing: 2, textTransform: 'uppercase' }}>TASKS</Text>
-            <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700', letterSpacing: 0.8 }}>上司任务</Text>
-          </View>
-        </View>
-        <View style={{ alignItems: 'flex-end', gap: 4 }}>
-          <Text style={{ color: 'rgba(255,255,255,0.45)', fontSize: 9 }}>{save?.rankName}</Text>
+      {/* 公文式页头 */}
+      <ArchiveHeader
+        eyebrow="TASKS"
+        title="上司任务"
+        subtitle={`${save?.rankName ?? ''} · ${activeTasks.length} 项在办`}
+        seal="督办档案"
+        watermark="任务"
+        onBack={() => router.back()}
+        right={
           <Pressable onPress={() => void handleRequestNewTask()} style={{
             backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 6,
             paddingHorizontal: 10, paddingVertical: 5,
             borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)',
           }}>
-            <Text style={{ color: '#ffcdd2', fontSize: 11, fontWeight: '600' }}>+ 申请新任务</Text>
+            <Text style={{ color: '#FFCDD2', fontSize: 11, fontWeight: '600' }}>+ 申请新任务</Text>
           </Pressable>
-        </View>
+        }
+      />
+      <View style={{ backgroundColor: C.cardMuted, paddingHorizontal: 16, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: C.border }}>
+        <DossierCode code={`任督〔${Math.floor(2020 + (save?.gameDays ?? 0) / 360)}〕${String(activeTasks.length).padStart(3, '0')}号`} level="内部" />
       </View>
 
       {/* 三上司好感度概览 */}
@@ -336,6 +321,17 @@ export default function TasksScreen() {
           })}
         </View>
       )}
+
+      <View style={{ backgroundColor: C.card, marginHorizontal: 16, marginTop: 10, padding: 10, borderRadius: 6, borderWidth: 1, borderColor: C.border, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <View>
+          <Text style={{ fontSize: 9, color: C.textMuted, letterSpacing: 1 }}>在办督办事项</Text>
+          <Text style={{ fontSize: 14, fontWeight: '800', color: C.navy, marginTop: 2 }}>{activeTasks.length} 项</Text>
+        </View>
+        <View style={{ flex: 1, marginHorizontal: 12 }}>
+          <TickScale value={activeTasks.length} max={Math.max(4, activeTasks.length)} color={C.primary} ticks={12} />
+        </View>
+        <SealBadge label="限时办结" tone="primary" />
+      </View>
 
       {feedback !== '' && (
         <View style={{

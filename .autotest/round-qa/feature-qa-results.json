@@ -1,0 +1,112 @@
+[
+  {
+    "name": "日历无负数倒计时",
+    "pass": true,
+    "detail": {
+      "neg": null,
+      "sample": "临期任务\n2 项待办\n治安整治行动\n剩 270 天\n政绩考核达标\n剩 270 天\n"
+    }
+  },
+  {
+    "name": "职能管理档案页眉与配备概览",
+    "pass": true
+  },
+  {
+    "name": "干部人事组织树",
+    "pass": true,
+    "detail": {
+      "len": 814
+    }
+  },
+  {
+    "name": "真实月度治理历史采样",
+    "pass": true,
+    "detail": {
+      "points": 8,
+      "lastDay": 330
+    }
+  },
+  {
+    "name": "成就自动授予并落库",
+    "pass": true,
+    "detail": {
+      "keys": [
+        "livelihood_good",
+        "gdp_good",
+        "livelihood_star",
+        "excellent_grade",
+        "rich_treasury",
+        "merit_1000"
+      ]
+    }
+  },
+  {
+    "name": "成就墙档案文号与新解锁标记",
+    "pass": true
+  },
+  {
+    "name": "徽章详情弹窗",
+    "pass": true
+  },
+  {
+    "name": "仅看已解锁筛选",
+    "pass": true,
+    "detail": {
+      "shown": "6",
+      "unlockedN": "6"
+    }
+  },
+  {
+    "name": "tasks 无横向溢出",
+    "pass": true,
+    "detail": {
+      "sw": 500,
+      "iw": 500,
+      "len": 358
+    }
+  },
+  {
+    "name": "calendar 无横向溢出",
+    "pass": true,
+    "detail": {
+      "sw": 500,
+      "iw": 500,
+      "len": 2453
+    }
+  },
+  {
+    "name": "departments 无横向溢出",
+    "pass": true,
+    "detail": {
+      "sw": 500,
+      "iw": 500,
+      "len": 986
+    }
+  },
+  {
+    "name": "achievements 无横向溢出",
+    "pass": true,
+    "detail": {
+      "sw": 500,
+      "iw": 500,
+      "len": 3035
+    }
+  },
+  {
+    "name": "home 无横向溢出",
+    "pass": true,
+    "detail": {
+      "sw": 500,
+      "iw": 500,
+      "len": 1201
+    }
+  },
+  {
+    "name": "运行时错误=0",
+    "pass": true,
+    "detail": {
+      "exceptions": [],
+      "consoleErrors": []
+    }
+  }
+]
