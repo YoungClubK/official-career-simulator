@@ -1,9 +1,9 @@
 // 月度工作报告 + 年度KPI设定与考核 + 述职报告（关联职位职能动态化）
 
 import { useFocusEffect, useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { ArchiveHeader } from '@/components/ArchiveHeader';
 import { useGame } from '@/ctx/GameContext';
 import { getAllReports, markReportsRead } from '@/db/gameApi';
 import type { MonthlyReport } from '@/types/game';
@@ -343,39 +343,30 @@ export default function MonthlyReportScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: '#F4F4F0' }}>
-      <StatusBar style="light" backgroundColor="#1D3B5E" />
-
-      {/* 顶栏 */}
-      <View style={{ backgroundColor: '#1D2D44', paddingTop: 52, paddingBottom: 14, paddingHorizontal: 16 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-          <Pressable onPress={() => router.back()} style={{ marginRight: 4 }}>
-            <Text style={{ color: '#ccc', fontSize: 22 }}>‹</Text>
+      <ArchiveHeader
+        eyebrow="REPORT"
+        title="工作报告与述职"
+        subtitle={`第 ${currentYear} 年 · ${save.rankName} · ${save.cityName}`}
+        code={`政报〔${2020 + currentYear}〕${String(Math.floor(save.gameDays) % 360).padStart(3, '0')}号`}
+        level="内部"
+        seal="述职档案"
+        watermark="述职"
+        onBack={() => router.back()}
+      />
+      <View style={{ backgroundColor: '#1D2D44', paddingHorizontal: 16, paddingBottom: 10, flexDirection: 'row', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.08)' }}>
+        {([
+          ['reports', '月度报告'],
+          ['kpi',     '年度KPI'],
+          ['debrief', '述职报告'],
+        ] as [Tab, string][]).map(([key, label]) => (
+          <Pressable
+            key={key}
+            onPress={() => setTab(key)}
+            style={{ flex: 1, paddingVertical: 8, alignItems: 'center', backgroundColor: tab === key ? '#A62121' : 'transparent' }}
+          >
+            <Text style={{ color: '#fff', fontSize: 11, fontWeight: tab === key ? '700' : '400' }}>{label}</Text>
           </Pressable>
-          <View style={{ flex: 1 }}>
-            <Text style={{ color: '#a0b4cc', fontSize: 10, letterSpacing: 2 }}>第 {currentYear} 年</Text>
-            <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700', letterSpacing: 1 }}>工作报告与述职</Text>
-          </View>
-          <View style={{ alignItems: 'flex-end' }}>
-            <Text style={{ color: '#a0b4cc', fontSize: 10 }}>{save.rankName}</Text>
-            <Text style={{ color: '#fff', fontSize: 11, fontWeight: '600', marginTop: 1 }}>{save.cityName}</Text>
-          </View>
-        </View>
-        {/* Tab */}
-        <View style={{ flexDirection: 'row', borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', overflow: 'hidden' }}>
-          {([
-            ['reports', '月度报告'],
-            ['kpi',     '年度KPI'],
-            ['debrief', '述职报告'],
-          ] as [Tab, string][]).map(([key, label]) => (
-            <Pressable
-              key={key}
-              onPress={() => setTab(key)}
-              style={{ flex: 1, paddingVertical: 8, alignItems: 'center', backgroundColor: tab === key ? '#A62121' : 'transparent' }}
-            >
-              <Text style={{ color: '#fff', fontSize: 11, fontWeight: tab === key ? '700' : '400' }}>{label}</Text>
-            </Pressable>
-          ))}
-        </View>
+        ))}
       </View>
 
       {loading ? (

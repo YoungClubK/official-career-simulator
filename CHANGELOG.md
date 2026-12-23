@@ -4,6 +4,24 @@
 
 ---
 
+## [v65] - 2026-12-24 — CDP 数据一致性 QA 修复、成就时间线与档案页眉推广
+
+### 🐛 Bug 修复
+- **城市金融台账一致性**：以 `player_saves.fund_balance` 为唯一权威资金余额；`getOrCreateFinance` 自动同步账本余额与活跃本金债务，`applyLoan` 不再双写主账号，`processFinanceMonth` 从权威余额扣月供并回传 `fundBalanceAfter` 供月度结算叠加，修复贷款后主账号 1000 万 / 台账 500 万、月供被下月税收覆盖，以及 `debtTotal` 按 `monthlyPay` 递减导致与贷款明细不符的问题。
+- **重复存档清理**：`getOrCreateSave` 选中最新存档后清理同用户残留的旧 `player_saves` 行，避免本地单用户加载错档。
+- **部门在编人数口径**：`getDeptStaffCounts` 增加 `dept_position='staff'` 过滤，组织树与部门列表的在编人数只统计科员/科长，与《fillDeptStaff》2~4 人编制一致。
+
+### ✨ 新功能
+- **成就徽章墙扩展**：新增稀有度筛选（全部/普通/稀有/史诗/传说）；新增「授勋时间线」视图，按获得时间倒序展示授勋记录；徽章卡片与详情弹窗显示「授勋于第 N 天」，未解锁卡片显示统一提示。
+- **公文式档案页眉推广**：`ArchiveHeader` 接入「工作报告与述职」（政报文号 + 述职档案印章）与「仕途履历」（履档文号 + 机要密级 + 干部履历印章），累计覆盖 6 个核心页面。
+
+### ✅ 验证
+- `tsc --noEmit` 通过；`pnpm lint` 0 errors（45 warnings，与 v64 持平）。
+- CDP `smoke-all` 6/6、`deep-qa` 7/7、`feature-qa` 14/14、新增 `v65-qa` 16/16 PASS；48 路由 0 崩溃 / 溢出、0 运行时错误。
+- 证据：`.autotest/round-qa/v65-qa-results.json`。
+
+---
+
 ## [v64] - 2026-12-24 — CDP 深度 QA 修复、公文档案视觉体系与组织人事 / 成就反馈
 
 ### 🐛 Bug 修复

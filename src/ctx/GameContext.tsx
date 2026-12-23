@@ -662,11 +662,11 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
           - overdueTaskMeritPenalty - factionMeritPenalty - corruptionMeritPenalty - financeResult.penaltyMerit) * 10
       ) / 10);
 
-      // processFinanceMonth 已直接写库扣除月供，此处 fundBalance 只需叠加税收和部门收益
+      // processFinanceMonth 已扣除月供并返回权威余额，此处只需叠加税收和部门收益
       // 城市四项指数还需叠加投资到期效益
       const monthlyUpdates: Parameters<typeof updateSave>[1] = {
         lastMonthDay: newGameDays,
-        fundBalance: Math.round((base.fundBalance + monthlyTax + autoResult.fundBalance) * 10) / 10,
+        fundBalance: Math.round((financeResult.fundBalanceAfter + monthlyTax + autoResult.fundBalance) * 10) / 10,
         taxRevenue: Math.round(base.taxRevenue + monthlyTax + autoResult.taxRevenue),
         cityGdp:        Math.min(100, Math.max(0, base.cityGdp        + autoResult.cityGdp        + financeResult.gdpBonus)),
         cityLivelihood: Math.min(100, Math.max(0, base.cityLivelihood + autoResult.cityLivelihood + financeResult.liveBonus)),

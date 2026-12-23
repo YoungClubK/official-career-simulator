@@ -262,7 +262,17 @@ export async function getOrCreateSave(): Promise<PlayerSave | null> {
     .maybeSingle();
 
   if (error) return null;
-  if (data) return rowToPlayerSave(data as Record<string, unknown>);
+  if (data) {
+    // 本地单用户存档：清理重复残留行，始终以最新一条为唯一存档
+    const { data: allSaves } = await supabase.from('player_saves').select('id').eq('user_id', user.user.id);
+    const duplicates = ((allSaves ?? []) as Record<string, unknown>[])
+      .map(r => r.id as string)
+      .filter(id => id !== data.id);
+    if (duplicates.length > 0) {
+      await Promise.all(duplicates.map(id => deleteSave(id)));
+    }
+    return rowToPlayerSave(data as Record<string, unknown>);
+  }
 
   // 创建新存档（needsCharacterCreation = true，等待角色创建）
   const config = RANK_CONFIG[1];
@@ -1563,16 +1573,36 @@ function rowToFinance(row: Record<string, unknown>): CityFinance {
 }
 
 export async function getOrCreateFinance(saveId: string, userId: string): Promise<CityFinance | null> {
+  // player_saves.fund_balance 是唯一权威资金余额，金融账本只记录贷款/投资明细
+  const { data: saveRow } = await supabase
+    .from('player_saves')
+    .select('fund_balance')
+    .eq('id', saveId)
+    .maybeSingle();
+  const authoritativeBalance = ((saveRow as Record<string, unknown> | null)?.fund_balance as number | undefined) ?? 0;
+
   const { data: existing } = await supabase
     .from('city_finance')
     .select('*')
     .eq('save_id', saveId)
     .maybeSingle();
-  if (existing) return rowToFinance(existing as Record<string, unknown>);
+  if (existing) {
+    const finance = rowToFinance(existing as Record<string, unknown>);
+    if (Math.abs(finance.fundBalance - authoritativeBalance) > 0.01 || finance.debtTotal < 0) {
+      const debtTotal = finance.loans.filter(l => l.status === 'active').reduce((sum, l) => sum + l.amount, 0);
+      const { data: synced } = await supabase.from('city_finance')
+        .update({ fund_balance: authoritativeBalance, debt_total: debtTotal })
+        .eq('save_id', saveId)
+        .select('*')
+        .maybeSingle();
+      if (synced) return rowToFinance(synced as Record<string, unknown>);
+    }
+    return finance;
+  }
 
   const { data, error } = await supabase
     .from('city_finance')
-    .insert({ save_id: saveId, user_id: userId, fund_balance: 0, debt_total: 0, loans: [], investments: [] })
+    .insert({ save_id: saveId, user_id: userId, fund_balance: authoritativeBalance, debt_total: 0, loans: [], investments: [] })
     .select('*')
     .single();
   if (error || !data) return null;
@@ -1587,7 +1617,8 @@ export async function applyLoan(saveId: string, loan: LoanRecord): Promise<boole
   const current = rowToFinance(row as Record<string, unknown>);
   const newLoans = [...current.loans, loan];
   const newBalance = current.fundBalance + loan.amount;
-  const newDebt = current.debtTotal + loan.amount;
+  const newDebt = current.loans.filter(l => l.status === 'active').reduce((sum, l) => sum + l.amount, 0) + loan.amount;
+  // 仅写金融明细，资金余额由调用方通过 updateGameSave 写入 player_saves（唯一权威来源）
   const { error } = await supabase.from('city_finance').update({ loans: newLoans, fund_balance: newBalance, debt_total: newDebt, updated_at: new Date().toISOString() }).eq('save_id', saveId);
   return !error;
 }
@@ -1609,20 +1640,20 @@ export async function establishInvestGroup(saveId: string, gameDays: number): Pr
 }
 
 // 每月处理贷款还款和到期投资（时间推进时调用）
-export async function processFinanceMonth(saveId: string, userId: string, gameDays: number): Promise<{ meritBonus: number; gdpBonus: number; bizBonus: number; liveBonus: number; ecoBonus: number; penaltyMerit: number }> {
-  const result = { meritBonus: 0, gdpBonus: 0, bizBonus: 0, liveBonus: 0, ecoBonus: 0, penaltyMerit: 0 };
+export async function processFinanceMonth(saveId: string, userId: string, gameDays: number): Promise<{ meritBonus: number; gdpBonus: number; bizBonus: number; liveBonus: number; ecoBonus: number; penaltyMerit: number; fundBalanceAfter: number }> {
+  const result = { meritBonus: 0, gdpBonus: 0, bizBonus: 0, liveBonus: 0, ecoBonus: 0, penaltyMerit: 0, fundBalanceAfter: 0 };
   const { data: row } = await supabase.from('city_finance').select('*').eq('save_id', saveId).maybeSingle();
   if (!row) return result;
   const finance = rowToFinance(row as Record<string, unknown>);
 
-  let newBalance = finance.fundBalance;
-  let newDebt = finance.debtTotal;
+  // 以 player_saves.fund_balance 为唯一权威余额，避免与部门/行动收支脱节
+  const { data: saveRow } = await supabase.from('player_saves').select('fund_balance').eq('id', saveId).maybeSingle();
+  let newBalance = ((saveRow as Record<string, unknown> | null)?.fund_balance as number | undefined) ?? finance.fundBalance;
   const updatedLoans = finance.loans.map(l => {
     if (l.status !== 'active') return l;
     if (gameDays >= l.dueDay) {
       if (newBalance >= l.monthlyPay) {
         newBalance -= l.monthlyPay;
-        newDebt = Math.max(0, newDebt - l.monthlyPay);
         return { ...l, status: 'paid' as const };
       } else {
         result.penaltyMerit += 20; // 逾期罚款
@@ -1632,12 +1663,12 @@ export async function processFinanceMonth(saveId: string, userId: string, gameDa
     // 正常月供
     if (newBalance >= l.monthlyPay) {
       newBalance -= l.monthlyPay;
-      newDebt = Math.max(0, newDebt - l.monthlyPay);
     } else {
       result.penaltyMerit += 5;
     }
     return l;
   });
+  const newDebt = updatedLoans.filter(l => l.status === 'active').reduce((sum, l) => sum + l.amount, 0);
 
   const updatedInvs = finance.investments.map(inv => {
     if (inv.status !== 'running') return inv;
@@ -1657,8 +1688,10 @@ export async function processFinanceMonth(saveId: string, userId: string, gameDa
     loans: updatedLoans, investments: updatedInvs,
     updated_at: new Date().toISOString(),
   }).eq('save_id', saveId);
-  // 同步player_saves资金余额
+  // 同步 player_saves 资金余额（月供已在权威余额上扣除，月度结算叠加税收时以此为准）
   await supabase.from('player_saves').update({ fund_balance: newBalance }).eq('id', saveId);
+  // 返回扣款后的权威余额，供月度结算避免重复以 base.fundBalance 覆盖
+  result.fundBalanceAfter = newBalance;
   return result;
 }
 
@@ -2205,6 +2238,7 @@ export async function getDeptStaffCounts(saveId: string): Promise<Record<string,
     .select('appointed_dept')
     .eq('save_id', saveId)
     .eq('is_appointed', true)
+    .eq('dept_position', 'staff')
     .not('appointed_dept', 'is', null);
   if (!data) return {};
   const counts: Record<string, number> = {};

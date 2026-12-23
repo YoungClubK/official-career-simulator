@@ -42,10 +42,13 @@ const CATEGORIES: Array<{ key: 'all' | AchievementCategory; label: string; icon:
 export default function AchievementsPage() {
   const router = useRouter();
   const { save } = useGame();
+  const [unlockedRows, setUnlockedRows] = useState<PlayerAchievement[]>([]);
   const [unlocked, setUnlocked] = useState<Set<string>>(new Set());
   const [freshlyUnlocked, setFreshlyUnlocked] = useState<Set<string>>(new Set());
   const [selected, setSelected] = useState<AchievementDef | null>(null);
   const [showUnlockedOnly, setShowUnlockedOnly] = useState(false);
+  const [rarityFilter, setRarityFilter] = useState<'all' | AchievementRarity>('all');
+  const [showTimeline, setShowTimeline] = useState(false);
   const medalScale = useRef(new Animated.Value(1)).current;
   const [category, setCategory] = useState<'all' | AchievementCategory>('all');
   const [, setLoading] = useState(true);
@@ -54,6 +57,7 @@ export default function AchievementsPage() {
     if (!save?.id) return;
     try {
       const list: PlayerAchievement[] = await getAchievements(save.id);
+      setUnlockedRows(list);
       const next = new Set(list.map(a => a.achievementKey));
       setUnlocked(prev => {
         const added = new Set([...next].filter(k => prev.size > 0 && !prev.has(k)));
@@ -73,15 +77,25 @@ export default function AchievementsPage() {
 
   useEffect(() => { load(); }, [load]);
 
-  const visible = useMemo(
-    () => (category === 'all' ? ACHIEVEMENT_DEFS : ACHIEVEMENT_DEFS.filter(d => d.category === category))
-      .filter(d => !showUnlockedOnly || unlocked.has(d.key)),
-    [category, showUnlockedOnly, unlocked],
-  );
+  const unlockedAtMap = useMemo(() => new Map(unlockedRows.map(a => [a.achievementKey, a.gameDay])), [unlockedRows]);
 
   const scopeDefs = useMemo(
-    () => (category === 'all' ? ACHIEVEMENT_DEFS : ACHIEVEMENT_DEFS.filter(d => d.category === category)),
-    [category],
+    () => ACHIEVEMENT_DEFS
+      .filter(d => category === 'all' || d.category === category)
+      .filter(d => rarityFilter === 'all' || d.rarity === rarityFilter),
+    [category, rarityFilter],
+  );
+  const visible = useMemo(
+    () => scopeDefs.filter(d => !showUnlockedOnly || unlocked.has(d.key)),
+    [scopeDefs, showUnlockedOnly, unlocked],
+  );
+
+  const timeline = useMemo(
+    () => unlockedRows
+      .map(a => ({ ...a, def: ACHIEVEMENT_DEFS.find(d => d.key === a.achievementKey) }))
+      .filter(a => a.def)
+      .sort((a, b) => b.gameDay - a.gameDay || b.createdAt.localeCompare(a.createdAt)),
+    [unlockedRows],
   );
   const unlockedCount = useMemo(
     () => scopeDefs.filter(d => unlocked.has(d.key)).length,
@@ -158,23 +172,94 @@ export default function AchievementsPage() {
           })}
         </View>
 
-        <Pressable
-          onPress={() => setShowUnlockedOnly(v => !v)}
-          style={{
-            alignSelf: 'flex-start', marginTop: 8, paddingHorizontal: 10, paddingVertical: 5,
-            borderRadius: R.xs, borderWidth: 1,
-            borderColor: showUnlockedOnly ? C.gold : C.border,
-            backgroundColor: showUnlockedOnly ? C.goldLight : C.card,
-          }}
-        >
-          <Text style={{ fontSize: F.xs, fontWeight: F.bold, color: showUnlockedOnly ? '#9B6B2E' : C.textMuted }}>
-            {showUnlockedOnly ? '✓ 仅看已解锁' : '□ 仅看已解锁'}
-          </Text>
-        </Pressable>
+        {/* 稀有度筛选 + 视图切换 */}
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
+          {(['all', 'common', 'rare', 'epic', 'legendary'] as const).map(r => {
+            const active = rarityFilter === r;
+            const meta = r === 'all' ? null : RARITY_META[r];
+            return (
+              <Pressable
+                key={r}
+                onPress={() => setRarityFilter(r)}
+                style={{
+                  paddingHorizontal: 9, paddingVertical: 5, borderRadius: R.xs,
+                  borderWidth: 1, borderColor: active ? (meta?.ring ?? C.navy) : C.border,
+                  backgroundColor: active ? (meta?.bg ?? C.navyPale) : C.card,
+                }}
+              >
+                <Text style={{ fontSize: F.xs, fontWeight: active ? F.bold : F.medium, color: active ? (meta?.color ?? C.navy) : C.textMuted }}>
+                  {r === 'all' ? '全部稀有度' : meta!.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
 
-        <SectionHeader label={`徽章陈列 · ${visible.length} 枚`} />
+        <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
+          <Pressable
+            onPress={() => setShowUnlockedOnly(v => !v)}
+            style={{
+              paddingHorizontal: 10, paddingVertical: 5,
+              borderRadius: R.xs, borderWidth: 1,
+              borderColor: showUnlockedOnly ? C.gold : C.border,
+              backgroundColor: showUnlockedOnly ? C.goldLight : C.card,
+            }}
+          >
+            <Text style={{ fontSize: F.xs, fontWeight: F.bold, color: showUnlockedOnly ? '#9B6B2E' : C.textMuted }}>
+              {showUnlockedOnly ? '✓ 仅看已解锁' : '□ 仅看已解锁'}
+            </Text>
+          </Pressable>
+          <Pressable
+            onPress={() => setShowTimeline(v => !v)}
+            style={{
+              paddingHorizontal: 10, paddingVertical: 5,
+              borderRadius: R.xs, borderWidth: 1,
+              borderColor: showTimeline ? C.navy : C.border,
+              backgroundColor: showTimeline ? C.navy : C.card,
+            }}
+          >
+            <Text style={{ fontSize: F.xs, fontWeight: F.bold, color: showTimeline ? '#fff' : C.textMuted }}>
+              {showTimeline ? '📜 返回徽章墙' : `🕰 授勋时间线 · ${timeline.length}`}
+            </Text>
+          </Pressable>
+        </View>
 
-        {/* 徽章网格 */}
+        <SectionHeader label={showTimeline ? `授勋时间线 · ${timeline.length} 条` : `徽章陈列 · ${visible.length} 枚`} />
+
+        {showTimeline ? (
+          <View>
+            {timeline.length === 0 ? (
+              <View style={{ backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: R.md, padding: 24, alignItems: 'center' }}>
+                <Text style={{ fontSize: 24 }}>🕰</Text>
+                <Text style={{ fontSize: F.base, color: C.textMuted, marginTop: 6 }}>尚无授勋记录，推进仕途即可解锁荣誉</Text>
+              </View>
+            ) : timeline.map((a, idx) => {
+              const meta = RARITY_META[a.def!.rarity];
+              return (
+                <View key={a.id || a.achievementKey} style={{ flexDirection: 'row', gap: 10 }}>
+                  <View style={{ alignItems: 'center', width: 22 }}>
+                    <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: meta.ring, marginTop: 5 }} />
+                    {idx < timeline.length - 1 && <View style={{ flex: 1, width: 1, backgroundColor: C.border, marginVertical: 4 }} />}
+                  </View>
+                  <View style={{
+                    flex: 1, backgroundColor: C.card, borderRadius: R.sm,
+                    borderWidth: 1, borderColor: C.border, borderLeftWidth: 3, borderLeftColor: meta.ring,
+                    padding: 10, marginBottom: 8, ...SHADOW.xs,
+                  }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <Text style={{ fontSize: F.base, fontWeight: F.bold, color: C.navy }}>
+                        {a.def!.icon} {a.def!.title}
+                      </Text>
+                      <Text style={{ fontSize: F.xs, color: C.textMuted, fontVariant: ['tabular-nums'] }}>第 {a.gameDay} 天</Text>
+                    </View>
+                    <Text style={{ fontSize: F.xs, color: C.textSub, marginTop: 3 }}>{a.def!.description}</Text>
+                  </View>
+                </View>
+              );
+            })}
+          </View>
+        ) : (
+        /* 徽章网格 */
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
           {visible.map(def => {
             const isUnlocked = unlocked.has(def.key);
@@ -214,6 +299,7 @@ export default function AchievementsPage() {
                     </Text>
                   </View>
                   {isUnlocked && <SealBadge label={freshlyUnlocked.has(def.key) ? '新获' : '已获'} tone={freshlyUnlocked.has(def.key) ? 'primary' : 'success'} size="sm" />}
+                  {!isUnlocked && <Text style={{ fontSize: 9, color: C.textHint, fontVariant: ['tabular-nums'] }}>未解锁</Text>}
                 </View>
                 <Text style={{ fontSize: F.xs, color: C.textSub, lineHeight: 16 }} numberOfLines={3}>
                   {def.description}
@@ -228,10 +314,16 @@ export default function AchievementsPage() {
                     </Text>
                   </View>
                 )}
+                {isUnlocked && unlockedAtMap.has(def.key) && (
+                  <Text style={{ fontSize: 9, color: C.textHint, fontVariant: ['tabular-nums'] }}>
+                    授勋于第 {unlockedAtMap.get(def.key)} 天
+                  </Text>
+                )}
               </Pressable>
             );
           })}
         </View>
+        )}
       </ScrollView>
 
       {/* 徽章详情弹窗 */}
@@ -260,6 +352,9 @@ export default function AchievementsPage() {
                 <Text style={{ fontSize: F.xs, color: meta.color, fontWeight: F.bold }}>{meta.label} · {CATEGORY_META[selected.category].label}</Text>
                 <HairlineRule />
                 <Text style={{ fontSize: F.base, color: C.textSub, lineHeight: 20, textAlign: 'center' }}>{selected.description}</Text>
+                <Text style={{ fontSize: F.xs, color: C.textMuted }}>
+                  {isUnlocked ? `授勋于第 ${unlockedAtMap.get(selected.key) ?? 0} 天` : '尚未达成解锁条件'}
+                </Text>
                 <View style={{ width: '100%', backgroundColor: C.bgDeep, borderRadius: R.xs, padding: 10, borderLeftWidth: 2, borderLeftColor: meta.ring }}>
                   <Text style={{ fontSize: F.xs, color: C.textMuted, lineHeight: 16 }}>💡 {selected.hint}</Text>
                 </View>

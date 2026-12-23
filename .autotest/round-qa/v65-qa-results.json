@@ -1,0 +1,117 @@
+[
+  {
+    "name": "单存档唯一性",
+    "pass": true,
+    "detail": {
+      "saves": 1
+    }
+  },
+  {
+    "name": "贷款后资金/台账一致",
+    "pass": true,
+    "detail": {
+      "fund": 1000,
+      "ledger": 1000
+    }
+  },
+  {
+    "name": "未偿债务按活跃本金计算",
+    "pass": true,
+    "detail": {
+      "debt": 500
+    }
+  },
+  {
+    "name": "月供结算后资金/台账一致",
+    "pass": true,
+    "detail": {
+      "fund": 871.8999999999999,
+      "ledger": 871.8999999999999,
+      "days": 90
+    }
+  },
+  {
+    "name": "月供后债务仍按活跃本金计算",
+    "pass": true,
+    "detail": {
+      "debt": 500
+    }
+  },
+  {
+    "name": "组织树在编人数仅统计科员",
+    "pass": true,
+    "detail": {
+      "staffSubs": 6,
+      "shownTotal": 6,
+      "allSubs": 26,
+      "shownStaff": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        4
+      ]
+    }
+  },
+  {
+    "name": "组织树无横向溢出",
+    "pass": true
+  },
+  {
+    "name": "成就档案页眉与授勋日期",
+    "pass": true,
+    "detail": {
+      "ach": 1
+    }
+  },
+  {
+    "name": "稀有度筛选",
+    "pass": true
+  },
+  {
+    "name": "授勋时间线",
+    "pass": true,
+    "detail": {
+      "toggled": "CLICKED",
+      "len": 241,
+      "snippet": "嘉奖\n‹ 返回\nHONORS\n荣誉档案\n成就徽章墙\n已解锁 1 / 50 枚 · 完成度 2%\n荣档〔2020〕050号\n公开\n荣誉收集度\n在途\n普通 1/10\n稀有 0/22\n史诗 0/11\n传说 0/7\n📜 全部\n🎖️ 仕途晋升\n🏙️ 城市治理\n👥 干部人事\n🏠 家庭生活\n🛡️ 廉洁自律\n🌟 特殊荣誉\n全部稀有度\n普通\n稀有\n史诗\n传说\n□ 仅看已解锁\n📜 返回徽章墙\n授勋时间线 · 1 条\n🫶 民生关怀\n第 90 天\n民生指数达到70以上，民众生活改善。"
+    }
+  },
+  {
+    "name": "成就墙无横向溢出",
+    "pass": true
+  },
+  {
+    "name": "工作报告档案页眉与三标签",
+    "pass": true
+  },
+  {
+    "name": "工作报告无横向溢出",
+    "pass": true
+  },
+  {
+    "name": "仕途履历档案页眉",
+    "pass": true
+  },
+  {
+    "name": "仕途履历无横向溢出",
+    "pass": true
+  },
+  {
+    "name": "运行时错误=0",
+    "pass": true,
+    "detail": {
+      "exceptions": [],
+      "consoleErrors": []
+    }
+  }
+]
