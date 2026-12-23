@@ -67,6 +67,11 @@ export default function RecruitScreen() {
   const [nominateLoading, setNominateLoading] = useState(false);
   const [nominatedIds, setNominatedIds] = useState<Set<string>>(new Set());
   const [nominateSubmitted, setNominateSubmitted] = useState(false);
+
+  // ─── 一键择优招募 ───
+  const [autoConfirmVisible, setAutoConfirmVisible] = useState(false);
+  const [autoSelected, setAutoSelected] = useState<RecruitCandidate[]>([]);
+
   // 每年提报一次，记录已提报的年份
   const currentYear = save ? Math.floor(save.gameDays / GAME_YEAR_DAYS) : 0;
   const alreadyNominated = save ? (save.lastAnnualPromoteYear ?? -1) >= currentYear && currentYear > 0 : false;
@@ -107,10 +112,6 @@ export default function RecruitScreen() {
   const selectedCandidates = candidates.filter(c => c.status === 'selected').sort((a, b) => (a.rankOrder ?? 99) - (b.rankOrder ?? 99));
   const pendingCandidates  = candidates.filter(c => c.status === 'pending');
   const canSelectMore = selectedCandidates.length < MAX_SELECT;
-
-  // ─── 一键择优招募 ───
-  const [autoConfirmVisible, setAutoConfirmVisible] = useState(false);
-  const [autoSelected, setAutoSelected] = useState<RecruitCandidate[]>([]);
 
   const handleAutoRecruit = () => {
     // 综合评分：能力40+廉洁30+忠诚20+经验10

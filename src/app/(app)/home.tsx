@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import { HairlineRule, SealBadge, StatusPulse, TickScale } from '@/components/DetailDecor';
+import { ExecutiveBrief } from '@/components/ExecutiveBrief';
 import FloatLabel from '@/components/FloatLabel';
 import MiniRadarChart from '@/components/MiniRadarChart';
 import MiniSparkline from '@/components/MiniSparkline';
@@ -783,6 +784,29 @@ export default function HomeScreen() {
             </Pressable>
           </View>
         </View>
+
+        {/* ── 政务速览（综合评估 + 决策摘要）── */}
+        <ExecutiveBrief
+          rankLevel={save.rankLevel}
+          rankName={save.rankName}
+          cityName={save.cityName}
+          gameDays={save.gameDays}
+          meritPoints={save.meritPoints}
+          requiredMerit={rankConfig.requiredMerit}
+          tenureYears={save.tenureYears}
+          requiredTenure={effectiveTenureRequired}
+          fundBalance={save.fundBalance}
+          cityGdp={save.cityGdp}
+          cityLivelihood={save.cityLivelihood}
+          cityEcology={save.cityEcology}
+          cityBusiness={save.cityBusiness}
+          pendingTasks={pendingTaskCount}
+          pendingCases={pendingCaseCount}
+          eventPending={save.isEventPending}
+          unreadReports={unreadReports.length}
+          isExcellentRank={save.isExcellentRank}
+          onNavigate={(route) => router.push(route as RelativePathString)}
+        />
 
         {/* 时间控制面板（精简版）*/}
         <View style={{ backgroundColor: '#fff', borderRadius: 6, borderWidth: 1, borderColor: '#E8E8E4', overflow: 'hidden' }}>
