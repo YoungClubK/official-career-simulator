@@ -4,6 +4,25 @@
 
 ---
 
+## [v62] - 2026-12-23 — CDP 全量 QA 修复与「政务速览」细节深化
+
+### 🐛 Bug 修复
+- **recruit.tsx（致命崩溃）**：`autoConfirmVisible` / `autoSelected` 两个 `useState` 位于 `if (!save) return null` 之后，首次加载（save 为 null）与存档就绪后 Hook 数量不一致，触发 React `Rendered more hooks than during the previous render`，组织部页面白屏。已将 Hook 提前至组件顶部，全路由 CDP 复测 0 错误。
+- **satisfaction.tsx（视觉缺陷）**：`MiniRadarChart` 默认深色底网格/标签在浅色卡片上不可见。新增 `dark` 属性，浅色模式自动切换为深灰网格与标签，并加宽标签区避免换行。
+- **MiniRadarChart.tsx**：移除未使用的 `Defs` / `LinearGradient` / `Stop` 导入。
+
+### ✨ 新功能
+- **政务速览（ExecutiveBrief 组件，主页）**：综合执政评估指数（政绩 45% + 任期 25% + 城市 30%）、16 格刻度尺、待办脉冲、四格决策摘要（治理短板 / 可支配资金 / 晋升进度 / 待办事项），每格可点击直达对应页面。
+- **市民满意度仪表盘增强**：新增 `MetricTrend` 带网格/极值/涨跌标注的趋势折线卡；新增「民情热榜」按四维得分由低到高排序并生成督办建议；市民评价区补齐空态卡片说明。
+- **细节样式深化**：`HairlineRule` 双线 + 双菱形铆钉；`NavCard` 图标框双层描边 + 左上高光点 + 锁定态虚线徽章、标签字号提升至 12px、最小高度 88px；锁定态解锁条件独立描边标签。
+
+### ✅ 验证
+- TypeScript `tsc --noEmit` 通过；`pnpm lint` 0 errors（50 warnings 为历史遗留）。
+- Chromium CDP 全量回归：48 路由（低阶 + Lv15 高阶）0 运行时错误、0 横向溢出；建档/时间推进/存档完整性/招募一键择优/成就筛选/日历筛选/满意度热榜全部 PASS。
+- 证据：`.autotest/round-qa/final-regression.json`、`.autotest/round-qa/regression-report.json`。
+
+---
+
 ## [v61] - 2026-05-13 — 「三明治」布局深度重构
 
 ### 🎨 顶栏 → 驾驶舱

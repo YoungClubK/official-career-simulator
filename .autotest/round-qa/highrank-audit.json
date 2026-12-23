@@ -1,0 +1,340 @@
+{
+  "out": [
+    {
+      "route": "home",
+      "path": "/home",
+      "len": 1047,
+      "head": "👨‍💼 | 高阶测试官 | 国务院总理 | 国务院总理 · 清河镇 | 2023年4月15日 | 4项待办 | 政绩 | 99999 | 资金 | 10.0万 | 道德 | 80 | 上司 | 50 | 城市趋势 | 任期 0/5年 | 政绩 99999/14",
+      "err": []
+    },
+    {
+      "route": "meeting",
+      "path": "/meeting",
+      "len": 262,
+      "head": "‹ | 国务院总理 · 清河镇 | 中央政治局常委会议 | 参会 6人 | 与会领导 | 常委 6 | 委员 0 | ▼ | 本月会议状态 | 2023年4月15日　第 40 月 | 未召开 | 召开中央政治局常委会议 | 规则说明 | · 每月可发起",
+      "err": []
+    },
+    {
+      "route": "monthly-report",
+      "path": "/monthly-report",
+      "len": 74,
+      "head": "‹ | 第 3 年 | 工作报告与述职 | 国务院总理 | 清河镇 | 月度报告 | 年度KPI | 述职报告 | 📋 | 暂无工作报告 | 每月推进时间后，各职能部门将自动提交月度报告",
+      "err": []
+    },
+    {
+      "route": "secretary",
+      "path": "/secretary",
+      "len": 264,
+      "head": "‹ | 国务院总理 · 清河镇 | 专属秘书 | 能力值 | 73/100 | 秘书台 | 待办提醒 | 2 | 报告摘要 | 起草文件 | 辅助申请 | 👤 | 王晓霞 | 最高 | 中央办公厅主任 | 能力值 73/100（上限随职级提升） | ✨ 当前解锁",
+      "err": []
+    },
+    {
+      "route": "subordinates",
+      "path": "/subordinates",
+      "len": 252,
+      "head": "‹ | 国务院 · 清河镇 | 本部委人员名单 | 编制人员 | 9 人 | 4 | 司/处级正职 | 5 | 司/处级副职 | 4 | 下设机构数 | 🏛️ 以下人员为清河镇独立编制，由中央组织部统一管理 | ℹ️ 部委级干部人事由中央组织部统",
+      "err": []
+    },
+    {
+      "route": "departments",
+      "path": "/departments",
+      "len": 950,
+      "head": "‹ | 政府架构 | 职能管理 | 国务院总理 | 清河镇 | 辖区下设十二大职能部门，每月自动汇报工作。点击部门进入管理，长按可对局长进行表扬或问责。 | 空缺 2 个部门 | 一键分配空缺部门 | 🚔 | 公安部 | 公安局 | 公安局长",
+      "err": []
+    },
+    {
+      "route": "recruit",
+      "path": "/recruit",
+      "len": 0,
+      "head": "",
+      "err": [
+        "React has detected a change in the order of Hooks called by %s. This will lead to bugs and errors if not fixed. For more information, read the Rules of Hooks: https://react.dev/link/rules-of-hooks\n\n   Previous render            Next render\n   ------------------------------------------------------\n%s   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n RecruitScreen(./(app)/recruit.tsx) 1. useContext                 useContext\n2. useState                   useState\n3. useState                   useState\n4. useState                   useState\n5. useState                   useState\n6. useState                   useState\n7. useState                   useState\n8. useState                   useState\n9. useState                   useState\n10. useState                  useState\n11. useState                  useState\n12. useState                  useState\n13. useState                  useState\n14. useState                  useState\n15. useState                  useState\n16. useState                  useState\n17. useState                  useState\n18. useState                  useState\n19. useCallback               useCallback\n20. useState                  useState\n21. useContext                useContext\n22. useContext                useContext\n23. useRef                    useRef\n24. useRef                    useRef\n25. useEffect                 useEffect\n26. useCallback               useCallback\n27. useEffect                 useEffect\n28. useCallback               useCallback\n29. useEffect                 useEffect\n30. useContext                useContext\n31. useContext                useContext\n32. useContext                useContext\n33. useEffect                 useEffect\n34. undefined                 useState\n",
+        "Error: Rendered more hooks than during the previous render.\n    at updateWorkInProgressHook (http://localhost:8081/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable:21437:17)\n    at updateReducer (http://localhost:8081/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable:21528:18)\n    at Object.useState (http://localhost:8081/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable:30975:18)\n    at exports.useState (http://localhost:8081/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable:10220:34)\n    at RecruitScreen (http://localhost:8081/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable:215229:77)\n    at Object.react_stack_bottom_frame (http://localhost:8081/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable:30450:20)\n    at renderWithHooks (http://localhost:8081/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable:21323:22)\n    at updateFunctionComponent (http://localhost:8081/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable:22712:19)\n    at beginWork (http://localhost:8081/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable:23281:18)\n    at runWithFiberInDEV (http://localhost:8081/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable:17800:70)\n    at performUnitOfWork (http://localhost:8081/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable:25708:95)\n    at workLoopSync (http://localhost:8081/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable:25603:40)\n    at renderRootSync (http://localhost:8081/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable:25588:9)\n    at performWorkOnRoot (http://localhost:8081/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable:25261:35)\n    at performWorkOnRootViaSchedulerTask (http://localhost:8081/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable:26363:7)\n    at MessagePort.performWorkUntilDeadline (http://localhost:8081/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable:32302:48)"
+      ]
+    },
+    {
+      "route": "leadership",
+      "path": "/leadership",
+      "len": 86,
+      "head": "‹ | 权力中枢 | 领导班子任命 | 总书记/国家主席/军委主席 | 清河镇 | 0 | 已任命 | 0 | 空缺职位 | +0 | 能力加成 | 👥 | 当前级别暂无可任命的领导班子职位 | 晋升至乡镇长（3级）后解锁",
+      "err": []
+    },
+    {
+      "route": "public-opinion",
+      "path": "/public-opinion",
+      "len": 612,
+      "head": "← 返回主页 | 民意调查与舆情管理 | 处置市民投诉 · 管控舆情热度 · 维护执政公信力 | 当前舆情热度 | 发酵 | 50 | 需关注并及时回应 | 民生指数：50 | 资金余额：99999万 | 上司好感：50 | 📋 投诉热点",
+      "err": []
+    },
+    {
+      "route": "special-campaign",
+      "path": "/special-campaign",
+      "len": 392,
+      "head": "← 返回主页 | 专项整治行动 | 五大领域集中整治 · 派系协调加成 · 政绩显著提升 | 0 | 已开展 | 0 | 政绩累计 | 0 | 派系协调 | 行动库 | 历史记录(0) | 五大专项整治领域 · 点击查看详情并启动 | 🚔 | 扫黑除",
+      "err": []
+    },
+    {
+      "route": "governing-areas",
+      "path": "/governing-areas",
+      "len": 842,
+      "head": "‹ | GOVERNING AREAS | 管辖区域 | 全区普查-50政 | 国务院总理 · 清河镇 · 下辖地级市 · 政绩余额 99999 | 辖区汇总 | 60 | 平均发展指数 | 53 | 平均群众好感 | 5 | 辖区总数 | 0 | 先",
+      "err": []
+    },
+    {
+      "route": "construction",
+      "path": "/construction",
+      "len": 438,
+      "head": "‹ | CONSTRUCTION | 城市建设 | 国务院总理 · 全国范围 · 在建 0 个 | 🏗️ | 国家级建设工程 · 覆盖全国所有城市 | 全国 | 全国基础设施工程 | 全部 | GDP | 民生 | 生态 | 营商 | GDP | 国际机",
+      "err": []
+    },
+    {
+      "route": "livelihood",
+      "path": "/livelihood",
+      "len": 560,
+      "head": "‹ | 民生局 | 民生详情 | 国务院总理 | 清河镇 | 城市常住人口 | 5.0万 人 | 民生指数 50 | 民心综合得分 | 50 | 民心向背：一般 | 民生核心指标 | 居民收入水平 | 50 | 教育水平 | 50 | 医疗覆盖率 | 50 | 住房保障率",
+      "err": []
+    },
+    {
+      "route": "fiscal",
+      "path": "/fiscal",
+      "len": 374,
+      "head": "‹ | 财政局 | 城市财政总览 | 国务院总理 · 清河镇 | 月净现金流 | -72万 | 财政概览 | 收入来源 | 支出明细 | 负债投资 | 城市可用资金余额 | 99,999 万元 | 月度总收入 | +0 万 | 月度总支出 | -72 万 | 月净",
+      "err": []
+    },
+    {
+      "route": "finance",
+      "path": "/finance",
+      "len": 191,
+      "head": "‹ | 国家发展改革委 | 国家金融投资 | 国务院总理 | 全国范围 | 🏦 | 国家级金融调控 · 覆盖全国所有城市 | 全国 | 资金概览 | 银行贷款 | 招商投资 | 国家可调配资金 | 0 万元 | 月贷款支出 | -0 万 | 在运投资预计盈利",
+      "err": []
+    },
+    {
+      "route": "factions",
+      "path": "/factions",
+      "len": 389,
+      "head": "‹ | FACTIONS | 派系关系 | 国务院总理 | 派系格局 | 人脉网络 | 跨派谈判 | 行动任务 | 派系格局 | 50 | 改革派 | 推进体制改革 | 注重廉洁高效 | 两派平衡 | 50 | 务实派 | 追求稳定发展 | 注重实际效果 | 改革派 50",
+      "err": []
+    },
+    {
+      "route": "anti-corruption",
+      "path": "/anti-corruption",
+      "len": 463,
+      "head": "‹ | 廉洁自律 · 惩腐肃贪 | 反腐专项行动 | 廉政总览 | 78 | 廉政指数 | 0 | 本年结案数 | 0 | 追缴金额(万) | 待立案（8件） | 纪〔2024〕第17号 | 王建国 | 副局长 | 涉案金额：173万元 | 线索来源：群众举报",
+      "err": []
+    },
+    {
+      "route": "public-survey",
+      "path": "/public-survey",
+      "len": 339,
+      "head": "‹ | 倾听民声 · 汇聚民智 | 民意调查系统 | 民意总览 | 72 | 综合满意度 | 0 | 进行中 | 0 | 待采纳 | 近7次满意度走势 | 68 | 71 | 69 | 74 | 72 | 76 | 75 | 可发起调查 | 民生满意度调查 | 评估辖区居民对医疗",
+      "err": []
+    },
+    {
+      "route": "policy-research",
+      "path": "/policy-research",
+      "len": 426,
+      "head": "‹ | 科学决策 · 依法施政 | 政策研究院 | 研究院概况 | 0 | 研究中 | 0 | 待审批 | 0 | 已实施 | 可启动研究 | 经济政策 | 营商环境优化方案 | 通过简化审批流程、降低企业税负，吸引外资与民营资本入驻 | 周期：45天 | 经",
+      "err": []
+    },
+    {
+      "route": "national-leaders",
+      "path": "/national-leaders",
+      "len": 1047,
+      "head": "‹ | 中华人民共和国 | 📜 国家领导人名单 | 您的职务 | 国务院总理 | 92 | 名单人数 | 0 | 关联上司 | ✓ 在列 | 您的状态 | 🏅 您（高阶测试官）已进入国家领导人名单 · 国务院总理 | 您本人 | 直属上司（影响晋升",
+      "err": []
+    },
+    {
+      "route": "military",
+      "path": "/military",
+      "len": 389,
+      "head": "‹ | 中央军事委员会 · 机密 | 国家军事力量 | 绝密 | 当前权限： | 省长/副省长（查阅权） | 总体概况 | 185万人 | 总兵力 | 14304亿/年 | 国防预算 | 89% | 平均战备 | 🪖 | 陆军 | 兵力 92 万人 | 89% | ",
+      "err": []
+    },
+    {
+      "route": "ministry",
+      "path": "/ministry",
+      "len": 833,
+      "head": "‹ | 国务院 · 部委治国 | 🏛️ 部委年度工作总览 | 第 4 年度 · 国务院总理 · 只读模式 | 60% | 平均完成率 | 0个 | 优秀部委 | 3个 | 待改善 | 26个 | 部委总数 | 全部 | 外交事务 | 国家安全 | GDP经济",
+      "err": []
+    },
+    {
+      "route": "premier-office",
+      "path": "/premier-office",
+      "len": 389,
+      "head": "‹ | 国务院 · 总理职权 | 🏛️ 国务院总理办公室 | 高阶测试官 · 主持国务院全面工作 | 专项经费 | ¥10.0万 | 政绩积累 | 99999 | 任职年 | 0年 | 📈 | 第一副总理 | 分管经济 | 🏥 | 第二副总理 | 分管民",
+      "err": []
+    },
+    {
+      "route": "vice-premier",
+      "path": "/vice-premier",
+      "len": 271,
+      "head": "国务院 · 副总理治国 | 🏛️ | 国务院副总理 | 高阶测试官  ·  分管：军委 + 外交 + 经济 | 专项经费 | ¥10.0万 | 政绩积累 | 99999 | 安全指数 | 50.0 | 📊 总览 | ⚔️ 军委 | 🌐 外交 | ",
+      "err": []
+    },
+    {
+      "route": "science-tech",
+      "path": "/science-tech",
+      "len": 579,
+      "head": "‹ | 国家科学技术委员会 | 🔬 科技强国战略 | 总投入 | ¥0 | 专项经费 | ¥10.0万 | 当前研发方向 | — 请选择研发方向 — | 研发进度 | 0% | 选择研发方向 | 🤖 | 人工智能与大数据 | 发展AI算法、算力基础设施",
+      "err": []
+    },
+    {
+      "route": "discipline-inspection",
+      "path": "/discipline-inspection",
+      "len": 153,
+      "head": "‹ | 中央纪律检查委员会 | ⚖️ 反腐倡廉 · 纪检查案 | 待处置案件 | 0 | 🔒 | 副总理以上可处置市委级以上干部（廉洁值＜55）；处置方式：双开或降职 | ✅ | 暂无待处置案件 | 下属廉洁值均正常，未发现违规线索 | ",
+      "err": []
+    },
+    {
+      "route": "national-center",
+      "path": "/national-center",
+      "len": 198,
+      "head": "‹ | 中共中央 · 国家最高权力机构 | 🏛️ 国家中枢 | 国务院总理 | 高阶测试官 | GDP | 50 | 民生 | 50 | 生态 | 50 | 营商 | 50 | 安全 | 50 | 专项经费 | ¥10.0万 | 中央政治局 | 中央全会 | 全面深化改革 | ",
+      "err": []
+    },
+    {
+      "route": "promotion",
+      "path": "/promotion",
+      "len": 755,
+      "head": "‹ | 组织部 | 晋升申请 | 国务院总理 · 清河镇 | 已晋升 14 次 | 仕途晋升路径 | 乡镇科员 | › | 副乡镇长 | › | 乡镇长 | › | 县委常委/副县长 | › | 县长/区长 | › | 县委书记/区委书记 | › | 副市长/市政府秘书长",
+      "err": []
+    },
+    {
+      "route": "field-research",
+      "path": "/field-research",
+      "len": 445,
+      "head": "← | 🔭 调研视察 | 下基层调研，倾听民声，获取第一手情况 | 💰 | 当前可用资金 | ¥10.0万 | 第 1200 天 | 📈 | 经济调研 | 可出发 | 深入企业园区考察营商环境，听取企业家诉求 | GDP指数 +3 | 营商环",
+      "err": []
+    },
+    {
+      "route": "training-center",
+      "path": "/training-center",
+      "len": 436,
+      "head": "← | 🎓 干部培训中心 | 投资培养下属，提升队伍整体战斗力 | ¥10.0万 | 💡 | 定期送下属参加培训可大幅提升能力、忠诚和廉洁属性，降低腐败风险，加速队伍成长。 | 🏫 | 党性教育培训班 | 可报名 | 赴党校参加廉",
+      "err": []
+    },
+    {
+      "route": "career-history",
+      "path": "/career-history",
+      "len": 266,
+      "head": "‹ | CAREER · RECORD | 仕途履历 | 国务院总理 | 清河镇 | 👨‍💼 | 高阶测试官 | 国务院总理 · 清河镇 | 在职第 1200 天 · 游龄 3 年 | Lv.15 | 仕途进度 | 15 / 16 级 | 处级",
+      "err": []
+    },
+    {
+      "route": "monument",
+      "path": "/monument",
+      "len": 1867,
+      "head": "‹ | ACHIEVEMENT · MONUMENT | 政绩丰碑 | 国务院总理 | 16/50 | 🗂️ | 全部 | 16/50 | 🎖️ | 仕途 | 8/15 | 🏙️ | 城市 | 1/11 | 📊 | 人事 | 3/6 | ⚖️ | 廉洁 | 2/4 | \ud83c",
+      "err": []
+    },
+    {
+      "route": "family",
+      "path": "/family",
+      "len": 267,
+      "head": "‹ | 私人生活 | 家庭生活 | 国务院总理 | 清河镇 | 家庭概况 | 家庭幸福度 | 50 | 👤 | 婚姻 | 未婚 | 👨‍👩‍👧‍👦 | 子女 | 0位 | 🎲 | 家庭事件 | 触发 › | 婚姻 | 您目前尚未婚配，成婚可提升家庭幸福度。 | \ud83d",
+      "err": []
+    },
+    {
+      "route": "concurrent-posts",
+      "path": "/concurrent-posts",
+      "len": 785,
+      "head": "‹ | 国务院总理 · 高阶测试官 | 职务兼职 | 在职0/3个 | 📌 职务兼职说明 | 根据当前职级，您可担任以下兼职职务。最多同时在职3个。每个职务每90天可参加一次活动，获取政绩与好感加成。担任更高级别的兼职",
+      "err": []
+    },
+    {
+      "route": "annual-report",
+      "path": "/annual-report",
+      "len": 78,
+      "head": "‹ | 🏅 | 年度综合排行报表 | 历年报表档案 | 国务院总理 | 清河镇 | 🏅 | 尚无年度报表 | 每自然年年底系统自动生成综合政绩排行报表 | 当前处于第 3 年，等待年底总结",
+      "err": []
+    },
+    {
+      "route": "calendar",
+      "path": "/calendar",
+      "len": 318,
+      "head": "‹ 返回 | 政务日程 | 政务日历 | 2023年4月15日 · 第 41 月 · 共归档 4 条 | 本月政务密度 | 实时归档 | 初一 | 十五 | 三十 | 本月活跃度 | 全部 | 任务 | 事件 | 报告 | 履历 | 信访 | 时间轴 · 4 条记",
+      "err": []
+    },
+    {
+      "route": "achievements",
+      "path": "/achievements",
+      "len": 2809,
+      "head": "‹ 返回 | 荣誉档案 | 成就徽章墙 | 已解锁 16 / 50 枚 · 完成度 32% | 荣誉收集度 | 在途 | 普通 4/10 | 稀有 3/22 | 史诗 5/11 | 传说 4/7 | 📜 全部 | 🎖️ 仕途晋升 | 🏙️ 城",
+      "err": []
+    },
+    {
+      "route": "satisfaction",
+      "path": "/satisfaction",
+      "len": 214,
+      "head": "‹ 返回 | 市民口碑 | 市民满意度仪表盘 | 2023年4月15日 · 定期走访汇总 | 综合满意度指数 | 50 | 加权：GDP 30% · 民生 35% · 生态 20% · 营商 15% | 尚需努力 | 四维度详情 | 雷",
+      "err": []
+    },
+    {
+      "route": "police",
+      "path": "/police",
+      "len": 422,
+      "head": "‹ | 公安局 | 公安局管理 | 国务院总理 | 清河镇 | 100 | 可用警力 | 50 | 治安指数 | 空缺 | 公安局长 | 治安指数 | 50 | 补充警力 +20 | 案件管理（4） | 专项行动 | 连环入室盗窃案 | 刑事案件 | 难度 40 | 待侦破 | ",
+      "err": []
+    },
+    {
+      "route": "enterprise-list",
+      "path": "/enterprise-list",
+      "len": 64,
+      "head": "‹ | 招商局 | 企业名单 | 共0家运营 | 月税收 0万 | 全部 | 运营中 | 已关停 | 🏢 | 暂无企业 | 通过招商局的招商引资行动，每月自动引进企业",
+      "err": []
+    },
+    {
+      "route": "dept-detail",
+      "path": "/dept-detail",
+      "len": 5,
+      "head": "部门不存在",
+      "err": []
+    },
+    {
+      "route": "tasks",
+      "path": "/tasks",
+      "len": 543,
+      "head": "‹ | TASKS | 上司任务 | 国务院总理 | + 申请新任务 | 直属上司 | 乡镇党委书记 | 50 | 分 | 二级上司 | 乡镇长 | 50 | 分 | 三级上司 | 县委组织部长 | 50 | 分 | 直属上司：乡镇党委书记 | 好感 50 | 2项 | 城市发展",
+      "err": []
+    },
+    {
+      "route": "events",
+      "path": "/events",
+      "len": 68,
+      "head": "‹ | EVENTS | 突发事件处置 | 国务院总理 | 清河镇 | 当前无待处置事件 | 推进时间后可能触发突发事件 | 也可手动模拟一个突发事件 | 模拟突发事件",
+      "err": []
+    },
+    {
+      "route": "petition-center",
+      "path": "/petition-center",
+      "len": 205,
+      "head": "‹ | PETITION | 信访处置中心 | 处置历史 | 📊趋势 | 当前待办 | 5 件 | 共处置历史记录 0 件 | 信访案件分类 | 个人申诉 | 个人权益申诉、行政纠纷 | 2 | 件待处置 | 群体上访 | 多人联名、集体诉求 | 2 | 件待处",
+      "err": []
+    },
+    {
+      "route": "governance-actions",
+      "path": "/governance-actions",
+      "len": 570,
+      "head": "‹ | GOVERNANCE | 施政行动 | 执行历史 | 🏛️联席会议 | 0 次 | 总执行次数 | +0 | 累计政绩奖励 | 12 个 | 可执行行动 | 政绩 | 提升个人政绩与上司好感 | 民生 | 改善居民生活质量 | 经济 | 促进经济发展与营",
+      "err": []
+    },
+    {
+      "route": "wiki",
+      "path": "/wiki",
+      "len": 4557,
+      "head": "← | 📚 游戏百科 | 共 36 个词条 · 7 个分类 | 🔍 | 📋 | 版本更新说明 | v51 | ▼ | 2026-05-17 | 🗂️ 百科页面取消分类标签栏，改为按分类自动分组展示 | 📋 新增版本更新说明区块，每",
+      "err": []
+    },
+    {
+      "route": "changelog",
+      "path": "/changelog",
+      "len": 1557,
+      "head": "‹ | 更新说明 | VERSION HISTORY | v40 | 新增 | 修复 | 优化 | 调整 | — 变更类型标识 | v40 | 数值平衡修复 | 最新 | 2026-05-17 | 修复政绩数值系统三项失衡问题，让游戏进程更加流畅合理 | ",
+      "err": []
+    }
+  ],
+  "errors": [
+    "React has detected a change in the order of Hooks called by %s. This will lead to bugs and errors if not fixed. For more information, read the Rules of Hooks: https://react.dev/link/rules-of-hooks\n\n   Previous render            Next render\n   ------------------------------------------------------\n%s   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n RecruitScreen(./(app)/recruit.tsx) 1. useContext                 useContext\n2. useState                   useState\n3. useState                   useState\n4. useState                   useState\n5. useState                   useState\n6. useState                   useState\n7. useState                   useState\n8. useState                   useState\n9. useState                   useState\n10. useState                  useState\n11. useState                  useState\n12. useState                  useState\n13. useState                  useState\n14. useState                  useState\n15. useState                  useState\n16. useState                  useState\n17. useState                  useState\n18. useState                  useState\n19. useCallback               useCallback\n20. useState                  useState\n21. useContext                useContext\n22. useContext                useContext\n23. useRef                    useRef\n24. useRef                    useRef\n25. useEffect                 useEffect\n26. useCallback               useCallback\n27. useEffect                 useEffect\n28. useCallback               useCallback\n29. useEffect                 useEffect\n30. useContext                useContext\n31. useContext                useContext\n32. useContext                useContext\n33. useEffect                 useEffect\n34. undefined                 useState\n",
+    "Error: Rendered more hooks than during the previous render.\n    at updateWorkInProgressHook (http://localhost:8081/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable:21437:17)\n    at updateReducer (http://localhost:8081/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable:21528:18)\n    at Object.useState (http://localhost:8081/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable:30975:18)\n    at exports.useState (http://localhost:8081/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable:10220:34)\n    at RecruitScreen (http://localhost:8081/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable:215229:77)\n    at Object.react_stack_bottom_frame (http://localhost:8081/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable:30450:20)\n    at renderWithHooks (http://localhost:8081/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable:21323:22)\n    at updateFunctionComponent (http://localhost:8081/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable:22712:19)\n    at beginWork (http://localhost:8081/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable:23281:18)\n    at runWithFiberInDEV (http://localhost:8081/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable:17800:70)\n    at performUnitOfWork (http://localhost:8081/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable:25708:95)\n    at workLoopSync (http://localhost:8081/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable:25603:40)\n    at renderRootSync (http://localhost:8081/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable:25588:9)\n    at performWorkOnRoot (http://localhost:8081/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable:25261:35)\n    at performWorkOnRootViaSchedulerTask (http://localhost:8081/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable:26363:7)\n    at MessagePort.performWorkUntilDeadline (http://localhost:8081/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable:32302:48)"
+  ]
+}

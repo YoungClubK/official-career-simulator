@@ -1,0 +1,566 @@
+{
+  "checks": [
+    {
+      "name": "建档+主页",
+      "pass": true
+    },
+    {
+      "name": "时间推进+速览联动",
+      "pass": true
+    },
+    {
+      "name": "本地存档完整性",
+      "pass": true,
+      "detail": {
+        "ok": true,
+        "rows": 51,
+        "bad": false
+      }
+    },
+    {
+      "name": "全路由无崩溃/溢出(48页)",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "招募一键择优弹窗",
+      "pass": true,
+      "detail": {
+        "click": {
+          "ok": true
+        },
+        "len": 652
+      }
+    },
+    {
+      "name": "成就分类筛选",
+      "pass": true,
+      "detail": {
+        "click": {
+          "ok": true
+        },
+        "len": 1018
+      }
+    },
+    {
+      "name": "满意度热榜+口碑卡",
+      "pass": true,
+      "detail": {
+        "len": 477
+      }
+    },
+    {
+      "name": "政务日历筛选",
+      "pass": true,
+      "detail": {
+        "click": {
+          "ok": true
+        },
+        "len": 366
+      }
+    },
+    {
+      "name": "高阶(Lv15)关键页无崩溃",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "全局运行时错误=0",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "routeResults": [
+    {
+      "route": "home",
+      "path": "/home",
+      "len": 952,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "tasks",
+      "path": "/tasks",
+      "len": 491,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "events",
+      "path": "/events",
+      "len": 67,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "petition-center",
+      "path": "/petition-center",
+      "len": 205,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "governance-actions",
+      "path": "/governance-actions",
+      "len": 571,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "meeting",
+      "path": "/meeting",
+      "len": 53,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "monthly-report",
+      "path": "/monthly-report",
+      "len": 767,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "secretary",
+      "path": "/secretary",
+      "len": 52,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "subordinates",
+      "path": "/subordinates",
+      "len": 1468,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "departments",
+      "path": "/departments",
+      "len": 901,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "recruit",
+      "path": "/recruit",
+      "len": 518,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "exchange-officer",
+      "path": "/exchange-officer",
+      "len": 88,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "leadership",
+      "path": "/leadership",
+      "len": 77,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "public-opinion",
+      "path": "/public-opinion",
+      "len": 604,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "special-campaign",
+      "path": "/special-campaign",
+      "len": 392,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "governing-areas",
+      "path": "/governing-areas",
+      "len": 939,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "construction",
+      "path": "/construction",
+      "len": 69,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "livelihood",
+      "path": "/livelihood",
+      "len": 553,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "fiscal",
+      "path": "/fiscal",
+      "len": 374,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "finance",
+      "path": "/finance",
+      "len": 157,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "factions",
+      "path": "/factions",
+      "len": 384,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "anti-corruption",
+      "path": "/anti-corruption",
+      "len": 205,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "public-survey",
+      "path": "/public-survey",
+      "len": 339,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "policy-research",
+      "path": "/policy-research",
+      "len": 426,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "national-leaders",
+      "path": "/national-leaders",
+      "len": 1049,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "military",
+      "path": "/military",
+      "len": 43,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "ministry",
+      "path": "/ministry",
+      "len": 21,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "premier-office",
+      "path": "/premier-office",
+      "len": 26,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "vice-premier",
+      "path": "/vice-premier",
+      "len": 22,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "science-tech",
+      "path": "/science-tech",
+      "len": 26,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "discipline-inspection",
+      "path": "/discipline-inspection",
+      "len": 27,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "national-center",
+      "path": "/national-center",
+      "len": 29,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "promotion",
+      "path": "/promotion",
+      "len": 422,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "field-research",
+      "path": "/field-research",
+      "len": 385,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "training-center",
+      "path": "/training-center",
+      "len": 446,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "career-history",
+      "path": "/career-history",
+      "len": 233,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "monument",
+      "path": "/monument",
+      "len": 1239,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "family",
+      "path": "/family",
+      "len": 266,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "concurrent-posts",
+      "path": "/concurrent-posts",
+      "len": 767,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "annual-report",
+      "path": "/annual-report",
+      "len": 77,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "wiki",
+      "path": "/wiki",
+      "len": 4557,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "changelog",
+      "path": "/changelog",
+      "len": 1557,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "calendar",
+      "path": "/calendar",
+      "len": 963,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "achievements",
+      "path": "/achievements",
+      "len": 3125,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "satisfaction",
+      "path": "/satisfaction",
+      "len": 477,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "police",
+      "path": "/police",
+      "len": 599,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "enterprise-list",
+      "path": "/enterprise-list",
+      "len": 152,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "dept-detail",
+      "path": "/dept-detail",
+      "len": 5,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    }
+  ],
+  "highResults": [
+    {
+      "route": "home",
+      "path": "/home",
+      "len": 1018,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "ministry",
+      "path": "/ministry",
+      "len": 839,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "premier-office",
+      "path": "/premier-office",
+      "len": 388,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "vice-premier",
+      "path": "/vice-premier",
+      "len": 270,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "science-tech",
+      "path": "/science-tech",
+      "len": 578,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "discipline-inspection",
+      "path": "/discipline-inspection",
+      "len": 153,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "national-center",
+      "path": "/national-center",
+      "len": 205,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "national-leaders",
+      "path": "/national-leaders",
+      "len": 1043,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "military",
+      "path": "/military",
+      "len": 388,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "recruit",
+      "path": "/recruit",
+      "len": 527,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "calendar",
+      "path": "/calendar",
+      "len": 916,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "achievements",
+      "path": "/achievements",
+      "len": 3125,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    },
+    {
+      "route": "satisfaction",
+      "path": "/satisfaction",
+      "len": 478,
+      "sw": 500,
+      "iw": 500,
+      "errors": 0
+    }
+  ],
+  "errors": []
+}

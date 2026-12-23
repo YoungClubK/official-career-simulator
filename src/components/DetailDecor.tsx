@@ -53,15 +53,17 @@ export function SealBadge({
 /** 纸张纹理分隔线：双线 + 中心菱形铆钉 */
 export function HairlineRule({ color = C.border }: { color?: string }) {
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginVertical: 8 }}>
-      <View style={{ flex: 1, height: 1, backgroundColor: color }} />
-      <View style={{
-        width: 5, height: 5,
-        backgroundColor: C.gold,
-        transform: [{ rotate: '45deg' }],
-        opacity: 0.7,
-      }} />
-      <View style={{ flex: 1, height: 1, backgroundColor: color }} />
+    <View style={{ marginVertical: 10 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        <View style={{ flex: 1, height: 1, backgroundColor: color }} />
+        <View style={{ width: 4, height: 4, backgroundColor: C.gold, transform: [{ rotate: '45deg' }], opacity: 0.75 }} />
+        <View style={{ flex: 1, height: 1, backgroundColor: color }} />
+      </View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
+        <View style={{ flex: 1, height: 0.5, backgroundColor: alpha(color, 0.45) }} />
+        <View style={{ width: 2, height: 2, backgroundColor: C.gold, transform: [{ rotate: '45deg' }], opacity: 0.4 }} />
+        <View style={{ flex: 1, height: 0.5, backgroundColor: alpha(color, 0.45) }} />
+      </View>
     </View>
   );
 }

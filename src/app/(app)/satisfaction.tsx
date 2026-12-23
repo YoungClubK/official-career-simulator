@@ -9,7 +9,7 @@ import { useMemo } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import MiniRadarChart from '@/components/MiniRadarChart';
-import MiniSparkline from '@/components/MiniSparkline';
+import { MetricTrend } from '@/components/MetricTrend';
 import { HairlineRule, SealBadge, TickScale } from '@/components/DetailDecor';
 import { SectionHeader } from '@/components/NavCard';
 import { useGame } from '@/ctx/GameContext';
@@ -139,6 +139,7 @@ export default function SatisfactionPage() {
             size={150}
             fillColor={alpha(toneColor(index), 0.16)}
             strokeColor={toneColor(index)}
+            dark={false}
           />
           <HairlineRule />
           {DIMENSIONS.map((d, i) => (
@@ -149,23 +150,89 @@ export default function SatisfactionPage() {
                   {values[i]}
                 </Text>
               </View>
-              <MiniSparkline data={trends[i].map(t => t.value)} width={200} height={26} upColor={toneColor(values[i])} downColor={toneColor(values[i])} />
+              <MetricTrend
+                data={trends[i].map(t => t.value)}
+                labels={trends[i].map(t => t.label)}
+                color={toneColor(values[i])}
+                width={260}
+                height={42}
+              />
             </View>
           ))}
         </View>
 
+        {/* 市民热线条目 */}
+        <SectionHeader label="民情热榜" subtitle="按维度优先级生成" />
+        <View style={{
+          backgroundColor: C.card, borderRadius: R.md, padding: 13,
+          ...SHADOW.xs, borderWidth: 1, borderColor: C.border,
+        }}>
+          {(() => {
+            const notes: Record<string, string[]> = {
+              cityGdp: ['就业岗位稳步增加', '招商引资需持续发力', '产业链条待完善'],
+              cityLivelihood: ['教育医疗覆盖扩大', '社区服务满意度提升', '保障房供给仍偏紧'],
+              cityEcology: ['空气质量总体稳定', '绿化覆盖率持续提升', '排污治理需加强'],
+              cityBusiness: ['政务审批效率改善', '市场活力有待释放', '营商环境仍需优化'],
+            };
+            const sorted = [...DIMENSIONS].sort((a, b) =>
+              ((save as any)?.[a.key] ?? 0) - ((save as any)?.[b.key] ?? 0));
+            return sorted.map((d, idx) => {
+              const v = (save as any)?.[d.key] ?? 0;
+              const tone = toneColor(v);
+              const options = notes[d.key];
+              const note = options[v >= 70 ? 0 : v >= 45 ? 1 : 2];
+              return (
+                <View key={d.key} style={{
+                  flexDirection: 'row', alignItems: 'center', gap: 9,
+                  paddingVertical: 8,
+                  borderTopWidth: idx > 0 ? 1 : 0, borderTopColor: C.divider,
+                }}>
+                  <View style={{
+                    width: 20, height: 20, borderRadius: 10,
+                    backgroundColor: alpha(tone, 0.14),
+                    alignItems: 'center', justifyContent: 'center',
+                  }}>
+                    <Text style={{ fontSize: F.xs, fontWeight: F.black, color: tone }}>{idx + 1}</Text>
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ fontSize: F.base, fontWeight: F.bold, color: C.text }}>
+                      {d.emoji} {d.label} · {note}
+                    </Text>
+                  </View>
+                  <Text style={{ fontSize: F.md, fontWeight: F.black, color: tone, fontVariant: ['tabular-nums'] }}>{v}</Text>
+                </View>
+              );
+            });
+          })()}
+          <HairlineRule />
+          <Text style={{ fontSize: F.xs, color: C.textMuted, lineHeight: 15 }}>
+            排序依据：当前得分由低到高，得分最低项为下一阶段重点督办方向。
+          </Text>
+        </View>
+
         {/* 市民评价标签 */}
         <SectionHeader label="市民评价" subtitle="走访收集的口碑标签" />
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {citizenTags(values).map((t, i) => (
-            <View key={i} style={{
-              backgroundColor: t.bg, borderRadius: R.full,
-              paddingHorizontal: 11, paddingVertical: 6,
-              borderWidth: 1, borderColor: alpha(t.color, 0.35),
-            }}>
-              <Text style={{ fontSize: F.sm, fontWeight: F.bold, color: t.color }}>{t.text}</Text>
+        <View style={{
+          backgroundColor: C.card, borderRadius: R.md, padding: 13,
+          ...SHADOW.xs, borderWidth: 1, borderColor: C.border,
+        }}>
+          {citizenTags(values).length > 0 ? (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {citizenTags(values).map((t, i) => (
+                <View key={i} style={{
+                  backgroundColor: t.bg, borderRadius: R.full,
+                  paddingHorizontal: 12, paddingVertical: 7,
+                  borderWidth: 1, borderColor: alpha(t.color, 0.35),
+                }}>
+                  <Text style={{ fontSize: F.base, fontWeight: F.bold, color: t.color }}>{t.text}</Text>
+                </View>
+              ))}
             </View>
-          ))}
+          ) : (
+            <Text style={{ fontSize: F.base, color: C.textMuted, lineHeight: 18 }}>
+              各项指数处于 40~75 区间，市民评价总体平稳。提升民生满意与 GDP 指数至 75 以上可解锁更多口碑标签。
+            </Text>
+          )}
         </View>
         <View style={{ marginTop: 12 }}>
           <SealBadge label="数据来源：市民走访" tone="navy" />

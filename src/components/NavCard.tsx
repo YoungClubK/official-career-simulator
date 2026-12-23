@@ -5,7 +5,7 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import { C, F, R, S, SHADOW } from '@/lib/ds';
+import { C, F, R, S, SHADOW, alpha } from '@/lib/ds';
 import { MOTION } from '@/lib/motion';
 
 interface NavCardProps {
@@ -31,7 +31,7 @@ export const NavCard = React.memo(function NavCard({
   if (locked) {
     return (
       <View style={{
-        flex: 1, minHeight: 82,
+        flex: 1, minHeight: 88,
         alignItems: 'center', justifyContent: 'center',
         borderWidth: 1, borderColor: C.borderLight, borderStyle: 'dashed',
         backgroundColor: C.bgDeep, opacity: 0.45,
@@ -42,12 +42,18 @@ export const NavCard = React.memo(function NavCard({
           backgroundColor: C.divider,
           alignItems: 'center', justifyContent: 'center',
           marginBottom: S.xs,
+          borderWidth: 1, borderStyle: 'dashed', borderColor: C.border,
         }}>
           <Text style={{ fontSize: 18, opacity: 0.35 }}>{icon}</Text>
         </View>
         <Text style={{ fontSize: F.sm, color: C.textHint, fontWeight: F.medium }}>{label}</Text>
         {unlockLevel !== undefined && (
-          <Text style={{ fontSize: F.xs, color: C.textHint, marginTop: 2 }}>Lv.{unlockLevel} 解锁</Text>
+          <View style={{
+            marginTop: 3, paddingHorizontal: 5, paddingVertical: 1,
+            borderRadius: R.xs, borderWidth: 1, borderColor: C.border,
+          }}>
+            <Text style={{ fontSize: F.xs, color: C.textHint }}>Lv.{unlockLevel} 解锁</Text>
+          </View>
         )}
       </View>
     );
@@ -74,7 +80,7 @@ export const NavCard = React.memo(function NavCard({
       onPressOut={() => { setPressed(false); scale.value = withTiming(1, { duration: MOTION.normal }); }}
       style={{
         flex: 1,
-        minHeight: 82,
+        minHeight: 88,
         backgroundColor: bgColor,
         borderWidth: 1,
         borderColor: accent ? C.navyMid : C.borderLight,
@@ -88,15 +94,20 @@ export const NavCard = React.memo(function NavCard({
         ...SHADOW.sm,
       }}
     >
-      {/* 图标框 */}
+      {/* 图标框：双层描边 + 左上角高光 */}
       <View style={{
         width: 36, height: 36, borderRadius: R.sm,
         backgroundColor: iconBg,
         alignItems: 'center', justifyContent: 'center',
         marginBottom: S.xs + 1,
-        borderWidth: accent ? 0 : 1,
-        borderColor: C.borderLight,
+        borderWidth: 1,
+        borderColor: accent ? 'rgba(255,255,255,0.18)' : C.navyPale,
       }}>
+        <View style={{
+          position: 'absolute', top: 3, left: 3,
+          width: 5, height: 5, borderRadius: 3,
+          backgroundColor: accent ? 'rgba(196,154,108,0.55)' : alpha(C.gold, 0.45),
+        }} />
         <Text style={{ fontSize: 19 }}>{icon}</Text>
       </View>
 
