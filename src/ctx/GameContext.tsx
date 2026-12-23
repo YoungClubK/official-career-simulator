@@ -1,9 +1,9 @@
 // 游戏状态Context管理
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ExchangeOfficer } from '@/db/gameApi';
-import { addNewCases, autoGrowSecretaryAbility, calcMonthlyTax, checkCorruptionReport, completeBuildProjects, execDeptAutoActions, expireOverdueBossTasks, fillDeptStaff, generateAnnualRankReport, generateExchangeOfficer, generateMonthlyEnterprises, generateMonthlyReports, generatePetitionEvent, getAnnualPromoEligible, getChildrenAvgScore, getOrCreateSave, getSubordinates, getUnreadReports, growPopulation, hasChildMilestoneRewarded, markChildMilestoneRewarded, processFinanceMonth, resolveMeetingTasks, runAnnualSubAssessment, supplementSubordinates, triggerSubVisit, updateSave } from '@/db/gameApi';
+import { addNewCases, archiveCalendarEntry, autoGrowSecretaryAbility, calcMonthlyTax, checkCorruptionReport, completeBuildProjects, execDeptAutoActions, expireOverdueBossTasks, generateAnnualRankReport, generateExchangeOfficer, generateMonthlyEnterprises, generateMonthlyReports, generatePetitionEvent, getAnnualPromoEligible, getChildrenAvgScore, getOrCreateSave, getSubordinates, getUnreadReports, growPopulation, hasChildMilestoneRewarded, markChildMilestoneRewarded, processFinanceMonth, resolveMeetingTasks, runAnnualSubAssessment, supplementSubordinates, triggerSubVisit, updateSave } from '@/db/gameApi';
 import type { MonthlyReport, PlayerSave } from '@/types/game';
-import { GAME_YEAR_DAYS, getRandomMinistry, RANK_CONFIG } from '@/types/game';
+import { GAME_YEAR_DAYS, gameDaysToDate, getRandomMinistry, RANK_CONFIG } from '@/types/game';
 
 export interface AnnualPromoCandidate {
   id: string; name: string; subLevel: number;
@@ -655,9 +655,30 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
         pragmaticFaction: Math.max(0, Math.min(100, base.pragmaticFaction + factionPragmaticDelta)),
         ...(ministryRotate ? { cityName: ministryRotate.cityName, lastMinistryRotateDay: ministryRotate.lastMinistryRotateDay } : {}),
       };
+      // 真实历史采样：追加月度治理快照（保留最近 36 期，供趋势图使用）
+      const gdpNow = monthlyUpdates.cityGdp ?? base.cityGdp;
+      const livNow = monthlyUpdates.cityLivelihood ?? base.cityLivelihood;
+      const ecoNow = monthlyUpdates.cityEcology ?? base.cityEcology;
+      const bizNow = monthlyUpdates.cityBusiness ?? base.cityBusiness;
+      const satisfactionNow = Math.round(gdpNow * 0.3 + livNow * 0.35 + ecoNow * 0.2 + bizNow * 0.15);
+      const history = [...(base.governanceHistory ?? [])];
+      if (history.length === 0 || history[history.length - 1].day !== newGameDays) {
+        history.push({ day: newGameDays, gdp: gdpNow, livelihood: livNow, ecology: ecoNow, business: bizNow, satisfaction: satisfactionNow });
+        monthlyUpdates.governanceHistory = history.slice(-36);
+      }
+
       const withMonthly = await updateSave(updated.id, monthlyUpdates);
       if (withMonthly) setSave(withMonthly);
       if (inspectEvent) setUpperInspectEvent(inspectEvent);
+
+      // 月度施政实绩归档 → 政务日历「履历」时间轴
+      void archiveCalendarEntry('career_records', {
+        save_id: updated.id,
+        user_id: updated.userId,
+        title: `${gameDaysToDate(newGameDays)} 月度施政纪要`,
+        description: `政绩 ${finalMeritPoints >= updated.meritPoints ? '+' : ''}${Math.round(finalMeritPoints - updated.meritPoints)} · 城市均分 ${Math.round((gdpNow + livNow + ecoNow + bizNow) / 4)} · 考核 ${assessmentGrade}`,
+        game_day: newGameDays,
+      });
 
       // ── 事件弹窗触发（写库后，基于最新值）──
       if (spouseCrisisPending) {
@@ -680,6 +701,14 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     // 年度并行处理：报表生成 + 人事评审 + 下属晋升候选 + 下属考核 + 年初拜访
     if (newYear > prevYear && updated) {
       const savedForYear = updated;
+      // 年度政绩考核归档 → 政务日历「履历」时间轴
+      void archiveCalendarEntry('career_records', {
+        save_id: savedForYear.id,
+        user_id: savedForYear.userId,
+        title: `第 ${newYear} 年度考核评定`,
+        description: `考核等级 ${assessmentGrade} · 年度排名前 ${Math.round(savedForYear.annualRankPct)}% · 政绩 ${Math.round(savedForYear.meritPoints)} · 任期 ${newTenureYears} 年`,
+        game_day: newGameDays,
+      });
       // 人事局年底评审提醒
       if (savedForYear.lastPersonnelYear < newYear) {
         setPersonnelReviewPending(true);

@@ -1,75 +1,79 @@
 # 工作交接日志 (worklog.md)
 
 > 项目：人民公仆模拟器（ young.game/official-career-simulator ）
-> 本轮：Issue #1 — CDP 测试 QA 与持续开发（v62）
+> 本轮：Issue #1 — CDP 深度 QA、归档修复与真实治理采样（v63）
 > 更新时间：2026-12-23
 
 ---
 
 ## 一、项目当前状态描述 / 判断
 
-- **技术栈**：Expo 55 + Expo Router 55 + React Native Web 0.83 + NativeWind 4，纯本地 localStorage 存档（`GAME_LOCAL_DB_V1`），无后端依赖。共 48 个路由页面、15 级晋升体系。
-- **历史进展**：仓库无 `worklog.md`，从 `CHANGELOG.md` 与 `.autotest/` 报告还原：此前已完成 v61 三明治布局重构、v57~v58 费用单位修复、全量功能/视觉/压力测试（PASS 13/13、14/14 视觉、5/5 压力），以及政务日历、存档备份、成就徽章墙、市民满意度仪表盘等新功能。
-- **本轮起点判断**：`tsc --noEmit` 通过、`pnpm lint` 0 error（50 warnings 历史遗留），但**此前的 CDP 测试只覆盖 14 个代表页面**，未覆盖全部 48 路由。用真实 Chromium + CDP 全路由巡检后发现 1 个致命运行时崩溃（`/recruit` 白屏）与 1 个明显视觉缺陷（满意度页雷达图浅色底不可见），因此本轮按「先修 bug、再推新需求」执行。
+- **技术栈**：Expo 55 + Expo Router 55 + React Native Web 0.83 + NativeWind 4，纯本地 localStorage 存档（`GAME_LOCAL_DB_V1`），无后端依赖。48 个路由页面、15 级晋升体系。
+- **上轮基线（v62）**：已修复 `/recruit` Hook 顺序崩溃、满意度雷达图浅色不可见；上线「政务速览」、\(MetricTrend\)、民情热榜与 `DetailDecor` / `NavCard` 细节；`tsc` 与 `lint` 通过，48 路由低阶 + Lv15 高阶 0 错误。
+- **本轮起点判断**：v62 记录的风险基本可控（静态扫描出的「Hook 在 `if (!save) return` 之后」经逐页核验，均位于客户端组件顶层 early return 之前，当前无实际 Hook 顺序风险）。但本轮用 Linux Chromium + CDP 做真实交互 QA 后发现 **3 个明确缺陷**：
+  1. 主页「综合执政评估」出现 `115 / 100` 越界值（加权前未归一）；
+  2. 政务日历的「事件 / 履历 / 信访」筛选长期 0 条（处置与考核未写入对应归档表），任务时间轴误用截止日显示「第 750 天」；
+  3. `.autotest/cdp.mjs` 硬编码 Windows Edge 路径，Linux 环境无法直接跑既有的 QA 套件。
+- 因此本轮先修 bug，再在稳定基线上推进「真实历史采样 + 样式细节深化」。
 
 ---
 
 ## 二、当前目标 / 已完成的修改 / 验证结果
 
 ### 2.1 本轮目标
-1. 按用户要求拆解详细 todo，先核对历史进展与构建状态。
-2. 使用 Chromium CDP（`--headless=new --remote-debugging-port`）做真实运行时 QA：全路由巡检、低/高阶存档、关键交互、存档完整性、截图目检。
-3. 优先修复发现的 bug / 报错 / QA 问题。
-4. 在稳定基线上继续推进功能与细节样式开发。
+1. 核对 `worklog.md`、`CHANGELOG.md`、`.autotest/` 报告与 `tsc/lint` 状态，拆解详细 todo。
+2. 使用真实 Chromium CDP 完成建档、时间推进、存档完整性、48 路由巡检、深度交互 QA 与截图目检。
+3. 优先修复发现的 bug、报错、数据异常与 QA 问题。
+4. 在稳定基线上自主推进新功能与样式细节深化。
 5. 同步更新 `CHANGELOG.md`、`worklog.md` 与 CDP 测试证据。
 
 ### 2.2 已修复的 Bug
-- **`src/app/(app)/recruit.tsx`（致命，P0）**：`autoConfirmVisible` / `autoSelected` 两个 `useState` 写在 `if (!save) return null` 之后，首帧（save 为 null）与存档就绪后 Hook 数量不一致，触发 React `Rendered more hooks than during the previous render`，组织部页面白屏。将两个 Hook 上移至组件顶部所有 early return 之前。
-- **`src/app/(app)/satisfaction.tsx` + `src/components/MiniRadarChart.tsx`（视觉，P1）**：雷达图默认深色底网格与白色标签在浅色卡片上几乎不可见。为 `MiniRadarChart` 增加 `dark` 属性（默认 true 兼容主页深色看板），满意度页传 `dark={false}` 切换为深灰网格/标签；标签宽度 32→48px 避免「GDP经济」换行。
-- **`src/components/MiniRadarChart.tsx`**：清理未使用的 `Defs` / `LinearGradient` / `Stop`。
+- **`src/components/ExecutiveBrief.tsx`（P1 数据溢出）**：三项加权时政绩/任期未按 100 归一，超额政绩导致总分 115/100。改为 `meritScore`、`tenureScore` 各自 clamp 到 0~100 后再 `0.45 / 0.25 / 0.30` 加权，色阶阈值调整为 75 / 45，并显式标注权重。
+- **政务日历归档缺口（P1 功能缺陷）**：
+  - `src/db/gameApi.ts` 新增统一归档入口 `archiveCalendarEntry(table, row)`；
+  - `src/app/(app)/petition-center.tsx`：普通信访与群体性事件处置后写入 `petition_events`；
+  - `src/ctx/GameContext.tsx`：月度施政纪要与年度考核评定写入 `career_records`；
+  - `src/app/(app)/calendar.tsx`：兼容 `career_records` 任期字段，任务时间轴按 `created_day` 定位并保留 `deadlineDay` 用于临期任务排序。
+- **`.autotest/cdp.mjs`（P1 测试基础设施）**：自动探测 Chromium/Chrome/Edge（支持 `CHROME_BIN` 覆盖），内置 `Runtime.exceptionThrown` / `console.error` 事件采集，`navigate` 兼容「部门不存在」等短文本空态页。
 
 ### 2.3 新增功能与细节样式
-- **政务速览（`src/components/ExecutiveBrief.tsx`，主页新增卡片）**：综合执政评估指数（政绩 45% + 任期 25% + 城市四维均值 30%）、16 格刻度尺、待办脉冲与「查看日程」直达；四格决策摘要（治理短板 / 可支配资金 / 晋升进度 / 待办事项）均可点击跳转对应页面，印章角标与双线分隔。
-- **市民满意度仪表盘增强**：
-  - 新增 `src/components/MetricTrend.tsx`：带虚线网格、渐变面积、末点高亮、涨跌标注的趋势折线卡，替换原极简 sparkline。
-  - 新增「民情热榜」：按四维得分由低到高排序，依阈值生成督办建议，明确下一阶段治理重点。
-  - 市民评价补齐空态说明卡（40~75 区间时不再出现空白）。
-- **细节样式深化**：
-  - `DetailDecor.HairlineRule`：双线 + 双菱形铆钉的档案纸纹理。
-  - `NavCard`：图标框双层描边 + 左上角高光点；锁定态虚线描边 + 独立「Lv.X 解锁」描边徽章；标签字号 10→12px，最小高度 82→88px，可读性提升。
-  - 主页速览刻度阈值调整为 60 / 30，与城市色阶一致。
-- **`CHANGELOG.md`**：新增 `[v62]` 条目记录全部变更。
+- **真实治理历史采样（替代伪随机走势）**：
+  - `src/types/game.ts`：`PlayerSave.governanceHistory: GovernanceHistoryPoint[]`（day / gdp / livelihood / ecology / business / satisfaction）；
+  - `src/db/gameApi.ts`：建档写入 day=0 初始点，`rowToPlayerSave` 与 `updateSave` 支持读写，限量 36 期；
+  - `src/ctx/GameContext.tsx`：每月推进追加一次真实月度采样；
+  - 主页顶栏「城市趋势」、城市运营面板「城市综合走势」、满意度页四维度走势改为优先读取真实采样，不足 2 期时回退占位曲线。
+- **样式与细节深化**：
+  - `src/components/DetailDecor.tsx` 新增 `DossierCode`（公文文号 + 密级角标，支持 `dark`）与 `BenchmarkBar`（带目标刻度与达标印章的对照条）；
+  - `ExecutiveBrief`：抬头文号条、权重说明、任期政绩目标 / 年限双对照条；
+  - `MetricTrend` 支持 `dark` 深色面板（网格、末点、起止标签适配）；主页城市运营面板新增真实月度走势卡（首期→本期变化 + 民情详情直达）；
+  - 满意度页：深色页眉文号、民情热榜进度条与「重点督办 / 持续关注 / 保持巩固」分级标签、市民评价「达标维度 / 预警维度 / 民调期数」三格统计。
+- **常态化 CDP 脚本**：
+  - `.autotest/round-qa/smoke-all.mjs`：建档 → 时间推进 → 存档完整性 → 真实历史采样 → 48 路由巡检 → 全局错误；
+  - `.autotest/round-qa/deep-qa.mjs`：月度履历 / 突发事件 / 信访归档与日历筛选联动；
+  - `.autotest/round-qa/regression-report.md`、`smoke-results.json`、`deep-qa-results.json`。
+- **`CHANGELOG.md`**：新增 `[v63]` 条目。
 
 ### 2.4 验证结果
 - `corepack pnpm exec tsc --noEmit`：通过（0 error）。
-- `corepack pnpm lint`：0 error（50 warnings 为历史遗留未使用变量等）。
-- **Chromium CDP 全量回归**（`.autotest/round-qa/final-regression.json`）：10/10 PASS，全局 `Runtime.exceptionThrown = 0`、`console.error = 0`：
-  - 建档 + 主页政务速览 PASS
-  - 时间推进 + 速览联动 PASS
-  - 本地存档完整性（无 NaN/Infinity）PASS
-  - 全 48 路由无崩溃 / 无横向溢出 PASS
-  - 招募一键择优弹窗 PASS
-  - 成就分类筛选 PASS
-  - 满意度热榜 + 口碑卡 PASS
-  - 政务日历筛选 PASS
-  - 高阶 Lv15 关键页（部委/总理/科技委/纪检委/国家中枢等）无崩溃 PASS
-  - 全局运行时错误 = 0 PASS
-- **CDP 截图目检**：`.autotest/round-qa/tall_home4.png`、`tall_satisfaction4.png`、`after_recruit.png`、`after_achievements.png`、`after_calendar.png`。
+- `corepack pnpm lint`：0 error（50 warnings 为历史遗留未使用变量/导入）。
+- **Chromium CDP 冒烟**（`smoke-all.mjs`）：6/6 PASS，48 路由 0 崩溃 / 0 横向溢出 / 0 运行时错误，真实历史采样落库。
+- **Chromium CDP 深度 QA**（`deep-qa.mjs`）：7/7 PASS，月度履历、突发事件、信访归档与日历「履历 / 事件」筛选全部联动，0 运行时错误。
+- **截图目检**：主页政务速览与城市走势、满意度仪表盘、政务日历（`final-home.png` / `final-satisfaction.png` / `final-calendar.png` 于 `/tmp`，文号深底配色已修正）。
 
 ### 2.5 环境备注
-- 本机无浏览器，已安装 `chromium` 与 `fonts-noto-cjk`（中文截图正常显示）。
-- 启动 Web：`corepack pnpm install --frozen-lockfile --config.strict-dep-builds=false` 后 `corepack pnpm exec expo start --web --host localhost --port 8081`。
-- **重要**：Expo/Metro 在 CI 模式下修改文件不会自动刷新已打包的 web bundle，修改后需重启 Metro 进程（清除 `.expo` / `.metro-cache`），否则 CDP 测到的是旧 bundle（本轮曾因此误判 recruit 修复失败）。原 `.autotest/cdp.mjs` 硬编码 Windows Edge 路径，本轮使用临时脚本 `/tmp/cdp-*.mjs` 走 Linux Chromium CDP。
+- 本机无浏览器，已安装 `chromium` 与 `fonts-noto-cjk`。启动：`corepack pnpm install --frozen-lockfile --config.strict-dep-builds=false` 后 `corepack pnpm exec expo start --web --host localhost --port 8081`。
+- **重要**：Expo/Metro 在 CI 模式下修改文件不会自动刷新已打包的 web bundle，改代码后需重启 Metro（否则 CDP 测到旧 bundle）。
+- 运行 QA：`node .autotest/round-qa/smoke-all.mjs` 与 `node .autotest/round-qa/deep-qa.mjs`（需先启动 Web）。
 
 ---
 
 ## 三、未解决问题或风险 / 下一阶段优先事项
 
-1. **历史 Hook 风险（中）**：静态扫描发现约 12 个页面存在 `useCallback/useEffect` 写在 `if (!save) return` 之后的情况（如 `departments.tsx`、`finance.tsx`、`fiscal.tsx`、`calendar.tsx`、`achievements.tsx`、`meeting.tsx`、`secretary.tsx` 等）。本轮 48 路由低/高阶运行均 0 错误，说明当前 `save` 加载时序未触发，但一旦首帧 `save` 快速变化仍可能出现同类 Hook 顺序崩溃。建议下一阶段统一把这些 Hook 上移到 early return 之前，并加 ESLint `react-hooks/rules-of-hooks` 强制门禁。
-2. **lint warnings（低）**：50 条历史 warnings（未使用变量/导入、空文件 `src/db/supabase.ts` 等），可批量清理以达成 0 warning。
-3. **依赖版本提示（低）**：Expo 55 提示部分依赖落后小版本（如 `expo-router@55.0.5` vs `~55.0.18`），当前构建与运行正常，暂不升级以免引入回归。
+1. **lint warnings（低）**：50 条历史 warnings（未使用变量/导入、空文件 `src/db/supabase.ts` 等），可批量清理以达成 0 warning。
+2. **依赖版本提示（低）**：Expo 55 提示部分依赖落后小版本（如 `expo-router@55.0.5` vs `~55.0.18`），当前构建与运行正常，暂不升级以免引入回归。
+3. **历史存档兼容（低）**：旧存档无 `governanceHistory`，首次推进前趋势仍走占位曲线；如需立即展示真实走势，可在导入/迁移时按当前城市指数补一个基线点。
 4. **建议下一阶段功能优先级**：
-   - 主页「政务速览」增加可折叠/自定义指标权重，并接入真实历史存档趋势（当前城市趋势与满意度走势为基于 `gameDays` 的确定性伪随机，非真实历史采样）。
-   - 政务日历补齐真实事件/信访/履历归档写入（当前大部分归档表在推进时间时仍为空，日历主要展示任务与月报）。
-   - 为全部 48 页面建立常态化 CDP 冒烟脚本（跨平台浏览器路径自动探测），纳入 CI 门禁。
-   - 继续深化「成就徽章墙」的解锁反馈动画与「干部人事」可视化组织树。
+   - 把 `smoke-all.mjs` 与 `deep-qa.mjs` 接入 `.cnb.yml` CI 门禁（自动拉起 Chromium 与 Expo Web）。
+   - 成就徽章墙解锁反馈动画与「干部人事」可视化组织树（延续 v62 建议）。
+   - 高层级（Lv12+）部委 / 国家中枢页面的交互深度 QA（本轮仅做低阶全路由冒烟，v62 曾做过高阶无崩溃巡检）。
+   - 继续深化公文式视觉细节：页眉水印、档案骑缝章、表格斑马纹与打印样式。

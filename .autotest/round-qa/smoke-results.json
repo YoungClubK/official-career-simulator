@@ -1,0 +1,482 @@
+{
+  "checks": [
+    {
+      "name": "建档进入主页",
+      "pass": true
+    },
+    {
+      "name": "时间推进",
+      "pass": true,
+      "detail": {
+        "before": "2020年1月1日",
+        "after": "2020年1月31日"
+      }
+    },
+    {
+      "name": "本地存档完整",
+      "pass": true,
+      "detail": {
+        "bytes": 21382,
+        "tables": 23,
+        "bad": []
+      }
+    },
+    {
+      "name": "真实治理历史采样",
+      "pass": true,
+      "detail": {
+        "points": 2,
+        "lastDay": 30
+      }
+    },
+    {
+      "name": "全路由无崩溃/溢出(48页)",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "全局运行时错误=0",
+      "pass": true,
+      "detail": {
+        "exceptions": [],
+        "consoleErrors": []
+      }
+    }
+  ],
+  "routes": [
+    {
+      "route": "home",
+      "len": 1096,
+      "sw": 500,
+      "iw": 500,
+      "text": "👨‍💼\nCDP验收官\n乡镇科员\n乡镇科员 · 清河镇\n2020年1月31日\n4项待办\n政绩\n193\n资金\n521.7\n道德\n80\n上司\n49\n城市趋势\n任期",
+      "url": "http://localhost:8081/home",
+      "errs": 0
+    },
+    {
+      "route": "tasks",
+      "len": 502,
+      "sw": 500,
+      "iw": 500,
+      "text": "‹\nTASKS\n上司任务\n乡镇科员\n+ 申请新任务\n直属上司\n乡镇党委书记\n49\n分\n二级上司\n乡镇长\n50\n分\n三级上司\n县委组织部长\n50\n分\n直属上司：乡",
+      "url": "http://localhost:8081/tasks",
+      "errs": 0
+    },
+    {
+      "route": "events",
+      "len": 67,
+      "sw": 500,
+      "iw": 500,
+      "text": "‹\nEVENTS\n突发事件处置\n乡镇科员\n清河镇\n当前无待处置事件\n推进时间后可能触发突发事件\n也可手动模拟一个突发事件\n模拟突发事件",
+      "url": "http://localhost:8081/events",
+      "errs": 0
+    },
+    {
+      "route": "petition-center",
+      "len": 205,
+      "sw": 500,
+      "iw": 500,
+      "text": "‹\nPETITION\n信访处置中心\n处置历史\n📊趋势\n当前待办\n7 件\n共处置历史记录 0 件\n信访案件分类\n个人申诉\n个人权益申诉、行政纠纷\n3\n件待处置\n",
+      "url": "http://localhost:8081/petition-center",
+      "errs": 0
+    },
+    {
+      "route": "governance-actions",
+      "len": 582,
+      "sw": 500,
+      "iw": 500,
+      "text": "‹\nGOVERNANCE\n施政行动\n执行历史\n🏛️联席会议\n0 次\n总执行次数\n+0\n累计政绩奖励\n12 个\n可执行行动\n政绩\n提升个人政绩与上司好感\n民生\n",
+      "url": "http://localhost:8081/governance-actions",
+      "errs": 0
+    },
+    {
+      "route": "subordinates",
+      "len": 1487,
+      "sw": 500,
+      "iw": 500,
+      "text": "‹\n人事管理\n下属管理\n乡镇科员 · 清河镇\n在职 26\n任命 24\n⚡ 一键分配岗位\n📋 一键考评\n全部在职\n已任命\n调任\n📋 当前级别：乡镇科员（1级）",
+      "url": "http://localhost:8081/subordinates",
+      "errs": 0
+    },
+    {
+      "route": "fiscal",
+      "len": 377,
+      "sw": 500,
+      "iw": 500,
+      "text": "‹\n财政局\n城市财政总览\n乡镇科员 · 清河镇\n月净现金流\n+423万\n财政概览\n收入来源\n支出明细\n负债投资\n城市可用资金余额\n522 万元\n月度总收入\n+4",
+      "url": "http://localhost:8081/fiscal",
+      "errs": 0
+    },
+    {
+      "route": "promotion",
+      "len": 416,
+      "sw": 500,
+      "iw": 500,
+      "text": "‹\n组织部\n晋升申请\n乡镇科员 · 清河镇\n仕途晋升路径\n乡镇科员\n›\n副乡镇长\n›\n乡镇长\n›\n县委常委/副县长\n›\n县长/区长\n›\n县委书记/区委书记\n›\n",
+      "url": "http://localhost:8081/promotion",
+      "errs": 0
+    },
+    {
+      "route": "career-history",
+      "len": 345,
+      "sw": 500,
+      "iw": 500,
+      "text": "‹\nCAREER · RECORD\n仕途履历\n乡镇科员\n清河镇\n👨‍💼\nCDP验收官\n乡镇科员 · 清河镇\n在职第 30 天 · 游龄 0 年\nLv.1\n仕",
+      "url": "http://localhost:8081/career-history",
+      "errs": 0
+    },
+    {
+      "route": "family",
+      "len": 266,
+      "sw": 500,
+      "iw": 500,
+      "text": "‹\n私人生活\n家庭生活\n乡镇科员\n清河镇\n家庭概况\n家庭幸福度\n50\n👤\n婚姻\n未婚\n👨‍👩‍👧‍👦\n子女\n0位\n🎲\n家庭事件\n触发 ›\n婚姻\n您目",
+      "url": "http://localhost:8081/family",
+      "errs": 0
+    },
+    {
+      "route": "recruit",
+      "len": 526,
+      "sw": 500,
+      "iw": 500,
+      "text": "‹\n人事管理\n组织部\n乡镇科员 · 清河镇\n第1年\n招募干部\n编制分配\n召回下属\n⚡\n一键择优招募（自动选前 3 名）\n本期共有 10 名候选人，最多选 3 名",
+      "url": "http://localhost:8081/recruit",
+      "errs": 0
+    },
+    {
+      "route": "satisfaction",
+      "len": 538,
+      "sw": 500,
+      "iw": 500,
+      "text": "‹ 返回\n市民口碑\n民调〔2020〕030号\n内部\n市民满意度仪表盘\n2020年1月31日 · 定期走访汇总\n综合满意度指数\n54\n加权：GDP 30% · 民",
+      "url": "http://localhost:8081/satisfaction",
+      "errs": 0
+    },
+    {
+      "route": "achievements",
+      "len": 3125,
+      "sw": 500,
+      "iw": 500,
+      "text": "‹ 返回\n荣誉档案\n成就徽章墙\n已解锁 0 / 50 枚 · 完成度 0%\n荣誉收集度\n在途\n普通 0/10\n稀有 0/22\n史诗 0/11\n传说 0/7\n📜",
+      "url": "http://localhost:8081/achievements",
+      "errs": 0
+    },
+    {
+      "route": "calendar",
+      "len": 1080,
+      "sw": 500,
+      "iw": 500,
+      "text": "‹ 返回\n政务日程\n政务日历\n2020年1月31日 · 第 2 月 · 共归档 18 条\n本月政务密度\n实时归档\n初一\n十五\n三十\n本月活跃度\n⏳ 临期任务\n4",
+      "url": "http://localhost:8081/calendar",
+      "errs": 0
+    },
+    {
+      "route": "departments",
+      "len": 901,
+      "sw": 500,
+      "iw": 500,
+      "text": "‹\n政府架构\n职能管理\n乡镇科员\n清河镇\n辖区下设十二大职能部门，每月自动汇报工作。点击部门进入管理，长按可对局长进行表扬或问责。\n空缺 2 个部门\n一键分配空",
+      "url": "http://localhost:8081/departments",
+      "errs": 0
+    },
+    {
+      "route": "finance",
+      "len": 157,
+      "sw": 500,
+      "iw": 500,
+      "text": "‹\n金融局\n城市金融\n乡镇科员\n清河镇\n资金概览\n银行贷款\n招商投资\n城市可用资金\n0 万元\n月贷款支出\n-0 万\n在运投资预计盈利\n+0 万\n税收指数\n2\n财",
+      "url": "http://localhost:8081/finance",
+      "errs": 0
+    },
+    {
+      "route": "meeting",
+      "len": 53,
+      "sw": 500,
+      "iw": 500,
+      "text": "‹\n乡镇科员 · 清河镇\n月度工作会议\n参会 24人\n🔒\n需晋升至乡镇长（3级）以上方可发起月度工作会议",
+      "url": "http://localhost:8081/meeting",
+      "errs": 0
+    },
+    {
+      "route": "secretary",
+      "len": 52,
+      "sw": 500,
+      "iw": 500,
+      "text": "‹\n乡镇科员 · 清河镇\n专属秘书\n能力值\n64/100\n🔒\n需晋升至县长（5级）以上方可配备专属秘书",
+      "url": "http://localhost:8081/secretary",
+      "errs": 0
+    },
+    {
+      "route": "annual-report",
+      "len": 77,
+      "sw": 500,
+      "iw": 500,
+      "text": "‹\n🏅\n年度综合排行报表\n历年报表档案\n乡镇科员\n清河镇\n🏅\n尚无年度报表\n每自然年年底系统自动生成综合政绩排行报表\n当前处于第 0 年，等待年底总结",
+      "url": "http://localhost:8081/annual-report",
+      "errs": 0
+    },
+    {
+      "route": "anti-corruption",
+      "len": 205,
+      "sw": 500,
+      "iw": 500,
+      "text": "‹\n廉洁自律 · 惩腐肃贪\n反腐专项行动\n廉政总览\n78\n廉政指数\n0\n本年结案数\n0\n追缴金额(万)\n待立案（3件）\n纪〔2024〕第17号\n王建国\n副局长\n",
+      "url": "http://localhost:8081/anti-corruption",
+      "errs": 0
+    },
+    {
+      "route": "changelog",
+      "len": 1557,
+      "sw": 500,
+      "iw": 500,
+      "text": "‹\n更新说明\nVERSION HISTORY\nv40\n新增\n修复\n优化\n调整\n— 变更类型标识\nv40\n数值平衡修复\n最新\n2026-05-17\n修复政绩数值系",
+      "url": "http://localhost:8081/changelog",
+      "errs": 0
+    },
+    {
+      "route": "concurrent-posts",
+      "len": 768,
+      "sw": 500,
+      "iw": 500,
+      "text": "‹\n乡镇科员 · CDP验收官\n职务兼职\n在职0/3个\n📌 职务兼职说明\n根据当前职级，您可担任以下兼职职务。最多同时在职3个。每个职务每90天可参加一次活动",
+      "url": "http://localhost:8081/concurrent-posts",
+      "errs": 0
+    },
+    {
+      "route": "construction",
+      "len": 69,
+      "sw": 500,
+      "iw": 500,
+      "text": "‹\nCONSTRUCTION\n城市建设\n乡镇科员 · 清河镇 · 在建 0 个\n功能尚未解锁\n晋升至副乡镇长（2级）后即可开启城市建设功能",
+      "url": "http://localhost:8081/construction",
+      "errs": 0
+    },
+    {
+      "route": "dept-detail",
+      "len": 5,
+      "sw": 500,
+      "iw": 500,
+      "text": "部门不存在",
+      "url": "http://localhost:8081/dept-detail",
+      "errs": 0
+    },
+    {
+      "route": "discipline-inspection",
+      "len": 27,
+      "sw": 500,
+      "iw": 500,
+      "text": "🔍\n晋升至国务院副总理（级别13）后解锁纪检委处置权",
+      "url": "http://localhost:8081/discipline-inspection",
+      "errs": 0
+    },
+    {
+      "route": "enterprise-list",
+      "len": 152,
+      "sw": 500,
+      "iw": 500,
+      "text": "‹\n招商局\n企业名单\n共1家运营\n月税收 495万\n全部\n运营中\n已关停\n📊 共引进企业 1 家，其中运营中 1 家。\n月税收合计 495 万元，每月自动入账",
+      "url": "http://localhost:8081/enterprise-list",
+      "errs": 0
+    },
+    {
+      "route": "exchange-officer",
+      "len": 88,
+      "sw": 500,
+      "iw": 500,
+      "text": "‹\nOFFICER EXCHANGE\n干部交流任职\n乡镇科员\n清河镇\n每180天自动触发一次交流任职申请\n📭\n当前无待处理的干部交流申请\n每180天将自动触发",
+      "url": "http://localhost:8081/exchange-officer",
+      "errs": 0
+    },
+    {
+      "route": "factions",
+      "len": 384,
+      "sw": 500,
+      "iw": 500,
+      "text": "‹\nFACTIONS\n派系关系\n乡镇科员\n派系格局\n人脉网络\n跨派谈判\n行动任务\n派系格局\n50\n改革派\n推进体制改革\n注重廉洁高效\n两派平衡\n50\n务实派\n追",
+      "url": "http://localhost:8081/factions",
+      "errs": 0
+    },
+    {
+      "route": "field-research",
+      "len": 387,
+      "sw": 500,
+      "iw": 500,
+      "text": "←\n🔭 调研视察\n下基层调研，倾听民声，获取第一手情况\n💰\n当前可用资金\n¥521.7\n第 30 天\n📈\n经济调研\n可出发\n深入企业园区考察营商环境，听取",
+      "url": "http://localhost:8081/field-research",
+      "errs": 0
+    },
+    {
+      "route": "governing-areas",
+      "len": 940,
+      "sw": 500,
+      "iw": 500,
+      "text": "‹\nGOVERNING AREAS\n管辖区域\n全区普查-50政\n乡镇科员 · 清河镇 · 下辖村庄 · 政绩余额 193\n辖区汇总\n57\n平均发展指数\n56\n平",
+      "url": "http://localhost:8081/governing-areas",
+      "errs": 0
+    },
+    {
+      "route": "leadership",
+      "len": 77,
+      "sw": 500,
+      "iw": 500,
+      "text": "‹\n权力中枢\n领导班子任命\n乡镇科员\n清河镇\n0\n已任命\n0\n空缺职位\n+0\n能力加成\n👥\n当前级别暂无可任命的领导班子职位\n晋升至乡镇长（3级）后解锁",
+      "url": "http://localhost:8081/leadership",
+      "errs": 0
+    },
+    {
+      "route": "livelihood",
+      "len": 557,
+      "sw": 500,
+      "iw": 500,
+      "text": "‹\n民生局\n民生详情\n乡镇科员\n清河镇\n城市常住人口\n8224 人\n民生指数 57\n民心综合得分\n50\n民心向背：一般\n民生核心指标\n居民收入水平\n50\n教育水",
+      "url": "http://localhost:8081/livelihood",
+      "errs": 0
+    },
+    {
+      "route": "military",
+      "len": 43,
+      "sw": 500,
+      "iw": 500,
+      "text": "🔒\n权限不足\n国家军事力量属于高度机密信息，仅省委书记（10级）以上职位可查阅\n返回",
+      "url": "http://localhost:8081/military",
+      "errs": 0
+    },
+    {
+      "route": "ministry",
+      "len": 21,
+      "sw": 500,
+      "iw": 500,
+      "text": "晋升至国务院部长级（级别12）后解锁此页面",
+      "url": "http://localhost:8081/ministry",
+      "errs": 0
+    },
+    {
+      "route": "monthly-report",
+      "len": 755,
+      "sw": 500,
+      "iw": 500,
+      "text": "‹\n第 0 年\n工作报告与述职\n乡镇科员\n清河镇\n月度报告\n年度KPI\n述职报告\n新\n住建局\n第1个月\n住房保障工作简报\n本月新开工建设项目20个，竣工验收13",
+      "url": "http://localhost:8081/monthly-report",
+      "errs": 0
+    },
+    {
+      "route": "monument",
+      "len": 1880,
+      "sw": 500,
+      "iw": 500,
+      "text": "‹\nACHIEVEMENT · MONUMENT\n政绩丰碑\n乡镇科员\n0/50\n🗂️\n全部\n0/50\n🎖️\n仕途\n0/15\n🏙️\n城市\n0/11\n📊\n人",
+      "url": "http://localhost:8081/monument",
+      "errs": 0
+    },
+    {
+      "route": "national-center",
+      "len": 29,
+      "sw": 500,
+      "iw": 500,
+      "text": "🏛️\n晋升至总书记/国家主席（级别15）后可访问国家中枢",
+      "url": "http://localhost:8081/national-center",
+      "errs": 0
+    },
+    {
+      "route": "national-leaders",
+      "len": 1049,
+      "sw": 500,
+      "iw": 500,
+      "text": "‹\n中华人民共和国\n📜 国家领导人名单\n您的职务\n乡镇科员\n92\n名单人数\n0\n关联上司\n未入列\n您的状态\n📌 当前乡镇科员（1级）· 晋升至省部级（10级",
+      "url": "http://localhost:8081/national-leaders",
+      "errs": 0
+    },
+    {
+      "route": "police",
+      "len": 587,
+      "sw": 500,
+      "iw": 500,
+      "text": "‹\n公安局\n公安局管理\n乡镇科员\n清河镇\n100\n可用警力\n51\n治安指数\n空缺\n公安局长\n治安指数\n51\n补充警力 +20\n案件管理（6）\n专项行动\n官员腐败",
+      "url": "http://localhost:8081/police",
+      "errs": 0
+    },
+    {
+      "route": "policy-research",
+      "len": 426,
+      "sw": 500,
+      "iw": 500,
+      "text": "‹\n科学决策 · 依法施政\n政策研究院\n研究院概况\n0\n研究中\n0\n待审批\n0\n已实施\n可启动研究\n经济政策\n营商环境优化方案\n通过简化审批流程、降低企业税负，",
+      "url": "http://localhost:8081/policy-research",
+      "errs": 0
+    },
+    {
+      "route": "premier-office",
+      "len": 26,
+      "sw": 500,
+      "iw": 500,
+      "text": "🏛️\n晋升至国务院总理（级别14）后解锁总理办公室",
+      "url": "http://localhost:8081/premier-office",
+      "errs": 0
+    },
+    {
+      "route": "public-opinion",
+      "len": 606,
+      "sw": 500,
+      "iw": 500,
+      "text": "← 返回主页\n民意调查与舆情管理\n处置市民投诉 · 管控舆情热度 · 维护执政公信力\n当前舆情热度\n发酵\n43\n需关注并及时回应\n民生指数：57\n资金余额：52",
+      "url": "http://localhost:8081/public-opinion",
+      "errs": 0
+    },
+    {
+      "route": "public-survey",
+      "len": 339,
+      "sw": 500,
+      "iw": 500,
+      "text": "‹\n倾听民声 · 汇聚民智\n民意调查系统\n民意总览\n72\n综合满意度\n0\n进行中\n0\n待采纳\n近7次满意度走势\n68\n71\n69\n74\n72\n76\n75\n可发起",
+      "url": "http://localhost:8081/public-survey",
+      "errs": 0
+    },
+    {
+      "route": "science-tech",
+      "len": 26,
+      "sw": 500,
+      "iw": 500,
+      "text": "🔬\n晋升至国务院副总理（级别13）后解锁科技委职权",
+      "url": "http://localhost:8081/science-tech",
+      "errs": 0
+    },
+    {
+      "route": "special-campaign",
+      "len": 392,
+      "sw": 500,
+      "iw": 500,
+      "text": "← 返回主页\n专项整治行动\n五大领域集中整治 · 派系协调加成 · 政绩显著提升\n0\n已开展\n0\n政绩累计\n0\n派系协调\n行动库\n历史记录(0)\n五大专项整治领",
+      "url": "http://localhost:8081/special-campaign",
+      "errs": 0
+    },
+    {
+      "route": "training-center",
+      "len": 448,
+      "sw": 500,
+      "iw": 500,
+      "text": "←\n🎓 干部培训中心\n投资培养下属，提升队伍整体战斗力\n¥521.7\n💡\n定期送下属参加培训可大幅提升能力、忠诚和廉洁属性，降低腐败风险，加速队伍成长。\n\ud83c",
+      "url": "http://localhost:8081/training-center",
+      "errs": 0
+    },
+    {
+      "route": "vice-premier",
+      "len": 22,
+      "sw": 500,
+      "iw": 500,
+      "text": "晋升至国务院副总理级（级别13）后解锁此页面",
+      "url": "http://localhost:8081/vice-premier",
+      "errs": 0
+    },
+    {
+      "route": "wiki",
+      "len": 4557,
+      "sw": 500,
+      "iw": 500,
+      "text": "←\n📚 游戏百科\n共 36 个词条 · 7 个分类\n🔍\n📋\n版本更新说明\nv51\n▼\n2026-05-17\n🗂️ 百科页面取消分类标签栏，改为按分类自动",
+      "url": "http://localhost:8081/wiki",
+      "errs": 0
+    }
+  ],
+  "exceptions": [],
+  "consoleErrors": []
+}

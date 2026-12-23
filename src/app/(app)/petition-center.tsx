@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useCallback, useState } from 'react';
 import { FlatList, Pressable, ScrollView, Text, View } from 'react-native';
 import { useGame } from '@/ctx/GameContext';
+import { archiveCalendarEntry } from '@/db/gameApi';
 
 // ─── 数据类型 ──────────────────────────────────────────────────────────────────
 type CaseCategory = 'personal' | 'group' | 'special';
@@ -330,6 +331,13 @@ export default function PetitionCenterScreen() {
     };
     setHistory(prev => [record, ...prev]);
     setCases(prev => prev.filter(c => c.id !== selectedCase.id));
+    void archiveCalendarEntry('petition_events', {
+      save_id: save.id,
+      user_id: save.userId,
+      title: selectedCase.title,
+      description: `处置方式：${resolution.label} · 政绩 ${resolution.meritChange >= 0 ? '+' : ''}${resolution.meritChange} · 道德 ${resolution.moralChange >= 0 ? '+' : ''}${resolution.moralChange}`,
+      game_day: save.gameDays,
+    });
     setResolvedResult({ method: resolution.label, meritChange: resolution.meritChange, moralChange: resolution.moralChange, bossFavorChange: resolution.bossFavorChange });
     setResolved(true);
   };
@@ -352,6 +360,13 @@ export default function PetitionCenterScreen() {
     setHistory(prev => [record, ...prev]);
     setResolvedResult({ method: strategy.label, meritChange: strategy.meritChange, moralChange: strategy.moralChange, bossFavorChange: strategy.bossFavorChange });
     setResolved(true);
+    void archiveCalendarEntry('petition_events', {
+      save_id: save.id,
+      user_id: save.userId,
+      title: `[群体性] ${selectedIncident.title}`,
+      description: `处置策略：${strategy.label} · 政绩 ${strategy.meritChange >= 0 ? '+' : ''}${strategy.meritChange} · 道德 ${strategy.moralChange >= 0 ? '+' : ''}${strategy.moralChange}`,
+      game_day: save.gameDays,
+    });
   };
 
   const goBack = () => {

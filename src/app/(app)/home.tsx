@@ -9,6 +9,7 @@ import { ExecutiveBrief } from '@/components/ExecutiveBrief';
 import FloatLabel from '@/components/FloatLabel';
 import MiniRadarChart from '@/components/MiniRadarChart';
 import MiniSparkline from '@/components/MiniSparkline';
+import { MetricTrend } from '@/components/MetricTrend';
 import { NavCard, SectionHeader } from '@/components/NavCard';
 import { StatBar } from '@/components/StatBar';
 import TipModal from '@/components/TipModal';
@@ -299,20 +300,25 @@ export default function HomeScreen() {
     };
   }, [isMinistryLevel, save?.cityName, save?.cityGdp, save?.cityLivelihood, save?.cityEcology, save?.cityBusiness]);
 
-  // ── 城市趋势数据（基于当前值+gameDays伪随机生成近6期走势）──
+  // ── 城市趋势数据：优先读取真实月度采样历史，未积累时回退确定性走势 ──
   const cityTrendData = useMemo(() => {
-    const seed = (save?.gameDays ?? 0);
+    const hist = save?.governanceHistory ?? [];
     const base = save?.cityGdp ?? 50;
-    // 生成近6个数据点，末位为当前值，前几点基于seed确定性浮动
+    if (hist.length >= 2) {
+      const pts = hist.slice(-6).map(h => h.gdp);
+      pts[pts.length - 1] = base;
+      return pts;
+    }
+    const seed = (save?.gameDays ?? 0);
     const pts: number[] = [];
     for (let i = 5; i >= 0; i--) {
       const s = (seed - i * 30 + 1000) % 97;
       const noise = (s / 97 - 0.5) * 12;
       pts.push(Math.max(5, Math.min(95, base + noise - (i * 0.8))));
     }
-    pts[pts.length - 1] = base; // 末位精确对齐当前值
+    pts[pts.length - 1] = base;
     return pts;
-  }, [save?.gameDays, save?.cityGdp]);
+  }, [save?.gameDays, save?.cityGdp, save?.governanceHistory]);
 
   // ── 今日待办数量（任务+事件）──
   const todoBadgeCount = (pendingTaskCount > 0 ? pendingTaskCount : 0) + (save?.isEventPending ? 1 : 0);
@@ -764,6 +770,28 @@ export default function HomeScreen() {
               </>
             )}
           </View>
+          {/* 真实月度采样走势（城市综合指数） */}
+          {(save.governanceHistory ?? []).length >= 2 && (() => {
+            const hist = (save.governanceHistory ?? []).slice(-6);
+            const series = hist.map(h => Math.round((h.gdp + h.livelihood + h.ecology + h.business) / 4));
+            const delta = series[series.length - 1] - series[0];
+            const lineColor = delta >= 0 ? '#52C879' : '#E8756A';
+            return (
+              <View style={{ paddingHorizontal: 14, paddingBottom: 10 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
+                  <Text style={{ fontSize: 9, color: '#7A9AB8', letterSpacing: 0.8 }}>城市综合走势 · 真实月度采样</Text>
+                  <Text style={{ fontSize: 9, color: lineColor, fontWeight: '700' }}>{delta >= 0 ? '▲ +' : '▼ '}{delta}</Text>
+                </View>
+                <MetricTrend data={series} labels={hist.map(h => `D${h.day}`)} color={lineColor} width={320} height={38} dark />
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 }}>
+                  <Text style={{ fontSize: 9, color: '#546A82' }}>首期 {series[0]} → 本期 {series[series.length - 1]}</Text>
+                  <Pressable onPress={() => router.push('/(app)/satisfaction')} hitSlop={6}>
+                    <Text style={{ fontSize: 9, color: '#7AB8E8', fontWeight: '700' }}>民情详情 ›</Text>
+                  </Pressable>
+                </View>
+              </View>
+            );
+          })()}
           {/* 档案分隔线 + 市民口碑摘要 */}
           <HairlineRule color="rgba(255,255,255,0.12)" />
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 8 }}>

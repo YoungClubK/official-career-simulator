@@ -163,6 +163,7 @@ function rowToPlayerSave(row: Record<string, unknown>): PlayerSave {
     antiCorruptionCases: (row.anti_corruption_cases as import('@/types/game').AntiCorruptionCaseState[]) ?? [],
     surveyProjects: (row.survey_projects as import('@/types/game').SurveyProjectState[]) ?? [],
     policyProjects: (row.policy_projects as import('@/types/game').PolicyProjectState[]) ?? [],
+    governanceHistory: (row.governance_history as import('@/types/game').GovernanceHistoryPoint[]) ?? [],
     createdAt: row.created_at as string,
     updatedAt: row.updated_at as string,
   };
@@ -300,6 +301,10 @@ export async function getOrCreateSave(): Promise<PlayerSave | null> {
       fund_balance: 500,
       city_tax_rate: 0.12,
       city_tax_income: 0,
+      governance_history: [{
+        day: 0, gdp: 50, livelihood: 50, ecology: 50, business: 50,
+        satisfaction: Math.round(50 * 0.3 + 50 * 0.35 + 50 * 0.2 + 50 * 0.15),
+      }],
     })
     .select('*')
     .single();
@@ -429,6 +434,7 @@ export async function updateSave(saveId: string, updates: Partial<{
   antiCorruptionCases: import('@/types/game').AntiCorruptionCaseState[];
   surveyProjects: import('@/types/game').SurveyProjectState[];
   policyProjects: import('@/types/game').PolicyProjectState[];
+  governanceHistory: import('@/types/game').GovernanceHistoryPoint[];
 }>): Promise<PlayerSave | null> {
   const dbUpdates: Record<string, unknown> = { updated_at: new Date().toISOString() };
 
@@ -516,6 +522,7 @@ export async function updateSave(saveId: string, updates: Partial<{
   if (updates.antiCorruptionCases !== undefined) dbUpdates.anti_corruption_cases = updates.antiCorruptionCases;
   if (updates.surveyProjects !== undefined) dbUpdates.survey_projects = updates.surveyProjects;
   if (updates.policyProjects !== undefined) dbUpdates.policy_projects = updates.policyProjects;
+  if (updates.governanceHistory !== undefined) dbUpdates.governance_history = updates.governanceHistory;
 
   // 将本次 dbUpdates 合并进待写队列（同键取最新值），通过防抖层批量提交
   const existing = pendingUpdates.get(saveId) ?? {};
@@ -839,6 +846,17 @@ export async function addNewCases(saveId: string, userId: string, gameDays: numb
     created_day: gameDays,
   }));
   await supabase.from('police_cases').insert(cases);
+}
+
+// ============ 政务日历归档（事件 / 信访 / 履历）============
+
+/** 统一归档入口：把处置结果写入对应归档表，供政务日历时间轴读取 */
+export async function archiveCalendarEntry(
+  table: 'event_records' | 'petition_events' | 'career_records',
+  row: Record<string, unknown>,
+): Promise<boolean> {
+  const { error } = await supabase.from(table).insert(row);
+  return !error;
 }
 
 // ============ 事件记录 ============

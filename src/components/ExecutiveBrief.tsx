@@ -5,7 +5,7 @@
  */
 import React, { useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { SealBadge, StatusPulse, TickScale } from '@/components/DetailDecor';
+import { BenchmarkBar, DossierCode, SealBadge, StatusPulse, TickScale } from '@/components/DetailDecor';
 import { C, F, R, SHADOW } from '@/lib/ds';
 import { formatMoney } from '@/types/game';
 
@@ -41,13 +41,15 @@ export const ExecutiveBrief = React.memo(function ExecutiveBrief(p: ExecutiveBri
   const weakest = dims.reduce((a, b) => (b.value < a.value ? b : a), dims[0]);
   const cityScore = Math.round((p.cityGdp + p.cityLivelihood + p.cityEcology + p.cityBusiness) / 4);
   const todo = p.pendingTasks + p.pendingCases + (p.eventPending ? 1 : 0) + p.unreadReports;
-  const overall = useMemo(() => Math.round(
-    Math.min(100, (p.meritPoints / Math.max(1, p.requiredMerit)) * 45) +
-    Math.min(100, (p.tenureYears / Math.max(1, p.requiredTenure)) * 25) +
-    cityScore * 0.3,
-  ), [p.meritPoints, p.requiredMerit, p.tenureYears, p.requiredTenure, cityScore]);
+  // 三项加权均先归一到 0~100，再按 45/25/30 求和，确保总分严格落在 0~100
+  const meritScore = Math.min(100, (p.meritPoints / Math.max(1, p.requiredMerit)) * 100);
+  const tenureScore = Math.min(100, (p.tenureYears / Math.max(1, p.requiredTenure)) * 100);
+  const overall = useMemo(
+    () => Math.round(meritScore * 0.45 + tenureScore * 0.25 + cityScore * 0.3),
+    [meritScore, tenureScore, cityScore],
+  );
 
-  const tone = overall >= 60 ? C.success : overall >= 30 ? C.gold : C.primary;
+  const tone = overall >= 75 ? C.success : overall >= 45 ? C.gold : C.primary;
 
   return (
     <View style={{
@@ -65,7 +67,7 @@ export const ExecutiveBrief = React.memo(function ExecutiveBrief(p: ExecutiveBri
           <Text style={{ fontSize: F.xs, color: C.navy, fontWeight: F.bold, letterSpacing: 1.6 }}>政务速览</Text>
           <Text style={{ fontSize: F.xs, color: C.textMuted }}>{p.cityName} · Lv.{p.rankLevel}</Text>
         </View>
-        <SealBadge label={p.isExcellentRank ? '考核优秀' : '在任'} tone={p.isExcellentRank ? 'success' : 'gold'} size="sm" />
+        <DossierCode code={`政综〔${Math.floor(2020 + p.gameDays / 360)}〕${String(p.gameDays).padStart(3, '0')}号`} level={p.isExcellentRank ? '机要' : '内部'} />
       </View>
 
       {/* 综合执政评估 + 待办脉冲 */}
@@ -73,6 +75,7 @@ export const ExecutiveBrief = React.memo(function ExecutiveBrief(p: ExecutiveBri
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
           <View>
             <Text style={{ fontSize: F.base, color: C.textSub, fontWeight: F.bold, letterSpacing: 0.8 }}>综合执政评估</Text>
+            <Text style={{ fontSize: F.xs, color: C.textMuted, marginTop: 1 }}>政绩 45% · 任期 25% · 城市 30%</Text>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4, marginTop: 2 }}>
               <Text style={{ fontSize: 28, fontWeight: F.black, color: tone, fontVariant: ['tabular-nums'], lineHeight: 32 }}>{overall}</Text>
               <Text style={{ fontSize: F.xs, color: C.textMuted }}>/ 100</Text>
@@ -87,6 +90,10 @@ export const ExecutiveBrief = React.memo(function ExecutiveBrief(p: ExecutiveBri
         </View>
         <View style={{ marginTop: 9 }}>
           <TickScale value={overall} color={tone} ticks={16} />
+        </View>
+        <View style={{ marginTop: 10, gap: 8 }}>
+          <BenchmarkBar value={p.meritPoints} target={p.requiredMerit} color={C.gold} label="任期政绩目标" />
+          <BenchmarkBar value={p.tenureYears} target={p.requiredTenure} color={C.navy} label="任期年限要求（年）" />
         </View>
       </View>
 
