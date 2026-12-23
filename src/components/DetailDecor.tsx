@@ -168,3 +168,67 @@ export function MetricDelta({
     </View>
   );
 }
+
+/** 档案编号条：模拟公文文号与密级，用于卡片抬头细节 */
+export function DossierCode({
+  code,
+  level = '内部',
+  dark = false,
+}: {
+  code: string;
+  level?: '公开' | '内部' | '机要';
+  dark?: boolean;
+}) {
+  const tone = dark ? '#C49A6C' : level === '机要' ? C.primary : level === '内部' ? C.navy : C.success;
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+      <View style={{ width: 10, height: 1, backgroundColor: C.gold }} />
+      <Text style={{
+        fontSize: F.xs, color: dark ? '#9FB5CC' : C.textMuted,
+        letterSpacing: F.wider, fontVariant: ['tabular-nums'],
+      }}>{code}</Text>
+      <View style={{
+        borderWidth: 1, borderColor: alpha(tone, dark ? 0.6 : 0.45), borderRadius: R.xs,
+        backgroundColor: dark ? 'rgba(196,154,108,0.14)' : level === '机要' ? C.primaryBg : C.cardMuted,
+        paddingHorizontal: 4, paddingVertical: 1,
+      }}>
+        <Text style={{ fontSize: F.xs, color: tone, fontWeight: F.bold }}>{level}</Text>
+      </View>
+    </View>
+  );
+}
+
+/** 进度对照条：双刻度（当前值 / 目标值）带分段阴影与达标印章 */
+export function BenchmarkBar({
+  value,
+  target,
+  color = C.navy,
+  label,
+}: {
+  value: number;
+  target: number;
+  color?: string;
+  label?: string;
+}) {
+  const ratio = Math.max(0, Math.min(1, target > 0 ? value / target : 0));
+  return (
+    <View>
+      {!!label && (
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 3 }}>
+          <Text style={{ fontSize: F.sm, color: C.textSub }}>{label}</Text>
+          <Text style={{ fontSize: F.sm, color: ratio >= 1 ? C.success : color, fontWeight: F.bold, fontVariant: ['tabular-nums'] }}>
+            {Math.floor(value)} / {target}{ratio >= 1 ? ' ✓' : ''}
+          </Text>
+        </View>
+      )}
+      <View style={{ height: 6, backgroundColor: C.bgDeep, borderWidth: 1, borderColor: C.border, overflow: 'hidden' }}>
+        <View style={{ width: `${ratio * 100}%`, height: '100%', backgroundColor: ratio >= 1 ? C.success : color }} />
+      </View>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 2 }}>
+        {Array.from({ length: 5 }).map((_, i) => (
+          <View key={i} style={{ width: 1, height: 3, backgroundColor: C.border }} />
+        ))}
+      </View>
+    </View>
+  );
+}

@@ -10,32 +10,44 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import MiniRadarChart from '@/components/MiniRadarChart';
 import { MetricTrend } from '@/components/MetricTrend';
-import { HairlineRule, SealBadge, TickScale } from '@/components/DetailDecor';
+import { DossierCode, HairlineRule, SealBadge, TickScale } from '@/components/DetailDecor';
 import { SectionHeader } from '@/components/NavCard';
 import { useGame } from '@/ctx/GameContext';
 import { C, F, R, SHADOW, alpha } from '@/lib/ds';
-import { gameDaysToDate } from '@/types/game';
+import { gameDaysToDate, type GovernanceHistoryPoint } from '@/types/game';
 
 interface TrendPoint { label: string; value: number; }
 
 /** 基于当前值与天数生成确定性伪随机近6期走势（同主页策略） */
-function buildTrend(current: number, gameDays: number, seed: number): TrendPoint[] {
+/** 优先读取真实月度采样历史，不足 2 期时回退到确定性占位走势 */
+function buildTrend(
+  key: 'gdp' | 'livelihood' | 'ecology' | 'business',
+  current: number,
+  history: GovernanceHistoryPoint[],
+  seed: number,
+): { points: TrendPoint[]; real: boolean } {
+  if (history.length >= 2) {
+    const recent = history.slice(-6);
+    const points = recent.map(h => ({ label: `D${h.day}`, value: Math.round(h[key]) }));
+    points[points.length - 1].value = Math.round(current);
+    return { points, real: true };
+  }
   const out: TrendPoint[] = [];
   let v = Math.max(10, current - 12 - (seed % 7));
   for (let i = 5; i >= 0; i--) {
-    const noise = ((Math.sin(gameDays / 13 + seed * 7 + i * 2.7) + 1) / 2 - 0.5) * 8;
+    const noise = ((Math.sin((history.at(-1)?.day ?? 0) / 13 + seed * 7 + i * 2.7) + 1) / 2 - 0.5) * 8;
     v = Math.max(5, Math.min(100, v + noise));
     out.push({ label: `D-${i * 5}`, value: Math.round(v) });
   }
   out[out.length - 1].value = Math.round(current);
-  return out;
+  return { points: out, real: false };
 }
 
 const DIMENSIONS = [
-  { key: 'cityGdp', label: 'GDP经济', emoji: '📈' },
-  { key: 'cityLivelihood', label: '民生满意', emoji: '🏘️' },
-  { key: 'cityEcology', label: '生态环境', emoji: '🌿' },
-  { key: 'cityBusiness', label: '营商环境', emoji: '🏦' },
+  { key: 'cityGdp', histKey: 'gdp', label: 'GDP经济', emoji: '📈' },
+  { key: 'cityLivelihood', histKey: 'livelihood', label: '民生满意', emoji: '🏘️' },
+  { key: 'cityEcology', histKey: 'ecology', label: '生态环境', emoji: '🌿' },
+  { key: 'cityBusiness', histKey: 'business', label: '营商环境', emoji: '🏦' },
 ] as const;
 
 function toneColor(v: number) {
@@ -68,10 +80,12 @@ export default function SatisfactionPage() {
     return Math.round(sum);
   }, [values]);
 
+  const history = save?.governanceHistory ?? [];
   const trends = useMemo(
-    () => DIMENSIONS.map((d, i) => buildTrend(values[i], save?.gameDays ?? 0, i * 31 + 7)),
-    [values, save?.gameDays],
+    () => DIMENSIONS.map((d, i) => buildTrend(d.histKey, values[i], history, i * 31 + 7)),
+    [values, history],
   );
+  const hasRealHistory = trends.some(t => t.real);
 
   if (!save) {
     return (
@@ -94,7 +108,10 @@ export default function SatisfactionPage() {
           <Pressable onPress={() => router.back()} hitSlop={8}>
             <Text style={{ color: '#A8BDD6', fontSize: F.lg, fontWeight: F.bold }}>‹ 返回</Text>
           </Pressable>
-          <SealBadge label="市民口碑" tone="gold" />
+          <View style={{ alignItems: 'flex-end', gap: 3 }}>
+            <SealBadge label="市民口碑" tone="gold" />
+            <DossierCode code={`民调〔${Math.floor(2020 + (save?.gameDays ?? 0) / 360)}〕${String(save?.gameDays ?? 0).padStart(3, '0')}号`} level="内部" dark />
+          </View>
         </View>
         <Text style={{ color: '#F0F4FA', fontSize: F.h2, fontWeight: F.black, marginTop: 10, letterSpacing: F.wide }}>
           市民满意度仪表盘
@@ -129,7 +146,7 @@ export default function SatisfactionPage() {
         </View>
 
         {/* 四维度雷达 + 趋势 */}
-        <SectionHeader label="四维度详情" subtitle="雷达图 + 近6期走势" />
+        <SectionHeader label="四维度详情" subtitle={hasRealHistory ? "雷达图 + 真实月度采样走势" : "雷达图 + 近6期走势"} />
         <View style={{
           backgroundColor: C.card, borderRadius: R.md, padding: 14,
           ...SHADOW.xs, borderWidth: 1, borderColor: C.border,
@@ -151,8 +168,8 @@ export default function SatisfactionPage() {
                 </Text>
               </View>
               <MetricTrend
-                data={trends[i].map(t => t.value)}
-                labels={trends[i].map(t => t.label)}
+                data={trends[i].points.map(t => t.value)}
+                labels={trends[i].points.map(t => t.label)}
                 color={toneColor(values[i])}
                 width={260}
                 height={42}
@@ -198,6 +215,14 @@ export default function SatisfactionPage() {
                     <Text style={{ fontSize: F.base, fontWeight: F.bold, color: C.text }}>
                       {d.emoji} {d.label} · {note}
                     </Text>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>
+                      <View style={{ flex: 1, height: 4, backgroundColor: C.bgDeep, borderRadius: 2, overflow: 'hidden' }}>
+                        <View style={{ width: `${Math.max(0, Math.min(100, v))}%`, height: '100%', backgroundColor: tone }} />
+                      </View>
+                      <Text style={{ fontSize: F.xs, color: idx === 0 ? C.primary : C.textMuted, fontWeight: idx === 0 ? F.bold : F.normal }}>
+                        {idx === 0 ? '重点督办' : idx === 1 ? '持续关注' : '保持巩固'}
+                      </Text>
+                    </View>
                   </View>
                   <Text style={{ fontSize: F.md, fontWeight: F.black, color: tone, fontVariant: ['tabular-nums'] }}>{v}</Text>
                 </View>
@@ -233,9 +258,25 @@ export default function SatisfactionPage() {
               各项指数处于 40~75 区间，市民评价总体平稳。提升民生满意与 GDP 指数至 75 以上可解锁更多口碑标签。
             </Text>
           )}
+          <HairlineRule />
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            {[
+              { label: '达标维度', value: `${values.filter(v => v >= 70).length} / 4`, color: C.success },
+              { label: '预警维度', value: `${values.filter(v => v < 40).length} / 4`, color: C.primary },
+              { label: '民调期数', value: `${history.length} 期`, color: C.navy },
+            ].map(s => (
+              <View key={s.label} style={{
+                flex: 1, backgroundColor: C.cardMuted, borderRadius: R.xs,
+                borderWidth: 1, borderColor: C.border, paddingVertical: 8, alignItems: 'center',
+              }}>
+                <Text style={{ fontSize: F.sm, color: C.textMuted }}>{s.label}</Text>
+                <Text style={{ fontSize: F.lg, fontWeight: F.black, color: s.color, marginTop: 3, fontVariant: ['tabular-nums'] }}>{s.value}</Text>
+              </View>
+            ))}
+          </View>
         </View>
         <View style={{ marginTop: 12 }}>
-          <SealBadge label="数据来源：市民走访" tone="navy" />
+          <SealBadge label={hasRealHistory ? "数据来源：月度实绩采样" : "数据来源：市民走访"} tone="navy" />
         </View>
       </ScrollView>
     </View>

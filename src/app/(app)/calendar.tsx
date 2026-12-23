@@ -25,6 +25,7 @@ type CalendarItem = {
   detail: string;
   tone: 'primary' | 'gold' | 'success' | 'navy';
   status?: string;
+  deadlineDay?: number;
   route?: string;
 };
 
@@ -68,13 +69,14 @@ export default function CalendarPage() {
       if (t.status === 'completed' || t.status === 'failed') continue;
       list.push({
         id: `t-${t.id}`,
-        day: Number(t.deadline_days ?? t.deadlineDay ?? 0),
+        day: Number(t.created_day ?? t.createdDay ?? t.deadline_days ?? t.deadlineDay ?? 0),
+        deadlineDay: Number(t.deadline_days ?? t.deadlineDay ?? 0),
         kind: 'task',
         kindLabel: '上司任务',
         title: t.title || '未命名任务',
         detail: `进度 ${t.current_value ?? t.currentValue ?? 0}/${t.target_value ?? t.targetValue ?? 1} · 奖励政绩 +${t.reward_merit ?? t.rewardMerit ?? 0}`,
         tone: 'primary',
-        status: t.status,
+        status: t.deadline_days ? `截止第${t.deadline_days}天` : t.status,
         route: '/tasks',
       });
     }
@@ -105,11 +107,11 @@ export default function CalendarPage() {
     for (const c of (careers.data ?? []) as any[]) {
       list.push({
         id: `c-${c.id}`,
-        day: Number(c.game_day ?? c.gameDay ?? 0),
+        day: Number(c.game_day ?? c.gameDay ?? c.ended_day ?? c.endedDay ?? 0),
         kind: 'career',
         kindLabel: '仕途履历',
-        title: c.title || c.event || '履历记录',
-        detail: c.description || '重要任职节点',
+        title: c.title || c.event || `${c.rank_name || c.rankName || ''} 任期履历` || '履历记录',
+        detail: c.description || (c.city_name ? `${c.city_name} · 政绩 ${c.merit_total ?? 0}` : '重要任职节点'),
         tone: 'success',
         route: '/career-history',
       });
@@ -151,7 +153,7 @@ export default function CalendarPage() {
   const maxDensity = Math.max(1, ...density);
 
   const imminent = useMemo(
-    () => items.filter(i => i.kind === 'task' && i.day >= currentDay).sort((a, b) => a.day - b.day),
+    () => items.filter(i => i.kind === 'task' && (i.deadlineDay ?? i.day) >= currentDay).sort((a, b) => (a.deadlineDay ?? a.day) - (b.deadlineDay ?? b.day)),
     [items, currentDay],
   );
 

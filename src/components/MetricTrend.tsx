@@ -13,10 +13,11 @@ interface MetricTrendProps {
   color: string;
   width?: number;
   height?: number;
+  dark?: boolean;
 }
 
 export const MetricTrend = React.memo(function MetricTrend({
-  data, labels, color, width = 260, height = 48,
+  data, labels, color, width = 260, height = 48, dark = false,
 }: MetricTrendProps) {
   const pts = useMemo(() => {
     const padX = 6, padY = 7;
@@ -31,7 +32,7 @@ export const MetricTrend = React.memo(function MetricTrend({
   const lineD = pts.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
   const areaD = `${lineD} L${pts[pts.length - 1].x},${height} L${pts[0].x},${height} Z`;
   const delta = data.length >= 2 ? data[data.length - 1] - data[0] : 0;
-  const gradId = `mt-${color.replace('#', '')}`;
+  const gradId = `mt-${color.replace('#', '')}-${dark ? 'd' : 'l'}`;
 
   return (
     <View>
@@ -44,21 +45,21 @@ export const MetricTrend = React.memo(function MetricTrend({
         </Defs>
         {[0.25, 0.5, 0.75].map(r => (
           <Line key={r} x1={4} y1={height * r} x2={width - 4} y2={height * r}
-            stroke={C.divider} strokeWidth={0.8} strokeDasharray="2 3" />
+            stroke={dark ? 'rgba(255,255,255,0.12)' : C.divider} strokeWidth={0.8} strokeDasharray="2 3" />
         ))}
         <Path d={areaD} fill={`url(#${gradId})`} />
         <Path d={lineD} fill="none" stroke={color} strokeWidth={1.8} strokeLinejoin="round" strokeLinecap="round" />
         {pts.map((p, i) => (
           <Circle key={i} cx={p.x} cy={p.y} r={i === pts.length - 1 ? 3 : 1.5}
-            fill={i === pts.length - 1 ? color : C.card} stroke={color} strokeWidth={1.2} />
+            fill={i === pts.length - 1 ? color : (dark ? '#1D2535' : C.card)} stroke={color} strokeWidth={1.2} />
         ))}
       </Svg>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 2 }}>
-        <Text style={{ fontSize: F.xs, color: C.textHint }}>{labels?.[0] ?? '6期前'}</Text>
+        <Text style={{ fontSize: F.xs, color: dark ? '#7A9AB8' : C.textHint }}>{labels?.[0] ?? '6期前'}</Text>
         <Text style={{ fontSize: F.xs, color: delta >= 0 ? C.success : C.primary, fontWeight: F.bold }}>
           {delta >= 0 ? '▲ +' : '▼ '}{delta}
         </Text>
-        <Text style={{ fontSize: F.xs, color: C.textHint }}>{labels?.[labels.length - 1] ?? '本期'}</Text>
+        <Text style={{ fontSize: F.xs, color: dark ? '#7A9AB8' : C.textHint }}>{labels?.[labels.length - 1] ?? '本期'}</Text>
       </View>
     </View>
   );

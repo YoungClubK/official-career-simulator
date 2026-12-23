@@ -570,8 +570,20 @@ export interface PlayerSave {
   surveyProjects: SurveyProjectState[];
   // 政策研究持久化状态
   policyProjects: PolicyProjectState[];
+  /** 真实历史采样：每 30 游戏天记录一次四维城市指数与综合满意度 */
+  governanceHistory: GovernanceHistoryPoint[];
   createdAt: string;
   updatedAt: string;
+}
+
+/** 治理历史采样点（供首页城市趋势与满意度仪表盘读取真实走势） */
+export interface GovernanceHistoryPoint {
+  day: number;
+  gdp: number;
+  livelihood: number;
+  ecology: number;
+  business: number;
+  satisfaction: number;
 }
 
 // ── 反腐案件持久化类型 ──────────────────────────────────────────
