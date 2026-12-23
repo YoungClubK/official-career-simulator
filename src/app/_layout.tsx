@@ -2,9 +2,7 @@ import * as Sentry from '@sentry/react-native';
 import { Stack } from 'expo-router';
 import { PortalHost } from '@rn-primitives/portal';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { ActivityIndicator, View } from 'react-native';
 
-import { SessionProvider, useSession } from '@/ctx';
 import { GameProvider } from '@/ctx/GameContext';
 import "../global.css";
 
@@ -13,25 +11,10 @@ Sentry.init({
 });
 
 function RootLayoutNav() {
-  const { session, isLoading } = useSession();
-
-  if (isLoading) {
-    return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F5F4F1' }}>
-        <ActivityIndicator size="large" color="#C8102E" />
-      </View>
-    );
-  }
-
   return (
     <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Protected guard={!session}>
-        <Stack.Screen name="index" />
-        <Stack.Screen name="(auth)" />
-      </Stack.Protected>
-      <Stack.Protected guard={!!session}>
-        <Stack.Screen name="(app)" />
-      </Stack.Protected>
+      <Stack.Screen name="index" />
+      <Stack.Screen name="(app)" />
     </Stack>
   );
 }
@@ -39,12 +22,10 @@ function RootLayoutNav() {
 const RootLayout: React.FC = () => {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <SessionProvider>
-        <GameProvider>
-          <RootLayoutNav />
-          <PortalHost />
-        </GameProvider>
-      </SessionProvider>
+      <GameProvider>
+        <RootLayoutNav />
+        <PortalHost />
+      </GameProvider>
     </GestureHandlerRootView>
   );
 };

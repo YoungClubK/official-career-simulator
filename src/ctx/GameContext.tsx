@@ -5,8 +5,6 @@ import type { PlayerSave, MonthlyReport } from '@/types/game';
 import type { ExchangeOfficer } from '@/db/gameApi';
 import { RANK_CONFIG, GAME_YEAR_DAYS } from '@/types/game';
 import { getRandomMinistry } from '@/types/game';
-import { supabase } from '@/client/supabase';
-import { getOrCreateDeviceId } from '@/lib/deviceId';
 
 export interface AnnualPromoCandidate {
   id: string; name: string; subLevel: number;
@@ -211,8 +209,6 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   // 防止并发推进
   const isAdvancingRef = useRef(false);
   const granularityRef = useRef<'天' | '周' | '月'>('月');
-  // 排行榜上报：每30游戏天上报一次，避免频繁调用
-  const lastReportDayRef = useRef<number>(-1);
 
   useEffect(() => { saveRef.current = save; }, [save]);
   useEffect(() => { granularityRef.current = timeGranularity; }, [timeGranularity]);
@@ -739,32 +735,6 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       }
     }
 
-    // ── 排行榜数据上报（每30游戏天触发一次，静默后台执行）──
-    const reportThreshold = Math.floor(newGameDays / 30);
-    const lastThreshold   = Math.floor(lastReportDayRef.current / 30);
-    if (lastReportDayRef.current < 0 || reportThreshold > lastThreshold) {
-      lastReportDayRef.current = newGameDays;
-      // fire-and-forget：不阻塞游戏推进
-      void (async () => {
-        try {
-          const deviceId = await getOrCreateDeviceId();
-          await supabase.functions.invoke('update-user-stats', {
-            body: {
-              device_id:         deviceId,
-              nickname:          current.playerName,
-              rank_level:        current.rankLevel,
-              merit_points:      Math.round(bonusMerit > 0 ? bonusMerit : cumMerit),
-              days_to_rank:      newGameDays,
-              achievement_count: 0,       // 成就数量由独立流程更新
-              is_active_today:   true,
-              weekly_merit:      Math.max(0, Math.round((bonusMerit > 0 ? bonusMerit : cumMerit) - current.meritPoints)),
-            },
-          });
-        } catch {
-          // 上报失败不影响游戏体验，静默忽略
-        }
-      })();
-    }
     } finally {
       isAdvancingRef.current = false;
     }

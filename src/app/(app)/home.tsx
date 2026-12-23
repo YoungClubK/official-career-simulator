@@ -5,10 +5,10 @@ import { useRouter } from 'expo-router';
 import { useFocusEffect } from 'expo-router';
 import type { RelativePathString } from 'expo-router';
 import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withSequence, withTiming, Easing } from 'react-native-reanimated';
-import { supabase } from '@/client/supabase';
 import { useGame } from '@/ctx/GameContext';
 import type { AnnualPromoCandidate, UpperInspectEvent } from '@/ctx/GameContext';
-import { getBossTasks, getPoliceCases, deleteSave, resolveSubVisit, getAllReports, markReportsRead, promoteSubordinate } from '@/db/gameApi';
+import { getBossTasks, getPoliceCases, resolveSubVisit, getAllReports, markReportsRead, promoteSubordinate } from '@/db/gameApi';
+import { clearLocalSave } from '@/lib/localDb';
 import { gameDaysToDate, RANK_CONFIG, getAvatarEmoji, getAvatarBgColor, SUB_LEVEL_NAMES, getDeptNameByRank, CONCURRENT_POST_CONFIG, getAvailableConcurrentPosts, MINISTRY_POOL, formatMoney, estimateNationalGdp, GAME_YEAR_DAYS } from '@/types/game';
 import type { DeptKey } from '@/types/game';
 import { StatBar } from '@/components/StatBar';
@@ -58,7 +58,6 @@ export default function HomeScreen() {
   const [pendingTaskCount, setPendingTaskCount] = useState(0);
   const [pendingCaseCount, setPendingCaseCount] = useState(0);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  const [deletingArchive, setDeletingArchive] = useState(false);
   // 下属拜访弹窗
   const [visitModal, setVisitModal] = useState(false);
   // 月度报告弹窗
@@ -94,19 +93,13 @@ export default function HomeScreen() {
     }
   }, [save?.id]);
 
-  const handleSignOut = async () => {
-    setIsRunning(false);
-    await supabase.auth.signOut();
-    router.replace('/(auth)/sign-in');
-  };
-
   const handleDeleteSave = async () => {
-    if (!save) return;
-    setDeletingArchive(true);
-    await deleteSave(save.id);
     setIsRunning(false);
-    await supabase.auth.signOut();
-    router.replace('/(auth)/sign-in');
+    // 本地存档：清空全部数据后重新加载，进入角色创建
+    clearLocalSave();
+    await refreshSave();
+    setShowDeleteConfirm(false);
+    router.replace('/(app)/character-create');
   };
 
   const handleVisitResponse = async (accept: boolean) => {
@@ -876,7 +869,6 @@ export default function HomeScreen() {
           {/* ══ 更多功能（折叠低频）══ */}
           <SectionHeader label="更多功能" />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: -6 }}>
-            <NavCard label="干部排名" icon="🏆" onPress={() => router.push('/(app)/leaderboard')} />
             <NavCard label="年度排行" icon="📈" onPress={() => router.push('/(app)/annual-report')} />
             <NavCard
               label="游戏百科" icon="📖"
@@ -885,7 +877,6 @@ export default function HomeScreen() {
             />
             <NavCard label="更新说明" icon="📣" onPress={() => router.push('/(app)/changelog')} />
             <NavCard label="删除存档" icon="🗑️" onPress={() => setShowDeleteConfirm(true)} />
-            <NavCard label="退出登录" icon="🚪" onPress={handleSignOut} />
           </View>
 
           {/* 兼职摘要条 */}
@@ -995,11 +986,10 @@ export default function HomeScreen() {
               </Pressable>
               <Pressable
                 onPress={handleDeleteSave}
-                disabled={deletingArchive}
                 style={{ flex: 1, paddingVertical: 11, backgroundColor: '#A62121', alignItems: 'center' }}
               >
                 <Text style={{ color: '#fff', fontSize: 14, fontWeight: '700' }}>
-                  {deletingArchive ? '删除中…' : '确认删除'}
+                  确认删除
                 </Text>
               </Pressable>
             </View>
@@ -1480,12 +1470,10 @@ export default function HomeScreen() {
               <Pressable
                 onPress={async () => {
                   clearGameOver();
-                  if (save) {
-                    setIsRunning(false);
-                    await deleteSave(save.id);
-                    await supabase.auth.signOut();
-                    router.replace('/(auth)/sign-in');
-                  }
+                  setIsRunning(false);
+                  clearLocalSave();
+                  await refreshSave();
+                  router.replace('/(app)/character-create');
                 }}
                 style={{ backgroundColor: '#A62121', paddingVertical: 14, alignItems: 'center' }}
               >

@@ -1,14 +1,6 @@
-import { createClient } from '@supabase/supabase-js'
+// 本地存档入口：不再连接 Supabase，全部数据存于 localStorage。
+// 保留 supabase 命名仅为兼容现有数据层调用写法。
 import 'expo-sqlite/localStorage/install';
+import { localSupabase } from '@/lib/localDb';
 
-const supabaseUrl: string = process.env.EXPO_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co'
-const supabaseAnonKey: string = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || 'placeholder'
-
-export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-  auth: {
-    storage: localStorage,
-    autoRefreshToken: true,
-    persistSession: true,
-    detectSessionInUrl: false,
-  },
-})
+export const supabase = localSupabase;

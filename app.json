@@ -30,8 +30,7 @@
       "expo-sqlite",
       "expo-font",
       "expo-system-ui",
-      "expo-image",
-      "expo-secure-store"
+      "expo-image"
     ],
     "router": {
       "root": "src"

@@ -1,1 +1,0 @@
-ALTER TABLE career_records ADD COLUMN IF NOT EXISTS user_id uuid;
