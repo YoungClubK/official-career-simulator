@@ -62,3 +62,4 @@ package.json.[0-9]*
 .autotest/diag.mjs
 .autotest/dom-probe.json
 .autotest/finalize.mjs
+.autotest/_tmp_peek/
