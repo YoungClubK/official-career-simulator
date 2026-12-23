@@ -1,0 +1,90 @@
+{
+  "generated_at": "2026-12-23T07:22:25.692Z",
+  "base_url": "http://localhost:8081",
+  "tests": [
+    {
+      "name": "1. 启动与建档",
+      "status": "PASS",
+      "detail": "角色创建页建档：填名=功能测试官员，点击={\"ok\":true,\"tag\":\"DIV\"}，进入主页=true",
+      "screenshot": "screenshots/func_01_character-create.png"
+    },
+    {
+      "name": "2. 顶栏数值",
+      "status": "PASS",
+      "detail": "命中标签=政绩/资金/道德/上司；数值={\"政绩\":\"0\",\"资金\":\"500\",\"道德\":\"80\",\"上司\":\"50\"}",
+      "screenshot": "screenshots/func_02_topbar.png"
+    },
+    {
+      "name": "3. 时间推进",
+      "status": "PASS",
+      "detail": "点击={\"ok\":true,\"tag\":\"DIV\"}；日期 2020年1月1日→2020年1月31日（变化=true）；政绩 0→6（变化=true）",
+      "screenshot": "screenshots/func_03_time-advance.png"
+    },
+    {
+      "name": "4. 入口跳转-上司任务",
+      "status": "PASS",
+      "detail": "URL http://localhost:8081/home→http://localhost:8081/tasks（变化=true）；bodyLen=498",
+      "screenshot": "screenshots/func_04_上司任务.png"
+    },
+    {
+      "name": "4. 入口跳转-突发事件",
+      "status": "PASS",
+      "detail": "URL http://localhost:8081/home→http://localhost:8081/events（变化=true）；bodyLen=341",
+      "screenshot": "screenshots/func_04_突发事件.png"
+    },
+    {
+      "name": "4. 入口跳转-信访处置",
+      "status": "PASS",
+      "detail": "URL http://localhost:8081/home→http://localhost:8081/petition-center（变化=true）；bodyLen=205",
+      "screenshot": "screenshots/func_04_信访处置.png"
+    },
+    {
+      "name": "4. 入口跳转-下属管理",
+      "status": "PASS",
+      "detail": "URL http://localhost:8081/home→http://localhost:8081/subordinates（变化=true）；bodyLen=670",
+      "screenshot": "screenshots/func_04_下属管理.png"
+    },
+    {
+      "name": "4. 入口跳转-城市财政",
+      "status": "PASS",
+      "detail": "URL http://localhost:8081/home→http://localhost:8081/fiscal（变化=true）；bodyLen=372",
+      "screenshot": "screenshots/func_04_城市财政.png"
+    },
+    {
+      "name": "4. 入口跳转-晋升申请",
+      "status": "PASS",
+      "detail": "URL http://localhost:8081/home→http://localhost:8081/promotion（变化=true）；bodyLen=413",
+      "screenshot": "screenshots/func_04_晋升申请.png"
+    },
+    {
+      "name": "4. 入口跳转-仕途履历",
+      "status": "PASS",
+      "detail": "URL http://localhost:8081/home→http://localhost:8081/career-history（变化=true）；bodyLen=244",
+      "screenshot": "screenshots/func_04_仕途履历.png"
+    },
+    {
+      "name": "4. 入口跳转-家庭生活",
+      "status": "PASS",
+      "detail": "URL http://localhost:8081/home→http://localhost:8081/family（变化=true）；bodyLen=266",
+      "screenshot": "screenshots/func_04_家庭生活.png"
+    },
+    {
+      "name": "5. 存档持久化",
+      "status": "PASS",
+      "detail": "刷新前政绩=168，刷新后政绩=168，保持=true（URL=http://localhost:8081/home）",
+      "screenshot": "screenshots/func_05_persist.png"
+    },
+    {
+      "name": "6. 无运行时错误",
+      "status": "PASS",
+      "detail": "Runtime.exceptionThrown=0，console.error/log.error=0，合计=0",
+      "screenshot": "screenshots/func_06_runtime.png"
+    }
+  ],
+  "summary": {
+    "pass": 13,
+    "fail": 0,
+    "total": 13
+  },
+  "errors": []
+}

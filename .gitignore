@@ -55,3 +55,10 @@ history/*.json
 package.json.[0-9]*
 .native-wind-cache
 .vite
+
+# 自动化测试临时产物（浏览器 profile / 临时探针）
+.autotest/profile*/
+.autotest/expo-server.log
+.autotest/diag.mjs
+.autotest/dom-probe.json
+.autotest/finalize.mjs

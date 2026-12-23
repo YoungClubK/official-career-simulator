@@ -1,0 +1,198 @@
+{
+  "generated_at": "2026-12-23T07:20:59.340Z",
+  "target": "http://localhost:8081",
+  "tool": "stress-test.mjs",
+  "tests": [
+    {
+      "name": "高频时间推进",
+      "status": "pass",
+      "detail": {
+        "clicks": 40,
+        "clicked": 40,
+        "notFound": 0,
+        "emptyReads": 0,
+        "crashed": false,
+        "bodyLenMin": 912,
+        "bodyLenMax": 1157,
+        "gameDaysBefore": 30,
+        "gameDaysAfter": 180,
+        "daysGained": 150,
+        "durationMs": 6715,
+        "screenshot": "screenshots/stress_01_after_advance.png"
+      }
+    },
+    {
+      "name": "快速入口切换",
+      "status": "pass",
+      "detail": {
+        "roundTrips": 20,
+        "okCount": 20,
+        "failCount": 0,
+        "failures": [],
+        "durationMs": 54804,
+        "screenshot": "screenshots/stress_02_after_navigation.png"
+      }
+    },
+    {
+      "name": "长时间运行",
+      "status": "pass",
+      "detail": {
+        "requestedMs": 30000,
+        "actualMs": 30914,
+        "started": true,
+        "paused": true,
+        "sampleCount": 15,
+        "anomaly": 0,
+        "daysStart": 210,
+        "daysEnd": 720,
+        "daysGained": 510,
+        "firstSamples": [
+          {
+            "atMs": 2112,
+            "bodyLen": 1002,
+            "gameDays": 210,
+            "crashed": false
+          },
+          {
+            "atMs": 4160,
+            "bodyLen": 1002,
+            "gameDays": 240,
+            "crashed": false
+          },
+          {
+            "atMs": 6202,
+            "bodyLen": 1002,
+            "gameDays": 270,
+            "crashed": false
+          }
+        ],
+        "lastSamples": [
+          {
+            "atMs": 26389,
+            "bodyLen": 1240,
+            "gameDays": 630,
+            "crashed": false
+          },
+          {
+            "atMs": 28433,
+            "bodyLen": 1242,
+            "gameDays": 660,
+            "crashed": false
+          },
+          {
+            "atMs": 30481,
+            "bodyLen": 1242,
+            "gameDays": 720,
+            "crashed": false
+          }
+        ],
+        "screenshot": "screenshots/stress_03_after_longrun.png"
+      }
+    },
+    {
+      "name": "存档完整性",
+      "status": "pass",
+      "detail": {
+        "before": {
+          "ok": true,
+          "bytes": 15404,
+          "isObject": true,
+          "tableNames": [
+            "player_saves",
+            "subordinates",
+            "boss_tasks",
+            "police_cases",
+            "event_records",
+            "family_members",
+            "construction_projects",
+            "governing_areas",
+            "recruit_candidates",
+            "welfare_actions",
+            "city_finance",
+            "secretary",
+            "monthly_meetings",
+            "monthly_reports",
+            "leadership_band",
+            "subordinate_resumes",
+            "enterprises",
+            "petition_events",
+            "career_records",
+            "player_achievements",
+            "tutorial_progress",
+            "user_stats",
+            "leaderboard_weekly_archive"
+          ],
+          "player_saves_isArray": true,
+          "saveCount": 1,
+          "seq": 37,
+          "seqIsNumber": true,
+          "sample": {
+            "id": "local-mxzssa2o-1"
+          },
+          "hasBadNumber": false
+        },
+        "after": {
+          "ok": true,
+          "bytes": 69481,
+          "isObject": true,
+          "tableNames": [
+            "player_saves",
+            "subordinates",
+            "boss_tasks",
+            "police_cases",
+            "event_records",
+            "family_members",
+            "construction_projects",
+            "governing_areas",
+            "recruit_candidates",
+            "welfare_actions",
+            "city_finance",
+            "secretary",
+            "monthly_meetings",
+            "monthly_reports",
+            "leadership_band",
+            "subordinate_resumes",
+            "enterprises",
+            "petition_events",
+            "career_records",
+            "player_achievements",
+            "tutorial_progress",
+            "user_stats",
+            "leaderboard_weekly_archive"
+          ],
+          "player_saves_isArray": true,
+          "saveCount": 1,
+          "seq": 199,
+          "seqIsNumber": true,
+          "sample": {
+            "id": "local-mxzssa2o-1"
+          },
+          "hasBadNumber": false
+        },
+        "reasons": [],
+        "notes": "校验 GAME_LOCAL_DB_V1 可解析、tables.player_saves 为非空数组、seq 为数字、无 NaN/Infinity、前后体积合理"
+      }
+    },
+    {
+      "name": "运行时错误监控",
+      "status": "pass",
+      "detail": {
+        "total": 0,
+        "exceptionThrown": 0,
+        "consoleError": 0,
+        "fatalCount": 0,
+        "sample": []
+      }
+    }
+  ],
+  "summary": {
+    "total": 5,
+    "passed": 5,
+    "failed": 0,
+    "warned": 0,
+    "totalRuntimeErrors": 0,
+    "durationMs": 42917,
+    "finishedAt": "2026-12-23T07:21:42.257Z"
+  },
+  "errors": []
+}

@@ -1,0 +1,358 @@
+{
+  "scenes": [
+    {
+      "name": "角色创建",
+      "route": "/character-create",
+      "status": "pass",
+      "reasons": [
+        "全部检查通过"
+      ],
+      "screenshot": "visual-current/01_character-create.png",
+      "navigated": true,
+      "baseSize": 63775,
+      "currentSize": 61961,
+      "sizeDiff": 0.028,
+      "sizeSuspicious": false,
+      "textRetention": 1,
+      "keyElementsTotal": 19,
+      "keyElementsMatched": 19,
+      "keyTextOk": true,
+      "overflow": false,
+      "layout": {
+        "scrollWidth": 1280,
+        "innerWidth": 1280,
+        "overflow": false
+      }
+    },
+    {
+      "name": "主页",
+      "route": "/home",
+      "status": "pass",
+      "reasons": [
+        "全部检查通过"
+      ],
+      "screenshot": "visual-current/02_home.png",
+      "navigated": true,
+      "baseSize": 97382,
+      "currentSize": 93947,
+      "sizeDiff": 0.035,
+      "sizeSuspicious": false,
+      "textRetention": 1,
+      "keyElementsTotal": 80,
+      "keyElementsMatched": 80,
+      "keyTextOk": true,
+      "overflow": false,
+      "layout": {
+        "scrollWidth": 1280,
+        "innerWidth": 1280,
+        "overflow": false
+      }
+    },
+    {
+      "name": "上司任务",
+      "route": "/tasks",
+      "status": "pass",
+      "reasons": [
+        "全部检查通过"
+      ],
+      "screenshot": "visual-current/03_01_tasks.png",
+      "navigated": true,
+      "baseSize": 73038,
+      "currentSize": 73038,
+      "sizeDiff": 0,
+      "sizeSuspicious": false,
+      "textRetention": 1,
+      "keyElementsTotal": 50,
+      "keyElementsMatched": 50,
+      "keyTextOk": true,
+      "overflow": false,
+      "layout": {
+        "scrollWidth": 1280,
+        "innerWidth": 1280,
+        "overflow": false
+      }
+    },
+    {
+      "name": "突发事件",
+      "route": "/events",
+      "status": "pass",
+      "reasons": [
+        "全部检查通过"
+      ],
+      "screenshot": "visual-current/03_02_events.png",
+      "navigated": true,
+      "baseSize": 22627,
+      "currentSize": 21496,
+      "sizeDiff": 0.05,
+      "sizeSuspicious": false,
+      "textRetention": 1,
+      "keyElementsTotal": 9,
+      "keyElementsMatched": 9,
+      "keyTextOk": true,
+      "overflow": false,
+      "layout": {
+        "scrollWidth": 1280,
+        "innerWidth": 1280,
+        "overflow": false
+      }
+    },
+    {
+      "name": "信访处置",
+      "route": "/petition-center",
+      "status": "pass",
+      "reasons": [
+        "全部检查通过"
+      ],
+      "screenshot": "visual-current/03_03_petition-center.png",
+      "navigated": true,
+      "baseSize": 45429,
+      "currentSize": 45661,
+      "sizeDiff": 0.005,
+      "sizeSuspicious": false,
+      "textRetention": 0.923,
+      "keyElementsTotal": 26,
+      "keyElementsMatched": 24,
+      "keyTextOk": true,
+      "overflow": false,
+      "layout": {
+        "scrollWidth": 1280,
+        "innerWidth": 1280,
+        "overflow": false
+      }
+    },
+    {
+      "name": "施政行动",
+      "route": "/governance-actions",
+      "status": "pass",
+      "reasons": [
+        "全部检查通过"
+      ],
+      "screenshot": "visual-current/03_04_governance-actions.png",
+      "navigated": true,
+      "baseSize": 91505,
+      "currentSize": 91505,
+      "sizeDiff": 0,
+      "sizeSuspicious": false,
+      "textRetention": 1,
+      "keyElementsTotal": 50,
+      "keyElementsMatched": 50,
+      "keyTextOk": true,
+      "overflow": false,
+      "layout": {
+        "scrollWidth": 1280,
+        "innerWidth": 1280,
+        "overflow": false
+      }
+    },
+    {
+      "name": "下属管理",
+      "route": "/subordinates",
+      "status": "pass",
+      "reasons": [
+        "全部检查通过"
+      ],
+      "screenshot": "visual-current/03_05_subordinates.png",
+      "navigated": true,
+      "baseSize": 81301,
+      "currentSize": 81301,
+      "sizeDiff": 0,
+      "sizeSuspicious": false,
+      "textRetention": 1,
+      "keyElementsTotal": 50,
+      "keyElementsMatched": 50,
+      "keyTextOk": true,
+      "overflow": false,
+      "layout": {
+        "scrollWidth": 1280,
+        "innerWidth": 1280,
+        "overflow": false
+      }
+    },
+    {
+      "name": "职能管理",
+      "route": "/departments",
+      "status": "pass",
+      "reasons": [
+        "全部检查通过"
+      ],
+      "screenshot": "visual-current/03_06_departments.png",
+      "navigated": true,
+      "baseSize": 85146,
+      "currentSize": 84582,
+      "sizeDiff": 0.007,
+      "sizeSuspicious": false,
+      "textRetention": 1,
+      "keyElementsTotal": 50,
+      "keyElementsMatched": 50,
+      "keyTextOk": true,
+      "overflow": false,
+      "layout": {
+        "scrollWidth": 1280,
+        "innerWidth": 1280,
+        "overflow": false
+      }
+    },
+    {
+      "name": "城市财政",
+      "route": "/fiscal",
+      "status": "pass",
+      "reasons": [
+        "全部检查通过"
+      ],
+      "screenshot": "visual-current/03_07_fiscal.png",
+      "navigated": true,
+      "baseSize": 58814,
+      "currentSize": 58814,
+      "sizeDiff": 0,
+      "sizeSuspicious": false,
+      "textRetention": 1,
+      "keyElementsTotal": 47,
+      "keyElementsMatched": 47,
+      "keyTextOk": true,
+      "overflow": false,
+      "layout": {
+        "scrollWidth": 1280,
+        "innerWidth": 1280,
+        "overflow": false
+      }
+    },
+    {
+      "name": "派系关系",
+      "route": "/factions",
+      "status": "pass",
+      "reasons": [
+        "全部检查通过"
+      ],
+      "screenshot": "visual-current/03_08_factions.png",
+      "navigated": true,
+      "baseSize": 71632,
+      "currentSize": 71632,
+      "sizeDiff": 0,
+      "sizeSuspicious": false,
+      "textRetention": 1,
+      "keyElementsTotal": 45,
+      "keyElementsMatched": 45,
+      "keyTextOk": true,
+      "overflow": false,
+      "layout": {
+        "scrollWidth": 1280,
+        "innerWidth": 1280,
+        "overflow": false
+      }
+    },
+    {
+      "name": "晋升申请",
+      "route": "/promotion",
+      "status": "pass",
+      "reasons": [
+        "全部检查通过"
+      ],
+      "screenshot": "visual-current/03_09_promotion.png",
+      "navigated": true,
+      "baseSize": 67946,
+      "currentSize": 67946,
+      "sizeDiff": 0,
+      "sizeSuspicious": false,
+      "textRetention": 1,
+      "keyElementsTotal": 50,
+      "keyElementsMatched": 50,
+      "keyTextOk": true,
+      "overflow": false,
+      "layout": {
+        "scrollWidth": 1280,
+        "innerWidth": 1280,
+        "overflow": false
+      }
+    },
+    {
+      "name": "仕途履历",
+      "route": "/career-history",
+      "status": "pass",
+      "reasons": [
+        "全部检查通过"
+      ],
+      "screenshot": "visual-current/03_10_career-history.png",
+      "navigated": true,
+      "baseSize": 45319,
+      "currentSize": 45319,
+      "sizeDiff": 0,
+      "sizeSuspicious": false,
+      "textRetention": 1,
+      "keyElementsTotal": 38,
+      "keyElementsMatched": 38,
+      "keyTextOk": true,
+      "overflow": false,
+      "layout": {
+        "scrollWidth": 1280,
+        "innerWidth": 1280,
+        "overflow": false
+      }
+    },
+    {
+      "name": "家庭生活",
+      "route": "/family",
+      "status": "pass",
+      "reasons": [
+        "全部检查通过"
+      ],
+      "screenshot": "visual-current/03_11_family.png",
+      "navigated": true,
+      "baseSize": 55840,
+      "currentSize": 55840,
+      "sizeDiff": 0,
+      "sizeSuspicious": false,
+      "textRetention": 1,
+      "keyElementsTotal": 28,
+      "keyElementsMatched": 28,
+      "keyTextOk": true,
+      "overflow": false,
+      "layout": {
+        "scrollWidth": 1280,
+        "innerWidth": 1280,
+        "overflow": false
+      }
+    },
+    {
+      "name": "游戏百科",
+      "route": "/wiki",
+      "status": "pass",
+      "reasons": [
+        "全部检查通过"
+      ],
+      "screenshot": "visual-current/03_12_wiki.png",
+      "navigated": true,
+      "baseSize": 136700,
+      "currentSize": 136700,
+      "sizeDiff": 0,
+      "sizeSuspicious": false,
+      "textRetention": 1,
+      "keyElementsTotal": 50,
+      "keyElementsMatched": 50,
+      "keyTextOk": true,
+      "overflow": false,
+      "layout": {
+        "scrollWidth": 1280,
+        "innerWidth": 1280,
+        "overflow": false
+      }
+    }
+  ],
+  "summary": {
+    "generatedAt": "2026-12-23T07:25:51.195Z",
+    "baseUrl": "http://localhost:8081",
+    "totalScenes": 14,
+    "passed": 14,
+    "suspect": 0,
+    "failed": 0,
+    "skipped": 0,
+    "avgTextRetention": 0.995,
+    "overflowScenes": [],
+    "sizeSuspiciousScenes": [],
+    "keyTextFailedScenes": [],
+    "thresholds": {
+      "sizeDiff": 0.3,
+      "minKeyElements": 3,
+      "retentionWarn": 0.7
+    }
+  }
+}

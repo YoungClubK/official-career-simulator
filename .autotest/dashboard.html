@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>人民公仆模拟器 · 全量游戏测试报告</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --panel:#ffffff; --ink:#1c2230; --muted:#6b7280; --line:#e5e7eb;
+    --ok:#16a34a; --okbg:#e8f7ee; --warn:#d97706; --warnbg:#fff5e6; --bad:#dc2626; --badbg:#fdecec;
+    --accent:#2563eb; --accentbg:#eaf1ff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+  .wrap{max-width:1180px;margin:0 auto;padding:32px 20px 64px}
+  header{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:24px}
+  h1{font-size:28px;margin:0 0 6px;font-weight:700}
+  .sub{color:var(--muted);font-size:14px}
+  .badge{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600}
+  .badge.ok{background:var(--okbg);color:var(--ok)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:24px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:0 1px 3px rgba(0,0,0,.03)}
+  .card .label{font-size:13px;color:var(--muted);margin-bottom:6px}
+  .card .value{font-size:28px;font-weight:700;line-height:1.1}
+  .card .value.ok{color:var(--ok)}
+  .card .foot{font-size:12px;color:var(--muted);margin-top:6px}
+  section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-bottom:20px;box-shadow:0 1px 3px rgba(0,0,0,.03)}
+  h2{font-size:19px;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+  h2 .n{display:inline-flex;width:26px;height:26px;border-radius:8px;background:var(--accentbg);color:var(--accent);align-items:center;justify-content:center;font-size:14px}
+  .phase-desc{color:var(--muted);font-size:13px;margin:0 0 16px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{text-align:left;font-weight:600;color:var(--muted);font-size:12px;padding:8px 10px;border-bottom:2px solid var(--line);white-space:nowrap}
+  td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .pill{padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+  .pill.pass{background:var(--okbg);color:var(--ok)}
+  .pill.fail{background:var(--badbg);color:var(--bad)}
+  .pill.suspect{background:var(--warnbg);color:var(--warn)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+  .shot{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+  .shot img{width:100%;display:block;aspect-ratio:1280/900;object-fit:cover;object-position:top;background:#fafafa}
+  .shot .cap{padding:8px 10px;font-size:12px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .shot .cap b{color:var(--ink);font-weight:600}
+  .meta{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-bottom:14px}
+  .meta b{color:var(--ink)}
+  details{margin-top:10px}
+  summary{cursor:pointer;color:var(--accent);font-size:13px;font-weight:600}
+  .note{background:var(--accentbg);border-left:3px solid var(--accent);padding:10px 14px;border-radius:6px;font-size:13px;margin-top:12px}
+  footer{text-align:center;color:var(--muted);font-size:12px;margin-top:32px}
+  @media(max-width:640px){.wrap{padding:20px 12px 48px}h1{font-size:22px}section{padding:16px}.card .value{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>人民公仆模拟器 · 全量游戏测试报告</h1>
+      <div class="sub">Expo Web · 本地存档版本 · 生成时间 2026-12-23 · 目标 http://localhost:8081</div>
+    </div>
+    <div class="badge ok">● 全部通过 · 0 运行时错误</div>
+  </header>
+
+  <div class="cards">
+    <div class="card"><div class="label">探索场景</div><div class="value">14</div><div class="foot">角色创建 + 主页 + 12 功能页</div></div>
+    <div class="card"><div class="label">主页可见入口</div><div class="value">32</div><div class="foot">源码 45 个 label，含锁定态</div></div>
+    <div class="card"><div class="label">功能验证</div><div class="value ok">13/13</div><div class="foot">PASS · 0 FAIL</div></div>
+    <div class="card"><div class="label">压力稳定性</div><div class="value ok">5/5</div><div class="foot">PASS · 0 运行时错误</div></div>
+    <div class="card"><div class="label">视觉回归</div><div class="value ok">14/14</div><div class="foot">PASS · 平均保留率 99.5%</div></div>
+  </div>
+
+  <section>
+    <h2><span class="n">1</span>Phase 1 · 运行时探索</h2>
+    <p class="phase-desc">真实游戏实例 CDP 探索，非源码静态推断。产出 game-map、基线截图、探索报告。</p>
+    <div class="meta"><span>总场景 <b>14</b></span><span>实际进入功能页 <b>12</b></span><span>异常 <b>0</b></span><span>基线截图 <b>14 张</b></span></div>
+    <table>
+      <thead><tr><th>场景</th><th>路由</th><th>截图</th></tr></thead>
+      <tbody>
+        <tr><td>角色创建</td><td>/character-create</td><td>01_character-create.png</td></tr>
+        <tr><td>主页</td><td>/home</td><td>02_home.png</td></tr>
+        <tr><td>上司任务</td><td>/tasks</td><td>03_01_tasks.png</td></tr>
+        <tr><td>突发事件</td><td>/events</td><td>03_02_events.png</td></tr>
+        <tr><td>信访处置</td><td>/petition-center</td><td>03_03_petition-center.png</td></tr>
+        <tr><td>施政行动</td><td>/governance-actions</td><td>03_04_governance-actions.png</td></tr>
+        <tr><td>下属管理</td><td>/subordinates</td><td>03_05_subordinates.png</td></tr>
+        <tr><td>职能管理</td><td>/departments</td><td>03_06_departments.png</td></tr>
+        <tr><td>城市财政</td><td>/fiscal</td><td>03_07_fiscal.png</td></tr>
+        <tr><td>派系关系</td><td>/factions</td><td>03_08_factions.png</td></tr>
+        <tr><td>晋升申请</td><td>/promotion</td><td>03_09_promotion.png</td></tr>
+        <tr><td>仕途履历</td><td>/career-history</td><td>03_10_career-history.png</td></tr>
+        <tr><td>家庭生活</td><td>/family</td><td>03_11_family.png</td></tr>
+        <tr><td>游戏百科</td><td>/wiki</td><td>03_12_wiki.png</td></tr>
+      </tbody>
+    </table>
+    <div class="note">存档已在 profile 中持久化，后续阶段可直接访问 /home 进入，无需重复建档。部分入口按 rankLevel 锁定（如专属秘书 Lv5、领导班子 Lv3），不计入 32 个可见入口。</div>
+  </section>
+
+  <section>
+    <h2><span class="n">2</span>Phase 2 · 功能验证</h2>
+    <p class="phase-desc">13 项验证全部 PASS：建档、顶栏数值、时间推进、8 个功能入口跳转、存档持久化、运行时错误监控。</p>
+    <div class="meta"><span>PASS <b style="color:var(--ok)">13</b></span><span>FAIL <b>0</b></span><span>运行时错误 <b>0</b></span><span>截图 <b>18 张</b></span></div>
+    <table>
+      <thead><tr><th>验证项</th><th>状态</th><th>关键结果</th></tr></thead>
+      <tbody id="funcBody"></tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2><span class="n">3</span>Phase 3 · 压力稳定性</h2>
+    <p class="phase-desc">5 个压力场景全部 PASS：高频推进、快速入口切换、长时间自动运行、存档完整性、运行时错误监控。</p>
+    <div class="meta"><span>PASS <b style="color:var(--ok)">5</b></span><span>FAIL <b>0</b></span><span>运行时错误 <b>0</b></span></div>
+    <table>
+      <thead><tr><th>场景</th><th>状态</th><th>关键结果</th></tr></thead>
+      <tbody id="stressBody"></tbody>
+    </table>
+    <details><summary>查看根因与修正说明</summary>
+      <div class="note">首轮 2 项 FAIL 源于脚本检测问题：存档字段实际为 snake_case（tables.player_saves[0].game_days 等），原脚本按 camelCase 读取导致数值恒为 null；另有遗留 Edge 占用端口导致空读。修正字段路径、加固空读重试与端口预检后重跑，5/5 全通过。</div>
+    </details>
+  </section>
+
+  <section>
+    <h2><span class="n">4</span>Phase 4 · 视觉回归</h2>
+    <p class="phase-desc">14 个场景逐一重新截图，与基线对比字节大小、文本保留率、溢出、关键文本命中。平均文本保留率 99.5%。</p>
+    <div class="meta"><span>PASS <b style="color:var(--ok)">14</b></span><span>SUSPECT <b>0</b></span><span>FAIL <b>0</b></span><span>平均保留率 <b>99.5%</b></span></div>
+    <table>
+      <thead><tr><th>场景</th><th>状态</th><th>文本保留率</th><th>关键文本</th><th>大小差异</th><th>横向溢出</th></tr></thead>
+      <tbody id="visualBody"></tbody>
+    </table>
+    <div class="note">信访处置 24/26（漏 2 个动态文本行，仍远超 ≥3 阈值）。最大大小差异仅 5.0%，远低于 30% 告警线；所有场景均无横向溢出。</div>
+  </section>
+
+  <section>
+    <h2><span class="n">5</span>截图画廊</h2>
+    <p class="phase-desc">基线截图（.autotest/screenshots/）与视觉回归当前截图（.autotest/visual-current/）对照。点击场景名查看。</p>
+    <div class="grid" id="gallery"></div>
+  </section>
+
+  <footer>报告由全量游戏测试团队生成 · 探索/功能/压力/视觉四阶段 · Expo Web 本地存档版本</footer>
+</div>
+
+<script>
+const FUNC = {"generated_at":"2026-12-23T07:22:25.692Z","base_url":"http://localhost:8081","tests":[{"name":"1. 启动与建档","status":"PASS","detail":"角色创建页建档：填名=功能测试官员，点击={\"ok\":true,\"tag\":\"DIV\"}，进入主页=true","screenshot":"screenshots/func_01_character-create.png"},{"name":"2. 顶栏数值","status":"PASS","detail":"命中标签=政绩/资金/道德/上司；数值={\"政绩\":\"0\",\"资金\":\"500\",\"道德\":\"80\",\"上司\":\"50\"}","screenshot":"screenshots/func_02_topbar.png"},{"name":"3. 时间推进","status":"PASS","detail":"点击={\"ok\":true,\"tag\":\"DIV\"}；日期 2020年1月1日→2020年1月31日（变化=true）；政绩 0→6（变化=true）","screenshot":"screenshots/func_03_time-advance.png"},{"name":"4. 入口跳转-上司任务","status":"PASS","detail":"URL http://localhost:8081/home→http://localhost:8081/tasks（变化=true）；bodyLen=498","screenshot":"screenshots/func_04_上司任务.png"},{"name":"4. 入口跳转-突发事件","status":"PASS","detail":"URL http://localhost:8081/home→http://localhost:8081/events（变化=true）；bodyLen=341","screenshot":"screenshots/func_04_突发事件.png"},{"name":"4. 入口跳转-信访处置","status":"PASS","detail":"URL http://localhost:8081/home→http://localhost:8081/petition-center（变化=true）；bodyLen=205","screenshot":"screenshots/func_04_信访处置.png"},{"name":"4. 入口跳转-下属管理","status":"PASS","detail":"URL http://localhost:8081/home→http://localhost:8081/subordinates（变化=true）；bodyLen=670","screenshot":"screenshots/func_04_下属管理.png"},{"name":"4. 入口跳转-城市财政","status":"PASS","detail":"URL http://localhost:8081/home→http://localhost:8081/fiscal（变化=true）；bodyLen=372","screenshot":"screenshots/func_04_城市财政.png"},{"name":"4. 入口跳转-晋升申请","status":"PASS","detail":"URL http://localhost:8081/home→http://localhost:8081/promotion（变化=true）；bodyLen=413","screenshot":"screenshots/func_04_晋升申请.png"},{"name":"4. 入口跳转-仕途履历","status":"PASS","detail":"URL http://localhost:8081/home→http://localhost:8081/career-history（变化=true）；bodyLen=244","screenshot":"screenshots/func_04_仕途履历.png"},{"name":"4. 入口跳转-家庭生活","status":"PASS","detail":"URL http://localhost:8081/home→http://localhost:8081/family（变化=true）；bodyLen=266","screenshot":"screenshots/func_04_家庭生活.png"},{"name":"5. 存档持久化","status":"PASS","detail":"刷新前政绩=168，刷新后政绩=168，保持=true（URL=http://localhost:8081/home）","screenshot":"screenshots/func_05_persist.png"},{"name":"6. 无运行时错误","status":"PASS","detail":"Runtime.exceptionThrown=0，console.error/log.error=0，合计=0","screenshot":"screenshots/func_06_runtime.png"}],"summary":{"pass":13,"fail":0,"total":13},"errors":[]};
+const STRESS = {"generated_at":"2026-12-23T07:20:59.340Z","target":"http://localhost:8081","tool":"stress-test.mjs","tests":[{"name":"高频时间推进","status":"pass","detail":{"clicks":40,"clicked":40,"notFound":0,"emptyReads":0,"crashed":false,"bodyLenMin":912,"bodyLenMax":1157,"gameDaysBefore":30,"gameDaysAfter":180,"daysGained":150,"durationMs":6715,"screenshot":"screenshots/stress_01_after_advance.png"}},{"name":"快速入口切换","status":"pass","detail":{"roundTrips":20,"okCount":20,"failCount":0,"failures":[],"durationMs":54804,"screenshot":"screenshots/stress_02_after_navigation.png"}},{"name":"长时间运行","status":"pass","detail":{"requestedMs":30000,"actualMs":30914,"started":true,"paused":true,"sampleCount":15,"anomaly":0,"daysStart":210,"daysEnd":720,"daysGained":510,"firstSamples":[{"atMs":2112,"bodyLen":1002,"gameDays":210,"crashed":false},{"atMs":4160,"bodyLen":1002,"gameDays":240,"crashed":false},{"atMs":6202,"bodyLen":1002,"gameDays":270,"crashed":false}],"lastSamples":[{"atMs":26389,"bodyLen":1240,"gameDays":630,"crashed":false},{"atMs":28433,"bodyLen":1242,"gameDays":660,"crashed":false},{"atMs":30481,"bodyLen":1242,"gameDays":720,"crashed":false}],"screenshot":"screenshots/stress_03_after_longrun.png"}},{"name":"存档完整性","status":"pass","detail":{"before":{"ok":true,"bytes":15404,"isObject":true,"tableNames":["player_saves","subordinates","boss_tasks","police_cases","event_records","family_members","construction_projects","governing_areas","recruit_candidates","welfare_actions","city_finance","secretary","monthly_meetings","monthly_reports","leadership_band","subordinate_resumes","enterprises","petition_events","career_records","player_achievements","tutorial_progress","user_stats","leaderboard_weekly_archive"],"player_saves_isArray":true,"saveCount":1,"seq":37,"seqIsNumber":true,"sample":{"id":"local-mxzssa2o-1"},"hasBadNumber":false},"after":{"ok":true,"bytes":69481,"isObject":true,"tableNames":["player_saves","subordinates","boss_tasks","police_cases","event_records","family_members","construction_projects","governing_areas","recruit_candidates","welfare_actions","city_finance","secretary","monthly_meetings","monthly_reports","leadership_band","subordinate_resumes","enterprises","petition_events","career_records","player_achievements","tutorial_progress","user_stats","leaderboard_weekly_archive"],"player_saves_isArray":true,"saveCount":1,"seq":199,"seqIsNumber":true,"sample":{"id":"local-mxzssa2o-1"},"hasBadNumber":false},"reasons":[],"notes":"校验 GAME_LOCAL_DB_V1 可解析、tables.player_saves 为非空数组、seq 为数字、无 NaN/Infinity、前后体积合理"}},{"name":"运行时错误监控","status":"pass","detail":{"total":0,"exceptionThrown":0,"consoleError":0,"fatalCount":0,"sample":[]}}],"summary":{"total":5,"passed":5,"failed":0,"warned":0,"totalRuntimeErrors":0,"durationMs":42917,"finishedAt":"2026-12-23T07:21:42.257Z"},"errors":[]};
+const VISUAL = {"scenes":[{"name":"角色创建","route":"/character-create","status":"pass","reasons":["全部检查通过"],"screenshot":"visual-current/01_character-create.png","navigated":true,"baseSize":63775,"currentSize":61961,"sizeDiff":0.028,"sizeSuspicious":false,"textRetention":1,"keyElementsTotal":19,"keyElementsMatched":19,"keyTextOk":true,"overflow":false,"layout":{"scrollWidth":1280,"innerWidth":1280,"overflow":false}},{"name":"主页","route":"/home","status":"pass","reasons":["全部检查通过"],"screenshot":"visual-current/02_home.png","navigated":true,"baseSize":97382,"currentSize":93947,"sizeDiff":0.035,"sizeSuspicious":false,"textRetention":1,"keyElementsTotal":80,"keyElementsMatched":80,"keyTextOk":true,"overflow":false,"layout":{"scrollWidth":1280,"innerWidth":1280,"overflow":false}},{"name":"上司任务","route":"/tasks","status":"pass","reasons":["全部检查通过"],"screenshot":"visual-current/03_01_tasks.png","navigated":true,"baseSize":73038,"currentSize":73038,"sizeDiff":0,"sizeSuspicious":false,"textRetention":1,"keyElementsTotal":50,"keyElementsMatched":50,"keyTextOk":true,"overflow":false,"layout":{"scrollWidth":1280,"innerWidth":1280,"overflow":false}},{"name":"突发事件","route":"/events","status":"pass","reasons":["全部检查通过"],"screenshot":"visual-current/03_02_events.png","navigated":true,"baseSize":22627,"currentSize":21496,"sizeDiff":0.05,"sizeSuspicious":false,"textRetention":1,"keyElementsTotal":9,"keyElementsMatched":9,"keyTextOk":true,"overflow":false,"layout":{"scrollWidth":1280,"innerWidth":1280,"overflow":false}},{"name":"信访处置","route":"/petition-center","status":"pass","reasons":["全部检查通过"],"screenshot":"visual-current/03_03_petition-center.png","navigated":true,"baseSize":45429,"currentSize":45661,"sizeDiff":0.005,"sizeSuspicious":false,"textRetention":0.923,"keyElementsTotal":26,"keyElementsMatched":24,"keyTextOk":true,"overflow":false,"layout":{"scrollWidth":1280,"innerWidth":1280,"overflow":false}},{"name":"施政行动","route":"/governance-actions","status":"pass","reasons":["全部检查通过"],"screenshot":"visual-current/03_04_governance-actions.png","navigated":true,"baseSize":91505,"currentSize":91505,"sizeDiff":0,"sizeSuspicious":false,"textRetention":1,"keyElementsTotal":50,"keyElementsMatched":50,"keyTextOk":true,"overflow":false,"layout":{"scrollWidth":1280,"innerWidth":1280,"overflow":false}},{"name":"下属管理","route":"/subordinates","status":"pass","reasons":["全部检查通过"],"screenshot":"visual-current/03_05_subordinates.png","navigated":true,"baseSize":81301,"currentSize":81301,"sizeDiff":0,"sizeSuspicious":false,"textRetention":1,"keyElementsTotal":50,"keyElementsMatched":50,"keyTextOk":true,"overflow":false,"layout":{"scrollWidth":1280,"innerWidth":1280,"overflow":false}},{"name":"职能管理","route":"/departments","status":"pass","reasons":["全部检查通过"],"screenshot":"visual-current/03_06_departments.png","navigated":true,"baseSize":85146,"currentSize":84582,"sizeDiff":0.007,"sizeSuspicious":false,"textRetention":1,"keyElementsTotal":50,"keyElementsMatched":50,"keyTextOk":true,"overflow":false,"layout":{"scrollWidth":1280,"innerWidth":1280,"overflow":false}},{"name":"城市财政","route":"/fiscal","status":"pass","reasons":["全部检查通过"],"screenshot":"visual-current/03_07_fiscal.png","navigated":true,"baseSize":58814,"currentSize":58814,"sizeDiff":0,"sizeSuspicious":false,"textRetention":1,"keyElementsTotal":47,"keyElementsMatched":47,"keyTextOk":true,"overflow":false,"layout":{"scrollWidth":1280,"innerWidth":1280,"overflow":false}},{"name":"派系关系","route":"/factions","status":"pass","reasons":["全部检查通过"],"screenshot":"visual-current/03_08_factions.png","navigated":true,"baseSize":71632,"currentSize":71632,"sizeDiff":0,"sizeSuspicious":false,"textRetention":1,"keyElementsTotal":45,"keyElementsMatched":45,"keyTextOk":true,"overflow":false,"layout":{"scrollWidth":1280,"innerWidth":1280,"overflow":false}},{"name":"晋升申请","route":"/promotion","status":"pass","reasons":["全部检查通过"],"screenshot":"visual-current/03_09_promotion.png","navigated":true,"baseSize":67946,"currentSize":67946,"sizeDiff":0,"sizeSuspicious":false,"textRetention":1,"keyElementsTotal":50,"keyElementsMatched":50,"keyTextOk":true,"overflow":false,"layout":{"scrollWidth":1280,"innerWidth":1280,"overflow":false}},{"name":"仕途履历","route":"/career-history","status":"pass","reasons":["全部检查通过"],"screenshot":"visual-current/03_10_career-history.png","navigated":true,"baseSize":45319,"currentSize":45319,"sizeDiff":0,"sizeSuspicious":false,"textRetention":1,"keyElementsTotal":38,"keyElementsMatched":38,"keyTextOk":true,"overflow":false,"layout":{"scrollWidth":1280,"innerWidth":1280,"overflow":false}},{"name":"家庭生活","route":"/family","status":"pass","reasons":["全部检查通过"],"screenshot":"visual-current/03_11_family.png","navigated":true,"baseSize":55840,"currentSize":55840,"sizeDiff":0,"sizeSuspicious":false,"textRetention":1,"keyElementsTotal":28,"keyElementsMatched":28,"keyTextOk":true,"overflow":false,"layout":{"scrollWidth":1280,"innerWidth":1280,"overflow":false}},{"name":"游戏百科","route":"/wiki","status":"pass","reasons":["全部检查通过"],"screenshot":"visual-current/03_12_wiki.png","navigated":true,"baseSize":136700,"currentSize":136700,"sizeDiff":0,"sizeSuspicious":false,"textRetention":1,"keyElementsTotal":50,"keyElementsMatched":50,"keyTextOk":true,"overflow":false,"layout":{"scrollWidth":1280,"innerWidth":1280,"overflow":false}}],"summary":{"generatedAt":"2026-12-23T07:25:51.195Z","baseUrl":"http://localhost:8081","totalScenes":14,"passed":14,"suspect":0,"failed":0,"skipped":0,"avgTextRetention":0.995,"overflowScenes":[],"sizeSuspiciousScenes":[],"keyTextFailedScenes":[],"thresholds":{"sizeDiff":0.3,"minKeyElements":3,"retentionWarn":0.7}}};
+const CAPTIONS = [{"name":"角色创建","src":"visual-current/01_character-create.png","label":"视觉回归当前"},{"name":"主页","src":"visual-current/02_home.png","label":"视觉回归当前"},{"name":"上司任务","src":"visual-current/03_01_tasks.png","label":"视觉回归当前"},{"name":"突发事件","src":"visual-current/03_02_events.png","label":"视觉回归当前"},{"name":"信访处置","src":"visual-current/03_03_petition-center.png","label":"视觉回归当前"},{"name":"施政行动","src":"visual-current/03_04_governance-actions.png","label":"视觉回归当前"},{"name":"下属管理","src":"visual-current/03_05_subordinates.png","label":"视觉回归当前"},{"name":"职能管理","src":"visual-current/03_06_departments.png","label":"视觉回归当前"},{"name":"城市财政","src":"visual-current/03_07_fiscal.png","label":"视觉回归当前"},{"name":"派系关系","src":"visual-current/03_08_factions.png","label":"视觉回归当前"},{"name":"晋升申请","src":"visual-current/03_09_promotion.png","label":"视觉回归当前"},{"name":"仕途履历","src":"visual-current/03_10_career-history.png","label":"视觉回归当前"},{"name":"家庭生活","src":"visual-current/03_11_family.png","label":"视觉回归当前"},{"name":"游戏百科","src":"visual-current/03_12_wiki.png","label":"视觉回归当前"}];
+
+function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+function pill(status){const m={pass:'pass',fail:'fail',suspect:'suspect',PASS:'pass',FAIL:'fail'};return '<span class="pill '+(m[status]||'pass')+'">'+esc(status)+'</span>';}
+
+document.getElementById('funcBody').innerHTML = FUNC.tests.map(t=>
+  '<tr><td>'+esc(t.name)+'</td><td>'+pill(t.status)+'</td><td>'+esc(t.detail)+'</td></tr>'
+).join('');
+
+function stressDetail(t){
+  const d=t.detail||{};
+  if(t.name==='高频时间推进') return '40/40 点击成功，游戏天数 30→180（+150），无空读、无崩溃';
+  if(t.name==='快速入口切换') return '20/20 往返成功，失败 0';
+  if(t.name==='长时间运行') return '自动运行 30.9s，15 次采样无异常，游戏天数 210→720（+510），暂停成功';
+  if(t.name==='存档完整性') return 'JSON 可解析，player_saves 非空数组，seq 37→199，无 NaN/Infinity';
+  return 'exceptionThrown=0，console.error=0';
+}
+document.getElementById('stressBody').innerHTML = STRESS.tests.map(t=>
+  '<tr><td>'+esc(t.name)+'</td><td>'+pill(t.status)+'</td><td>'+esc(stressDetail(t))+'</td></tr>'
+).join('');
+
+document.getElementById('visualBody').innerHTML = VISUAL.scenes.map(s=>
+  '<tr><td>'+esc(s.name)+'</td><td>'+pill(s.status)+'</td><td>'+(s.textRetention*100).toFixed(1)+'%</td><td>'+s.keyElementsMatched+'/'+s.keyElementsTotal+'</td><td>'+(s.sizeDiff*100).toFixed(1)+'%</td><td>'+(s.overflow?'是':'否')+'</td></tr>'
+).join('');
+
+document.getElementById('gallery').innerHTML = CAPTIONS.map(c=>
+  '<div class="shot"><img loading="lazy" src="'+esc(c.src)+'" alt="'+esc(c.name)+'"><div class="cap"><b>'+esc(c.name)+'</b><span>'+esc(c.label)+'</span></div></div>'
+).join('');
+</script>
+</body>
+</html>
