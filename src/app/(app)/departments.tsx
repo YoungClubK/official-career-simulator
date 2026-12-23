@@ -1,13 +1,16 @@
 // 职能管理总览页 - 十二大部门入口
 
 import { useFocusEffect, useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ArchiveHeader } from '@/components/ArchiveHeader';
+import { BenchmarkBar, HairlineRule, SealBadge, StatusPulse, TickScale } from '@/components/DetailDecor';
+import { SectionHeader } from '@/components/NavCard';
 import { useGame } from '@/ctx/GameContext';
+import { C, F, R, SHADOW, alpha } from '@/lib/ds';
 import { autoAssignSubordinates, getDeptStaffCounts, getSubordinates, rewardDeptHead } from '@/db/gameApi';
 import type { DeptKey, Subordinate } from '@/types/game';
-import { DEPT_CONFIG, getDeptNameByRank, getDeptStaffQuota } from '@/types/game';
+import { DEPT_CONFIG, gameDaysToDate, getDeptNameByRank, getDeptStaffQuota, SUB_LEVEL_NAMES } from '@/types/game';
 
 const DEPT_BG: Record<DeptKey, string> = {
   police:      '#1D2D44',
@@ -32,6 +35,8 @@ export default function DepartmentsScreen() {
   const router = useRouter();
   const { save } = useGame();
   const [chiefMap, setChiefMap] = useState<Partial<Record<DeptKey, Subordinate>>>({});
+  const [allSubs, setAllSubs] = useState<Subordinate[]>([]);
+  const [treeMode, setTreeMode] = useState(false);
   const [staffCounts, setStaffCounts] = useState<Record<string, number>>({});
   const [rewardModal, setRewardModal] = useState<DeptReward | null>(null);
   const [toastMsg, setToastMsg] = useState('');
@@ -49,6 +54,7 @@ export default function DepartmentsScreen() {
         if (s.appointedDept) map[s.appointedDept] = s;
       });
     setChiefMap(map);
+    setAllSubs(subs);
     setStaffCounts(counts);
   }, [save]);
 
@@ -87,66 +93,160 @@ export default function DepartmentsScreen() {
   };
 
   const deptKeys = Object.keys(DEPT_CONFIG) as DeptKey[];
+  const vacantCount = deptKeys.filter(k => !chiefMap[k]).length;
+  const appointedCount = deptKeys.length - vacantCount;
+  const totalStaff = allSubs.filter(s => s.isAppointed).length;
+  const avgAbility = useMemo(() => {
+    const appointed = allSubs.filter(s => s.isAppointed && s.appointedDept);
+    return appointed.length ? Math.round(appointed.reduce((sum, s) => sum + (s.ability ?? 0), 0) / appointed.length) : 0;
+  }, [allSubs]);
+  const headRoster = useMemo(() =>
+    deptKeys.map(key => ({ key, chief: chiefMap[key] ?? null })).filter(x => x.chief),
+  [chiefMap, deptKeys]);
 
   return (
     <View style={{ flex: 1, backgroundColor: '#F4F4F0' }}>
-      <StatusBar style="light" backgroundColor="#1D3B5E" />
 
-      {/* 顶栏 */}
-      <View style={{ backgroundColor: '#1D2D44', paddingTop: 52, paddingBottom: 14, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center' }}>
-        <Pressable onPress={() => router.back()} style={{ marginRight: 12 }}>
-          <Text style={{ color: '#ccc', fontSize: 22 }}>‹</Text>
-        </Pressable>
-        <View style={{ flex: 1 }}>
-          <Text style={{ color: '#a0b4cc', fontSize: 10, letterSpacing: 2 }}>政府架构</Text>
-          <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700', letterSpacing: 1 }}>职能管理</Text>
+      {/* 档案页眉 */}
+      <ArchiveHeader
+        eyebrow="ORGANIZATION"
+        title="职能管理"
+        subtitle={`${save?.cityName} · ${save?.rankName} · ${gameDaysToDate(save?.gameDays ?? 0)}`}
+        code={`政组〔${Math.floor(2020 + (save?.gameDays ?? 0) / 360)}〕${String(deptKeys.length).padStart(2, '0')}号`}
+        level="内部"
+        seal="政府架构"
+        watermark="官制"
+        onBack={() => router.back()}
+      />
+
+      {/* 组织概览 + 一键分配 */}
+      <View style={{ backgroundColor: C.card, borderBottomWidth: 1, borderBottomColor: C.border, paddingHorizontal: 16, paddingVertical: 12 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+          <Text style={{ fontSize: F.md, fontWeight: F.bold, color: C.navy }}>班子配备概览</Text>
+          <StatusPulse color={vacantCount > 0 ? C.primary : C.success} label={vacantCount > 0 ? `${vacantCount} 个空缺` : '全员在岗'} size={5} />
         </View>
-        <View style={{ alignItems: 'flex-end' }}>
-          <Text style={{ color: '#a0b4cc', fontSize: 10 }}>{save?.rankName}</Text>
-          <Text style={{ color: '#fff', fontSize: 11, fontWeight: '600', marginTop: 1 }}>{save?.cityName}</Text>
-        </View>
-      </View>
-
-      {/* 说明 + 一键分配 */}
-      <View style={{ backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#E0E0E0', paddingHorizontal: 16, paddingVertical: 10 }}>
-        <Text style={{ fontSize: 11, color: '#666', lineHeight: 16, marginBottom: 10 }}>
-          辖区下设十二大职能部门，每月自动汇报工作。点击部门进入管理，长按可对局长进行表扬或问责。
-        </Text>
-
-        {/* 空缺数量提示 + 一键分配按钮 */}
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <View style={{ backgroundColor: deptKeys.filter(k => !chiefMap[k]).length > 0 ? '#FFF3F3' : '#F0FFF0', borderWidth: 1, borderColor: deptKeys.filter(k => !chiefMap[k]).length > 0 ? '#FFCCCC' : '#B8DDB8', paddingHorizontal: 8, paddingVertical: 4 }}>
-              <Text style={{ fontSize: 11, color: deptKeys.filter(k => !chiefMap[k]).length > 0 ? '#c0392b' : '#2a7a3b', fontWeight: '700' }}>
-                {deptKeys.filter(k => !chiefMap[k]).length > 0
-                  ? `空缺 ${deptKeys.filter(k => !chiefMap[k]).length} 个部门`
-                  : '所有部门已配备'}
-              </Text>
+        <BenchmarkBar value={appointedCount} target={deptKeys.length} color={C.navy} label="正职配备率" />
+        <View style={{ flexDirection: 'row', marginTop: 10, borderTopWidth: 1, borderTopColor: C.divider, paddingTop: 8 }}>
+          {[
+            { label: '在编干部', value: `${totalStaff} 人`, color: C.navy },
+            { label: '在任正职', value: `${appointedCount} / ${deptKeys.length}`, color: C.success },
+            { label: '平均能力', value: `${avgAbility}`, color: C.gold },
+          ].map((s, i) => (
+            <View key={s.label} style={{ flex: 1, paddingHorizontal: i === 0 ? 0 : 8, borderLeftWidth: i ? 1 : 0, borderLeftColor: C.divider }}>
+              <Text style={{ fontSize: F.xs, color: C.textMuted }}>{s.label}</Text>
+              <Text style={{ fontSize: F.base, fontWeight: F.black, color: s.color, marginTop: 2, fontVariant: ['tabular-nums'] }}>{s.value}</Text>
             </View>
-          </View>
+          ))}
+        </View>
+        <HairlineRule />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Pressable
             onPress={() => void handleAutoAssign()}
             disabled={autoAssignLoading}
             style={{
-              backgroundColor: autoAssignLoading ? '#aaa' : '#A62121',
-              paddingHorizontal: 14, paddingVertical: 7, flexDirection: 'row', alignItems: 'center', gap: 4,
+              flex: 1, backgroundColor: autoAssignLoading ? C.textHint : C.primary,
+              paddingVertical: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, borderRadius: R.xs,
             }}
           >
-            {autoAssignLoading
-              ? <ActivityIndicator size="small" color="#fff" />
-              : null}
-            <Text style={{ color: '#fff', fontSize: 11, fontWeight: '700' }}>
-              {autoAssignLoading ? '分配中…' : '一键分配空缺部门'}
+            {autoAssignLoading ? <ActivityIndicator size="small" color="#fff" /> : null}
+            <Text style={{ color: '#fff', fontSize: F.base, fontWeight: F.bold }}>
+              {autoAssignLoading ? '分配中…' : '⚡ 一键分配空缺部门'}
+            </Text>
+          </Pressable>
+          <Pressable
+            onPress={() => setTreeMode(v => !v)}
+            style={{
+              backgroundColor: treeMode ? C.navy : C.cardMuted,
+              borderWidth: 1, borderColor: treeMode ? C.navy : C.border,
+              paddingHorizontal: 12, paddingVertical: 10, borderRadius: R.xs,
+            }}
+          >
+            <Text style={{ color: treeMode ? '#fff' : C.textSub, fontSize: F.base, fontWeight: F.bold }}>
+              {treeMode ? '部门列表' : '组织树'}
             </Text>
           </Pressable>
         </View>
       </View>
 
+      {treeMode ? (
+        <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: 36 }} showsVerticalScrollIndicator={false}>
+          <SectionHeader label={`干部人事组织树 · ${headRoster.length} 名正职`} subtitle="按在任部门与职级排列" />
+          {/* 本级主官 */}
+          <View style={{
+            backgroundColor: C.navy, borderRadius: R.md, padding: 14,
+            borderWidth: 1, borderColor: C.gold, ...SHADOW.sm, alignItems: 'center',
+          }}>
+            <SealBadge label="本级主官" tone="gold" />
+            <Text style={{ color: '#F0F4FA', fontSize: F.lg, fontWeight: F.black, marginTop: 6 }}>{save?.playerName || '未命名干部'}</Text>
+            <Text style={{ color: '#9FB5CC', fontSize: F.sm, marginTop: 2 }}>{save?.rankName} · {save?.cityName}</Text>
+            <View style={{ width: '70%', marginTop: 8 }}>
+              <TickScale value={appointedCount} max={deptKeys.length} color={C.gold} ticks={12} />
+            </View>
+          </View>
+          {/* 竖干连线 */}
+          <View style={{ width: 2, height: 16, backgroundColor: C.gold, alignSelf: 'center' }} />
+          <View style={{ flexDirection: 'row', alignSelf: 'center', width: '70%', height: 1, backgroundColor: alpha(C.gold, 0.65) }} />
+          {headRoster.length === 0 ? (
+            <View style={{ backgroundColor: C.card, borderRadius: R.md, padding: 24, marginTop: 12, alignItems: 'center', borderWidth: 1, borderColor: C.border }}>
+              <Text style={{ fontSize: 24 }}>🗂️</Text>
+              <Text style={{ fontSize: F.base, color: C.textMuted, marginTop: 6 }}>暂无已任命正职，请先执行「一键分配」</Text>
+            </View>
+          ) : headRoster.map(({ key, chief }, idx) => {
+            const cfg = DEPT_CONFIG[key];
+            const chiefData = chief!;
+            return (
+              <View key={key}>
+                <View style={{ width: 2, height: 12, backgroundColor: alpha(C.gold, 0.65), alignSelf: 'center' }} />
+                <Pressable
+                  onPress={() => router.push({ pathname: '/(app)/dept-detail', params: { type: key } })}
+                  style={{
+                    backgroundColor: C.card, borderRadius: R.md, padding: 12,
+                    flexDirection: 'row', gap: 10, alignItems: 'center',
+                    borderWidth: 1, borderColor: C.border, borderLeftWidth: 3, borderLeftColor: C.gold,
+                    ...SHADOW.xs,
+                  }}
+                >
+                  <View style={{
+                    width: 36, height: 36, borderRadius: R.sm, backgroundColor: C.navyPale,
+                    alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: C.border,
+                  }}>
+                    <Text style={{ fontSize: 18 }}>{cfg.icon}</Text>
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                      <Text style={{ fontSize: F.base, fontWeight: F.bold, color: C.navy }}>
+                        {getDeptNameByRank(key, save?.rankLevel ?? 1)}
+                      </Text>
+                      <Text style={{ fontSize: F.xs, color: C.textMuted }}>{cfg.headTitle}</Text>
+                    </View>
+                    <Text style={{ fontSize: F.sm, color: C.textSub, marginTop: 3 }}>
+                      {chiefData.name} · {SUB_LEVEL_NAMES[chiefData.subLevel] || `Lv.${chiefData.subLevel}`} · 能力 {chiefData.ability}
+                    </Text>
+                    <View style={{ flexDirection: 'row', gap: 10, marginTop: 4 }}>
+                      <Text style={{ fontSize: F.xs, color: C.textMuted }}>忠诚 {chiefData.loyalty}</Text>
+                      <Text style={{ fontSize: F.xs, color: C.textMuted }}>廉洁 {chiefData.integrity}</Text>
+                      <Text style={{ fontSize: F.xs, color: C.textMuted }}>在编 {staffCounts[key] ?? 0} 人</Text>
+                    </View>
+                  </View>
+                  <View style={{ alignItems: 'flex-end', gap: 4 }}>
+                    <Text style={{ color: C.textHint, fontSize: F.lg }}>›</Text>
+                    {idx === 0 && <SealBadge label="首列" tone="gold" />}
+                  </View>
+                </Pressable>
+              </View>
+            );
+          })}
+          <Text style={{ fontSize: F.xs, color: C.textMuted, textAlign: 'center', marginTop: 16 }}>
+            组织树依据在任正职实时生成 · 点击节点进入部门详情
+          </Text>
+        </ScrollView>
+      ) : (
       <ScrollView
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{ padding: 14, gap: 8 }}
         showsVerticalScrollIndicator={false}
       >
+        <SectionHeader label={`职能部门名录 · ${deptKeys.length} 个`} subtitle="点击查看 / 长按考核" />
         {deptKeys.map((key) => {
           const cfg = DEPT_CONFIG[key];
           const chief = chiefMap[key] ?? null;
@@ -202,6 +302,8 @@ export default function DepartmentsScreen() {
         })}
         <View style={{ height: 16 }} />
       </ScrollView>
+
+      )}
 
       {/* Toast */}
       {toastMsg !== '' && (

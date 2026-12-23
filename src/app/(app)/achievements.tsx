@@ -4,10 +4,10 @@
  * 细节：稀有度描边环（普通铜 / 稀有蓝 / 史诗紫 / 传说金）、
  *      解锁印章角标、未解锁灰阶 + 解锁提示、类别筛选、进度刻度尺。
  */
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Animated, Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
+import { ArchiveHeader } from '@/components/ArchiveHeader';
 import { HairlineRule, SealBadge, TickScale } from '@/components/DetailDecor';
 import { SectionHeader } from '@/components/NavCard';
 import { useGame } from '@/ctx/GameContext';
@@ -43,14 +43,29 @@ export default function AchievementsPage() {
   const router = useRouter();
   const { save } = useGame();
   const [unlocked, setUnlocked] = useState<Set<string>>(new Set());
+  const [freshlyUnlocked, setFreshlyUnlocked] = useState<Set<string>>(new Set());
+  const [selected, setSelected] = useState<AchievementDef | null>(null);
+  const [showUnlockedOnly, setShowUnlockedOnly] = useState(false);
+  const medalScale = useRef(new Animated.Value(1)).current;
   const [category, setCategory] = useState<'all' | AchievementCategory>('all');
-  const [loading, setLoading] = useState(true);
+  const [, setLoading] = useState(true);
 
   const load = useCallback(async () => {
     if (!save?.id) return;
     try {
       const list: PlayerAchievement[] = await getAchievements(save.id);
-      setUnlocked(new Set(list.map(a => a.achievementKey)));
+      const next = new Set(list.map(a => a.achievementKey));
+      setUnlocked(prev => {
+        const added = new Set([...next].filter(k => prev.size > 0 && !prev.has(k)));
+        if (added.size > 0) {
+          setFreshlyUnlocked(added);
+          Animated.sequence([
+            Animated.timing(medalScale, { toValue: 1.08, duration: 160, useNativeDriver: true }),
+            Animated.timing(medalScale, { toValue: 1, duration: 220, useNativeDriver: true }),
+          ]).start();
+        }
+        return next;
+      });
     } finally {
       setLoading(false);
     }
@@ -59,39 +74,35 @@ export default function AchievementsPage() {
   useEffect(() => { load(); }, [load]);
 
   const visible = useMemo(
+    () => (category === 'all' ? ACHIEVEMENT_DEFS : ACHIEVEMENT_DEFS.filter(d => d.category === category))
+      .filter(d => !showUnlockedOnly || unlocked.has(d.key)),
+    [category, showUnlockedOnly, unlocked],
+  );
+
+  const scopeDefs = useMemo(
     () => (category === 'all' ? ACHIEVEMENT_DEFS : ACHIEVEMENT_DEFS.filter(d => d.category === category)),
     [category],
   );
-
   const unlockedCount = useMemo(
-    () => visible.filter(d => unlocked.has(d.key)).length,
-    [visible, unlocked],
+    () => scopeDefs.filter(d => unlocked.has(d.key)).length,
+    [scopeDefs, unlocked],
   );
-  const completion = visible.length ? Math.round((unlockedCount / visible.length) * 100) : 0;
+  const completion = scopeDefs.length ? Math.round((unlockedCount / scopeDefs.length) * 100) : 0;
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <StatusBar style="light" backgroundColor={C.navy} />
 
       {/* 档案页眉 */}
-      <View style={{
-        backgroundColor: C.navy,
-        paddingTop: 52, paddingBottom: 16, paddingHorizontal: 16,
-        borderBottomWidth: 3, borderBottomColor: C.gold,
-      }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Pressable onPress={() => router.back()} hitSlop={8}>
-            <Text style={{ color: '#A8BDD6', fontSize: F.lg, fontWeight: F.bold }}>‹ 返回</Text>
-          </Pressable>
-          <SealBadge label="荣誉档案" tone="gold" />
-        </View>
-        <Text style={{ color: '#F0F4FA', fontSize: F.h2, fontWeight: F.black, marginTop: 10, letterSpacing: F.wide }}>
-          成就徽章墙
-        </Text>
-        <Text style={{ color: '#7A9AB8', fontSize: F.sm, marginTop: 2 }}>
-          已解锁 {unlockedCount} / {visible.length} 枚 · 完成度 {completion}%
-        </Text>
-      </View>
+      <ArchiveHeader
+        eyebrow="HONORS"
+        title="成就徽章墙"
+        subtitle={`已解锁 ${unlockedCount} / ${scopeDefs.length} 枚 · 完成度 ${completion}%`}
+        code={`荣档〔${Math.floor(2020 + (save?.gameDays ?? 0) / 360)}〕${String(ACHIEVEMENT_DEFS.length).padStart(3, '0')}号`}
+        level="公开"
+        seal="荣誉档案"
+        watermark="嘉奖"
+        onBack={() => router.back()}
+      />
 
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
         {/* 完成度仪表 */}
@@ -101,7 +112,10 @@ export default function AchievementsPage() {
         }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
             <Text style={{ fontSize: F.md, fontWeight: F.bold, color: C.navy }}>荣誉收集度</Text>
-            <SealBadge label={completion >= 100 ? '满贯' : completion >= 60 ? '丰厚' : '在途'} tone={completion >= 60 ? 'success' : 'gold'} />
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              {freshlyUnlocked.size > 0 && <SealBadge label={`新解锁 ${freshlyUnlocked.size}`} tone="primary" />}
+              <SealBadge label={completion >= 100 ? '满贯' : completion >= 60 ? '丰厚' : '在途'} tone={completion >= 60 ? 'success' : 'gold'} />
+            </View>
           </View>
           <TickScale value={completion} color={C.gold} ticks={12} />
           <HairlineRule />
@@ -144,6 +158,20 @@ export default function AchievementsPage() {
           })}
         </View>
 
+        <Pressable
+          onPress={() => setShowUnlockedOnly(v => !v)}
+          style={{
+            alignSelf: 'flex-start', marginTop: 8, paddingHorizontal: 10, paddingVertical: 5,
+            borderRadius: R.xs, borderWidth: 1,
+            borderColor: showUnlockedOnly ? C.gold : C.border,
+            backgroundColor: showUnlockedOnly ? C.goldLight : C.card,
+          }}
+        >
+          <Text style={{ fontSize: F.xs, fontWeight: F.bold, color: showUnlockedOnly ? '#9B6B2E' : C.textMuted }}>
+            {showUnlockedOnly ? '✓ 仅看已解锁' : '□ 仅看已解锁'}
+          </Text>
+        </Pressable>
+
         <SectionHeader label={`徽章陈列 · ${visible.length} 枚`} />
 
         {/* 徽章网格 */}
@@ -152,14 +180,15 @@ export default function AchievementsPage() {
             const isUnlocked = unlocked.has(def.key);
             const meta = RARITY_META[def.rarity];
             return (
-              <View
+              <Pressable
                 key={def.key}
+                onPress={() => setSelected(def)}
                 style={{
                   width: '47.5%',
                   backgroundColor: isUnlocked ? C.card : '#F5F4F0',
                   borderRadius: R.md,
-                  borderWidth: 1,
-                  borderColor: isUnlocked ? meta.ring : C.borderLight,
+                  borderWidth: freshlyUnlocked.has(def.key) ? 1.5 : 1,
+                  borderColor: freshlyUnlocked.has(def.key) ? C.primary : isUnlocked ? meta.ring : C.borderLight,
                   padding: 12,
                   gap: 6,
                   ...(isUnlocked ? SHADOW.xs : {}),
@@ -167,14 +196,15 @@ export default function AchievementsPage() {
                 }}
               >
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                  <View style={{
+                  <Animated.View style={{
                     width: 34, height: 34, borderRadius: 17,
                     backgroundColor: isUnlocked ? meta.bg : '#EFEFEC',
                     alignItems: 'center', justifyContent: 'center',
                     borderWidth: 1.5, borderColor: isUnlocked ? meta.ring : C.border,
+                    transform: isUnlocked && freshlyUnlocked.has(def.key) ? [{ scale: medalScale }] : [],
                   }}>
                     <Text style={{ fontSize: 17 }}>{def.icon}</Text>
-                  </View>
+                  </Animated.View>
                   <View style={{ flex: 1 }}>
                     <Text style={{ fontSize: F.base, fontWeight: F.bold, color: isUnlocked ? C.text : C.textMuted }} numberOfLines={1}>
                       {def.title}
@@ -183,7 +213,7 @@ export default function AchievementsPage() {
                       {meta.label} · {CATEGORY_META[def.category].label}
                     </Text>
                   </View>
-                  {isUnlocked && <SealBadge label="已获" tone="success" size="sm" />}
+                  {isUnlocked && <SealBadge label={freshlyUnlocked.has(def.key) ? '新获' : '已获'} tone={freshlyUnlocked.has(def.key) ? 'primary' : 'success'} size="sm" />}
                 </View>
                 <Text style={{ fontSize: F.xs, color: C.textSub, lineHeight: 16 }} numberOfLines={3}>
                   {def.description}
@@ -198,11 +228,52 @@ export default function AchievementsPage() {
                     </Text>
                   </View>
                 )}
-              </View>
+              </Pressable>
             );
           })}
         </View>
       </ScrollView>
+
+      {/* 徽章详情弹窗 */}
+      {selected && (() => {
+        const isUnlocked = unlocked.has(selected.key);
+        const meta = RARITY_META[selected.rarity];
+        return (
+          <View style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+            <View style={{ backgroundColor: C.card, width: '100%', borderRadius: R.md, overflow: 'hidden', borderWidth: 1, borderColor: meta.ring, ...SHADOW.lg }}>
+              <View style={{ backgroundColor: C.navy, paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 2, borderBottomColor: meta.ring }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <Text style={{ color: '#9FB5CC', fontSize: F.xs, letterSpacing: 1.6 }}>荣誉档案 · 徽章详情</Text>
+                  <SealBadge label={isUnlocked ? '已授予' : '待解锁'} tone={isUnlocked ? 'success' : 'gold'} />
+                </View>
+              </View>
+              <View style={{ padding: 16, alignItems: 'center', gap: 8 }}>
+                <View style={{
+                  width: 64, height: 64, borderRadius: 32,
+                  backgroundColor: isUnlocked ? meta.bg : '#EFEFEC',
+                  borderWidth: 2, borderColor: isUnlocked ? meta.ring : C.border,
+                  alignItems: 'center', justifyContent: 'center',
+                }}>
+                  <Text style={{ fontSize: 30, opacity: isUnlocked ? 1 : 0.45 }}>{selected.icon}</Text>
+                </View>
+                <Text style={{ fontSize: F.h3, fontWeight: F.black, color: isUnlocked ? C.navy : C.textMuted }}>{selected.title}</Text>
+                <Text style={{ fontSize: F.xs, color: meta.color, fontWeight: F.bold }}>{meta.label} · {CATEGORY_META[selected.category].label}</Text>
+                <HairlineRule />
+                <Text style={{ fontSize: F.base, color: C.textSub, lineHeight: 20, textAlign: 'center' }}>{selected.description}</Text>
+                <View style={{ width: '100%', backgroundColor: C.bgDeep, borderRadius: R.xs, padding: 10, borderLeftWidth: 2, borderLeftColor: meta.ring }}>
+                  <Text style={{ fontSize: F.xs, color: C.textMuted, lineHeight: 16 }}>💡 {selected.hint}</Text>
+                </View>
+                <Pressable
+                  onPress={() => setSelected(null)}
+                  style={{ width: '100%', backgroundColor: C.navy, paddingVertical: 11, borderRadius: R.xs, alignItems: 'center', marginTop: 6 }}
+                >
+                  <Text style={{ color: '#fff', fontSize: F.base, fontWeight: F.bold }}>归档收起</Text>
+                </Pressable>
+              </View>
+            </View>
+          </View>
+        );
+      })()}
     </View>
   );
 }

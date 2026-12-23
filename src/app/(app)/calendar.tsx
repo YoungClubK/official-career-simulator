@@ -7,14 +7,14 @@
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
+import { ArchiveHeader } from '@/components/ArchiveHeader';
 import { HairlineRule, SealBadge, StatusPulse, TickScale } from '@/components/DetailDecor';
 import { SectionHeader } from '@/components/NavCard';
 import { useGame } from '@/ctx/GameContext';
 import { supabase } from '@/client/supabase';
 import { C, F, R, SHADOW, alpha } from '@/lib/ds';
 import { MOTION } from '@/lib/motion';
-import { gameDaysToDate, GAME_MONTH_DAYS } from '@/types/game';
+import { gameDaysToDate, GAME_MONTH_DAYS, GAME_YEAR_DAYS } from '@/types/game';
 
 type CalendarItem = {
   id: string;
@@ -69,14 +69,13 @@ export default function CalendarPage() {
       if (t.status === 'completed' || t.status === 'failed') continue;
       list.push({
         id: `t-${t.id}`,
-        day: Number(t.created_day ?? t.createdDay ?? t.deadline_days ?? t.deadlineDay ?? 0),
+        day: Number(t.created_day ?? t.createdDay ?? 0),
         deadlineDay: Number(t.deadline_days ?? t.deadlineDay ?? 0),
         kind: 'task',
         kindLabel: '上司任务',
         title: t.title || '未命名任务',
         detail: `进度 ${t.current_value ?? t.currentValue ?? 0}/${t.target_value ?? t.targetValue ?? 1} · 奖励政绩 +${t.reward_merit ?? t.rewardMerit ?? 0}`,
         tone: 'primary',
-        status: t.deadline_days ? `截止第${t.deadline_days}天` : t.status,
         route: '/tasks',
       });
     }
@@ -153,33 +152,24 @@ export default function CalendarPage() {
   const maxDensity = Math.max(1, ...density);
 
   const imminent = useMemo(
-    () => items.filter(i => i.kind === 'task' && (i.deadlineDay ?? i.day) >= currentDay).sort((a, b) => (a.deadlineDay ?? a.day) - (b.deadlineDay ?? b.day)),
+    () => items.filter(i => i.kind === 'task' && (i.deadlineDay ?? i.day) > currentDay).sort((a, b) => (a.deadlineDay ?? a.day) - (b.deadlineDay ?? b.day)),
     [items, currentDay],
   );
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <StatusBar style="light" backgroundColor={C.navy} />
 
       {/* 档案页眉 */}
-      <View style={{
-        backgroundColor: C.navy,
-        paddingTop: 52, paddingBottom: 16, paddingHorizontal: 16,
-        borderBottomWidth: 3, borderBottomColor: C.gold,
-      }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Pressable onPress={() => router.back()} hitSlop={8}>
-            <Text style={{ color: '#A8BDD6', fontSize: F.lg, fontWeight: F.bold }}>‹ 返回</Text>
-          </Pressable>
-          <SealBadge label="政务日程" tone="gold" />
-        </View>
-        <Text style={{ color: '#F0F4FA', fontSize: F.h2, fontWeight: F.black, marginTop: 10, letterSpacing: F.wide }}>
-          政务日历
-        </Text>
-        <Text style={{ color: '#7A9AB8', fontSize: F.sm, marginTop: 2 }}>
-          {gameDaysToDate(currentDay)} · 第 {Math.floor(currentDay / GAME_MONTH_DAYS) + 1} 月 · 共归档 {items.length} 条
-        </Text>
-      </View>
+      <ArchiveHeader
+        eyebrow="CALENDAR"
+        title="政务日历"
+        subtitle={`${gameDaysToDate(currentDay)} · 第 ${Math.floor(currentDay / GAME_MONTH_DAYS) + 1} 月 · 共归档 ${items.length} 条`}
+        code={`政历〔${Math.floor(2020 + currentDay / GAME_YEAR_DAYS)}〕${String(currentDay).padStart(3, '0')}号`}
+        level="内部"
+        seal="政务日程"
+        watermark="日程"
+        onBack={() => router.back()}
+      />
 
       <ScrollView
         contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
@@ -234,7 +224,7 @@ export default function CalendarPage() {
               <Text style={{ fontSize: F.xs, color: C.primary }}>{imminent.length} 项待办</Text>
             </View>
             {imminent.slice(0, 3).map(t => {
-              const left = t.day - currentDay;
+              const left = (t.deadlineDay ?? t.day) - currentDay;
               return (
                 <Pressable
                   key={t.id}
@@ -326,7 +316,7 @@ export default function CalendarPage() {
                     <Text style={{ fontSize: F.xs, fontWeight: F.bold, color: meta.color }}>{item.kindLabel}</Text>
                   </View>
                   {idx === 0 && <SealBadge label="最新" tone="gold" />}
-                  {item.kind === 'task' && item.day < currentDay && <SealBadge label="逾期" tone="primary" />}
+                  {item.kind === 'task' && (item.deadlineDay ?? item.day) <= currentDay && <SealBadge label="逾期" tone="primary" />}
                 </View>
                 <Text style={{ fontSize: F.lg, fontWeight: F.bold, color: C.text }} numberOfLines={2}>{item.title}</Text>
                 <Text style={{ fontSize: F.sm, color: C.textSub, marginTop: 3 }} numberOfLines={2}>{item.detail}</Text>

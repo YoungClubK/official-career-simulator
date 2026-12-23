@@ -19,6 +19,7 @@ import type { AnnualPromoCandidate, UpperInspectEvent } from '@/ctx/GameContext'
 import { useGame } from '@/ctx/GameContext';
 import { useTutorial } from '@/ctx/TutorialContext';
 import { getAllReports, getBossTasks, getPoliceCases, markReportsRead, promoteSubordinate, resolveSubVisit } from '@/db/gameApi';
+import { C, F, R, SHADOW } from '@/lib/ds';
 import { clearLocalSave, exportLocalSave, getLocalSaveSummary, importLocalSave } from '@/lib/localDb';
 import { useFloatLabels } from '@/lib/useFloatLabels';
 import type { DeptKey } from '@/types/game';
@@ -30,19 +31,6 @@ const GRADE_COLOR: Record<string, string> = {
   '合格': '#888',
   '不合格': '#A62121',
 };
-
-/** 基于当前值与天数生成确定性伪随机近6期走势（与满意度页同策略） */
-function buildDimTrend(current: number, gameDays: number, seed: number): number[] {
-  const out: number[] = [];
-  let v = Math.max(10, current - 10 - (seed % 6));
-  for (let i = 5; i >= 0; i--) {
-    const noise = ((Math.sin(gameDays / 13 + seed * 7 + i * 2.7) + 1) / 2 - 0.5) * 7;
-    v = Math.max(5, Math.min(100, v + noise));
-    out.push(Math.round(v));
-  }
-  out[out.length - 1] = Math.round(current);
-  return out;
-}
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -60,6 +48,7 @@ export default function HomeScreen() {
     corruptionReportEvent, clearCorruptionReportEvent,
     isGameOver, clearGameOver,
     childMilestoneNotice, clearChildMilestoneNotice,
+    newAchievementNotice, clearNewAchievementNotice,
   } = useGame();
 
   // ── 新手引导 ──
@@ -300,7 +289,7 @@ export default function HomeScreen() {
     };
   }, [isMinistryLevel, save?.cityName, save?.cityGdp, save?.cityLivelihood, save?.cityEcology, save?.cityBusiness]);
 
-  // ── 城市趋势数据：优先读取真实月度采样历史，未积累时回退确定性走势 ──
+  // ── 城市趋势数据：优先读取真实月度采样历史，未积累时以当前值补齐 ──
   const cityTrendData = useMemo(() => {
     const hist = save?.governanceHistory ?? [];
     const base = save?.cityGdp ?? 50;
@@ -309,16 +298,8 @@ export default function HomeScreen() {
       pts[pts.length - 1] = base;
       return pts;
     }
-    const seed = (save?.gameDays ?? 0);
-    const pts: number[] = [];
-    for (let i = 5; i >= 0; i--) {
-      const s = (seed - i * 30 + 1000) % 97;
-      const noise = (s / 97 - 0.5) * 12;
-      pts.push(Math.max(5, Math.min(95, base + noise - (i * 0.8))));
-    }
-    pts[pts.length - 1] = base;
-    return pts;
-  }, [save?.gameDays, save?.cityGdp, save?.governanceHistory]);
+    return Array.from({ length: 4 }, (_, i) => i === 3 ? base : (hist[0]?.gdp ?? base));
+  }, [save?.cityGdp, save?.governanceHistory]);
 
   // ── 今日待办数量（任务+事件）──
   const todoBadgeCount = (pendingTaskCount > 0 ? pendingTaskCount : 0) + (save?.isEventPending ? 1 : 0);
@@ -743,14 +724,18 @@ export default function HomeScreen() {
                 {/* 右：数值列表 + 趋势 */}
                 <View style={{ flex: 1, paddingLeft: 8, gap: 8 }}>
                   {([
-                    { label: 'GDP经济',  value: save.cityGdp,        seed: 11 },
-                    { label: '民生满意', value: save.cityLivelihood, seed: 23 },
-                    { label: '生态环境', value: save.cityEcology,     seed: 37 },
-                    { label: '营商环境', value: save.cityBusiness,    seed: 53 },
+                    { label: 'GDP经济',  value: save.cityGdp,        key: 'gdp' },
+                    { label: '民生满意', value: save.cityLivelihood, key: 'livelihood' },
+                    { label: '生态环境', value: save.cityEcology,     key: 'ecology' },
+                    { label: '营商环境', value: save.cityBusiness,    key: 'business' },
                   ] as const).map(item => {
                     const c = item.value >= 70 ? '#52C879' : item.value >= 40 ? '#F5C97A' : '#E8756A';
                     const pct = Math.round(item.value);
-                    const trend = buildDimTrend(item.value, save.gameDays, item.seed);
+                    const hist = save.governanceHistory ?? [];
+                    const field = item.key;
+                    const trend = hist.length >= 2
+                      ? [...hist.slice(-5).map(h => h[field]), item.value]
+                      : [hist[0]?.[field] ?? item.value, item.value];
                     return (
                       <View key={item.label} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                         <View style={{ flex: 1 }}>
@@ -1648,6 +1633,39 @@ export default function HomeScreen() {
               >
                 <Text style={{ color: '#fff', fontWeight: '700', fontSize: 13 }}>为孩子感到自豪！</Text>
               </Pressable>
+            </View>
+          </View>
+        </View>
+      )}
+
+      {/* ── 新成就解锁弹窗（档案授勋式）── */}
+      {newAchievementNotice && (
+        <View style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+          <View style={{ backgroundColor: C.card, width: '88%', borderRadius: R.md, overflow: 'hidden', borderWidth: 1, borderColor: C.gold, ...SHADOW.lg }}>
+            <View style={{ backgroundColor: C.navy, paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 2, borderBottomColor: C.gold }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                <Text style={{ color: '#9FB5CC', fontSize: F.xs, letterSpacing: 2 }}>荣誉档案 · 授勋通知</Text>
+                <SealBadge label="新解锁" tone="gold" />
+              </View>
+              <Text style={{ color: '#F0F4FA', fontSize: F.h3, fontWeight: F.black, marginTop: 6 }}>🎖️ 成就达成</Text>
+            </View>
+            <View style={{ padding: 16, gap: 10 }}>
+              <Text style={{ fontSize: F.lg, fontWeight: F.bold, color: C.gold, lineHeight: 22 }}>{newAchievementNotice}</Text>
+              <HairlineRule />
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                <Pressable
+                  onPress={() => { clearNewAchievementNotice(); router.push('/(app)/achievements'); }}
+                  style={{ flex: 1, backgroundColor: C.navy, paddingVertical: 11, borderRadius: R.xs, alignItems: 'center' }}
+                >
+                  <Text style={{ color: '#fff', fontSize: F.base, fontWeight: F.bold }}>荣誉档案 ›</Text>
+                </Pressable>
+                <Pressable
+                  onPress={() => clearNewAchievementNotice()}
+                  style={{ flex: 1, borderWidth: 1, borderColor: C.border, paddingVertical: 11, borderRadius: R.xs, alignItems: 'center' }}
+                >
+                  <Text style={{ color: C.textSub, fontSize: F.base, fontWeight: F.medium }}>收下嘉奖</Text>
+                </Pressable>
+              </View>
             </View>
           </View>
         </View>

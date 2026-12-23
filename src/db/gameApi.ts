@@ -163,7 +163,19 @@ function rowToPlayerSave(row: Record<string, unknown>): PlayerSave {
     antiCorruptionCases: (row.anti_corruption_cases as import('@/types/game').AntiCorruptionCaseState[]) ?? [],
     surveyProjects: (row.survey_projects as import('@/types/game').SurveyProjectState[]) ?? [],
     policyProjects: (row.policy_projects as import('@/types/game').PolicyProjectState[]) ?? [],
-    governanceHistory: (row.governance_history as import('@/types/game').GovernanceHistoryPoint[]) ?? [],
+    governanceHistory: (() => {
+      const hist = row.governance_history as import('@/types/game').GovernanceHistoryPoint[] | undefined;
+      if (Array.isArray(hist) && hist.length > 0) return hist;
+      // 旧存档兼容：按当前城市指数补一个基线点，避免走势缺失
+      const gdp = (row.city_gdp as number) ?? 50;
+      const livelihood = (row.city_livelihood as number) ?? 50;
+      const ecology = (row.city_ecology as number) ?? 50;
+      const business = (row.city_business as number) ?? 50;
+      return [{
+        day: (row.game_days as number) ?? 0, gdp, livelihood, ecology, business,
+        satisfaction: Math.round(gdp * 0.3 + livelihood * 0.35 + ecology * 0.2 + business * 0.15),
+      }];
+    })(),
     createdAt: row.created_at as string,
     updatedAt: row.updated_at as string,
   };

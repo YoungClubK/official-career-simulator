@@ -45,6 +45,7 @@ export const NavCard = React.memo(function NavCard({
           borderWidth: 1, borderStyle: 'dashed', borderColor: C.border,
         }}>
           <Text style={{ fontSize: 18, opacity: 0.35 }}>{icon}</Text>
+          <View style={{ position: 'absolute', top: -3, right: -3, width: 5, height: 5, borderRadius: 3, backgroundColor: C.gold }} />
         </View>
         <Text style={{ fontSize: F.sm, color: C.textHint, fontWeight: F.medium }}>{label}</Text>
         {unlockLevel !== undefined && (
@@ -88,12 +89,19 @@ export const NavCard = React.memo(function NavCard({
         borderBottomWidth: 3,
         borderBottomColor: accent ? C.primary : C.border,
         padding: S.sm,
+        // 档案骑缝压痕：左上角细金线
+        borderTopWidth: 1,
+        borderTopColor: accent ? 'rgba(196,154,108,0.35)' : alpha(C.gold, 0.22),
         alignItems: 'center',
         justifyContent: 'center',
         position: 'relative',
         ...SHADOW.sm,
       }}
     >
+      {/* 左上骑缝线装饰 */}
+      <View style={{ position: 'absolute', top: 6, left: 6, width: 8, height: 1, backgroundColor: alpha(C.gold, 0.55) }} />
+      <View style={{ position: 'absolute', top: 6, left: 6, width: 1, height: 8, backgroundColor: alpha(C.gold, 0.55) }} />
+
       {/* 图标框：双层描边 + 左上角高光 */}
       <View style={{
         width: 36, height: 36, borderRadius: R.sm,
