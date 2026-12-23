@@ -1,8 +1,9 @@
 // 施政行动页
-import { useState, useCallback } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+
+import { useFocusEffect, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useRouter, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useGame } from '@/ctx/GameContext';
 
 // ─── 类型 ──────────────────────────────────────────────────────────────────────

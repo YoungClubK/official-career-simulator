@@ -1,6 +1,6 @@
+import { PortalHost } from '@rn-primitives/portal';
 import * as Sentry from '@sentry/react-native';
 import { Stack } from 'expo-router';
-import { PortalHost } from '@rn-primitives/portal';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { GameProvider } from '@/ctx/GameContext';

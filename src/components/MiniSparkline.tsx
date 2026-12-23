@@ -1,8 +1,8 @@
 // 迷你折线图 — 驾驶舱顶栏城市趋势用
 import React, { useEffect, useMemo } from 'react';
 import { View } from 'react-native';
-import Svg, { Path, Defs, LinearGradient, Stop, Polyline } from 'react-native-svg';
-import Animated, { useSharedValue, useAnimatedProps, withTiming, Easing } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedProps, useSharedValue, withTiming } from 'react-native-reanimated';
+import Svg, { Defs, LinearGradient, Path, Polyline, Stop } from 'react-native-svg';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 

@@ -1,7 +1,7 @@
 // 迷你雷达图 — 城市运营面板4维度可视化
 import React from 'react';
 import { Text, View } from 'react-native';
-import Svg, { Polygon, Line, Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, Line, LinearGradient, Polygon, Stop } from 'react-native-svg';
 
 interface RadarItem {
   label: string;

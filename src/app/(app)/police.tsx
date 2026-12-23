@@ -1,12 +1,13 @@
 // 公安局管理页面
+
+import { useFocusEffect, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, Text, View } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
-import { useRouter, useFocusEffect } from 'expo-router';
-import { useGame } from '@/ctx/GameContext';
-import { getPoliceCases, solveCase, addNewCases } from '@/db/gameApi';
-import type { PoliceCase } from '@/types/game';
 import { StatBar } from '@/components/StatBar';
+import { useGame } from '@/ctx/GameContext';
+import { addNewCases, getPoliceCases, solveCase } from '@/db/gameApi';
+import type { PoliceCase } from '@/types/game';
 
 const CASE_TYPE_LABEL: Record<string, string> = {
   criminal: '刑事案件',

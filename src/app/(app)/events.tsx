@@ -1,12 +1,13 @@
 // 突发事件页面
+
+import { useFocusEffect, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
-import { useRouter, useFocusEffect } from 'expo-router';
 import { useGame } from '@/ctx/GameContext';
 import { saveEventRecord } from '@/db/gameApi';
-import { getRandomEventFiltered, getChainEvent, getMajorCrisisEvent } from '@/lib/eventTemplates';
-import type { EventTemplate, EventChoice } from '@/types/game';
+import { getChainEvent, getMajorCrisisEvent, getRandomEventFiltered } from '@/lib/eventTemplates';
+import type { EventChoice, EventTemplate } from '@/types/game';
 
 const EVENT_TYPE_LABEL: Record<string, string> = {
   disaster: '自然灾害',

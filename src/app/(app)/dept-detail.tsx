@@ -1,14 +1,14 @@
 // 部门子页面 - 通用模板，支持十四大部门（含信访办+组织部）
-import { useState, useCallback } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useLocalSearchParams, useRouter, useFocusEffect } from 'expo-router';
-import { useGame } from '@/ctx/GameContext';
-import { getSubordinates, getEnterprises, getPersonnelCandidates, promoteSubordinate, getPetitionEvents, processPetitionEvent, inspectEnterprise, regulateEnterprise, optimizeBusinessService, generateImmediateEnterprises, fillDeptStaff, batchAssessSubordinates, getBuildProjects } from '@/db/gameApi';
-import { DEPT_CONFIG, SUB_LEVEL_NAMES, getDeptNameByRank, getDeptStaffQuota } from '@/types/game';
-import type { DeptKey, Subordinate, Enterprise, PetitionEvent, BuildProject } from '@/types/game';
-import { getSubAvatarEmoji } from '@/types/game';
+import { useCallback, useState } from 'react';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { StatBar } from '@/components/StatBar';
+import { useGame } from '@/ctx/GameContext';
+import { batchAssessSubordinates, fillDeptStaff, generateImmediateEnterprises, getBuildProjects, getEnterprises, getPersonnelCandidates, getPetitionEvents, getSubordinates, inspectEnterprise, optimizeBusinessService, processPetitionEvent, promoteSubordinate, regulateEnterprise } from '@/db/gameApi';
+import type { BuildProject, DeptKey, Enterprise, PetitionEvent, Subordinate } from '@/types/game';
+import { DEPT_CONFIG, getDeptNameByRank, getDeptStaffQuota, getSubAvatarEmoji, SUB_LEVEL_NAMES } from '@/types/game';
 
 // 每个部门可执行的施政行动
 type PolicyAction = {

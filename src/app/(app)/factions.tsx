@@ -1,8 +1,9 @@
 // 派系关系页面 - 派系格局、人脉网络、跨派系谈判、派系危机、上司关系、行动任务
-import { useState, useCallback } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+
+import { useFocusEffect, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useRouter, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useGame } from '@/ctx/GameContext';
 import { RANK_CONFIG } from '@/types/game';
 

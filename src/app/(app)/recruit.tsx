@@ -1,21 +1,22 @@
 // 组织部页面 - 招募新干部 / 年度编制分配 / 申请调任历史下属 / 年度晋升提报
+
+import { useFocusEffect, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, ScrollView, Text, View } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
-import { useRouter, useFocusEffect } from 'expo-router';
+import { StatBar } from '@/components/StatBar';
 import { useGame } from '@/ctx/GameContext';
 import {
-  getOrCreateQuarterCandidates,
-  selectRecruit,
-  dismissRecruit,
   confirmRecruits,
+  dismissRecruit,
+  getOrCreateQuarterCandidates,
+  getSubordinatesByRank,
   getTransferredSubordinates,
   recallSubordinate,
-  getSubordinatesByRank,
+  selectRecruit,
 } from '@/db/gameApi';
 import type { RecruitCandidate, Subordinate } from '@/types/game';
-import { getSubAvatarEmoji, getAvatarBgColor, DEPT_CONFIG, FACTION_LABEL, FACTION_COLOR, SUB_LEVEL_NAMES, GAME_YEAR_DAYS } from '@/types/game';
-import { StatBar } from '@/components/StatBar';
+import { DEPT_CONFIG, FACTION_COLOR, FACTION_LABEL, GAME_YEAR_DAYS, getAvatarBgColor, getSubAvatarEmoji, SUB_LEVEL_NAMES } from '@/types/game';
 
 const MAX_SELECT = 3;
 type Tab = 'recruit' | 'staff' | 'recall' | 'nominate';

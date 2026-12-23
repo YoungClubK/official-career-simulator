@@ -1,12 +1,13 @@
 // 仕途履历页面 — 记录玩家从科员到当前职级的完整仕途路径
+
+import { useFocusEffect, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, Text, View } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
-import { useRouter, useFocusEffect } from 'expo-router';
 import { useGame } from '@/ctx/GameContext';
 import { getCareerRecords } from '@/db/gameApi';
 import type { CareerRecord } from '@/types/game';
-import { RANK_CONFIG, GAME_YEAR_DAYS } from '@/types/game';
+import { GAME_YEAR_DAYS, RANK_CONFIG } from '@/types/game';
 
 // ── 职级颜色映射 ──────────────────────────────────────────────
 function getRankColor(rankLevel: number): string {

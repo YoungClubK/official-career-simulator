@@ -1,12 +1,13 @@
 // 领导班子任命页面 - 按主角职级限制可任命职务范围 + 综合能力加成 + 搜索筛选
-import { useCallback, useState, useMemo } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+
+import { useFocusEffect, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useRouter, useFocusEffect } from 'expo-router';
+import { useCallback, useMemo, useState } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useGame } from '@/ctx/GameContext';
-import { getLeadershipBand, assignLeadershipRole, removeLeadershipRole, getSubordinatesByRank } from '@/db/gameApi';
-import { getSubAvatarEmoji, LEADERSHIP_ROLES, RANK_CONFIG, FACTION_LABEL, FACTION_COLOR } from '@/types/game';
+import { assignLeadershipRole, getLeadershipBand, getSubordinatesByRank, removeLeadershipRole } from '@/db/gameApi';
 import type { LeadershipMember, Subordinate } from '@/types/game';
+import { FACTION_COLOR, FACTION_LABEL, getSubAvatarEmoji, LEADERSHIP_ROLES, RANK_CONFIG } from '@/types/game';
 
 /** 计算班子综合能力加成（用于政务加速说明） */
 function calcBandBonus(band: LeadershipMember[], subs: Subordinate[]): { avgAbility: number; avgLoyalty: number } {

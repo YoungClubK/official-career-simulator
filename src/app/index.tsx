@@ -1,6 +1,6 @@
 import { Redirect } from 'expo-router';
-import { useGame } from '@/ctx/GameContext';
 import { ActivityIndicator, View } from 'react-native';
+import { useGame } from '@/ctx/GameContext';
 
 export default function IndexScreen() {
   const { save, isLoading: gameLoading } = useGame();

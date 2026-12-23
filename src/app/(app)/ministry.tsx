@@ -1,9 +1,9 @@
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
-import { useFocusEffect, useRouter } from 'expo-router';
 import { useGame } from '@/ctx/GameContext';
-import { MINISTRY_POOL, gameDaysToDate, GAME_YEAR_DAYS } from '@/types/game';
 import type { PlayerSave } from '@/types/game';
+import { GAME_YEAR_DAYS, gameDaysToDate, MINISTRY_POOL } from '@/types/game';
 
 // 国家级指标策略行动池
 const NATIONAL_POLICIES: Record<string, { id: string; label: string; cost: number; desc: string; effect: Partial<Record<'gdp' | 'livelihood' | 'ecology' | 'business' | 'security', number>>; meritReward: number }[]> = {

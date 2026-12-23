@@ -1,9 +1,10 @@
 // 总理办公室页面 — rank14专属
 // 功能：副总理分管（经济/社会/港澳台）、军委外交费用百万元起步、述职KPI排名+撤职
+
+import { useFocusEffect, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
-import { useRouter, useFocusEffect } from 'expo-router';
 import { useGame } from '@/ctx/GameContext';
 import { getAllSubordinates } from '@/db/gameApi';
 import type { Subordinate } from '@/types/game';

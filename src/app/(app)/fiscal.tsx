@@ -1,13 +1,14 @@
 // 城市财政总览页 - 统一展示所有资金来源与支出
+
+import { useFocusEffect, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, Text, View } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
-import { useFocusEffect, useRouter } from 'expo-router';
 import { useGame } from '@/ctx/GameContext';
-import { getFiscalSummary } from '@/db/gameApi';
-import { DEPT_CONFIG } from '@/types/game';
 import type { FiscalSummary } from '@/db/gameApi';
+import { getFiscalSummary } from '@/db/gameApi';
 import type { DeptKey } from '@/types/game';
+import { DEPT_CONFIG } from '@/types/game';
 
 type Tab = 'overview' | 'income' | 'expense' | 'debt';
 

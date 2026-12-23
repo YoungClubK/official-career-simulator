@@ -1,10 +1,11 @@
 // 招商局企业名单管理页
+
+import { useFocusEffect, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, Text, View } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
-import { useRouter, useFocusEffect } from 'expo-router';
 import { useGame } from '@/ctx/GameContext';
-import { getEnterprises, closeEnterprise } from '@/db/gameApi';
+import { closeEnterprise, getEnterprises } from '@/db/gameApi';
 import type { Enterprise } from '@/types/game';
 
 const STATUS_LABEL: Record<string, string> = {

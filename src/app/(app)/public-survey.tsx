@@ -1,12 +1,12 @@
 // 民意调查系统页面
+
+import { useFocusEffect, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
-import { useRouter, useFocusEffect } from 'expo-router';
 import { useGame } from '@/ctx/GameContext';
-import type { SurveyProjectState, SurveyStatus } from '@/types/game';
-
 import { C } from '@/lib/ds';
+import type { SurveyProjectState, SurveyStatus } from '@/types/game';
 
 // ── 设计令牌（从统一设计系统引入）────────────────────────────
 const BG       = C.bg;

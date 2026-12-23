@@ -1,8 +1,9 @@
 // 民意调查与舆情管理 — 投诉热点处理 / 听证会 / 舆情危机值 / 媒体公关
+
+import { useFocusEffect, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
-import { useRouter, useFocusEffect } from 'expo-router';
 import { useGame } from '@/ctx/GameContext';
 
 // ============ 类型定义 ============

@@ -1,10 +1,11 @@
 // 秘书页面 — 随职位升级头衔/能力上限，含待办提醒/报告摘要/起草文件/辅助申请
-import React, { useCallback, useState } from 'react';
-import { View, Text, ScrollView, Pressable, TextInput, ActivityIndicator } from 'react-native';
+
 import { useFocusEffect, useRouter } from 'expo-router';
+import React, { useCallback, useState } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useGame } from '@/ctx/GameContext';
-import { getOrCreateSecretary, doDocwork, updateSecretarySchedule, getSubordinates, getAllReports } from '@/db/gameApi';
-import type { Secretary, Subordinate, MonthlyReport } from '@/types/game';
+import { doDocwork, getAllReports, getOrCreateSecretary, getSubordinates, updateSecretarySchedule } from '@/db/gameApi';
+import type { MonthlyReport, Secretary, Subordinate } from '@/types/game';
 import { gameDaysToDate } from '@/types/game';
 
 type Tab = 'main' | 'todo' | 'report' | 'draft' | 'apply';

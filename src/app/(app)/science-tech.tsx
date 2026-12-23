@@ -1,8 +1,9 @@
 // 科技委页面 — rank13+解锁，科技投入 → 研发方向 → 成果转化 → 国力提升
+
+import { useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
-import { useRouter } from 'expo-router';
 import { useGame } from '@/ctx/GameContext';
 import { formatMoney } from '@/types/game';
 

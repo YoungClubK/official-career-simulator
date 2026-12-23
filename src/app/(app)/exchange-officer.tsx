@@ -1,12 +1,13 @@
 // 干部交流任职页面 — 每180天触发，可接收或婉拒外城干部
+
+import { useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
-import { useRouter } from 'expo-router';
+import { StatBar } from '@/components/StatBar';
 import { useGame } from '@/ctx/GameContext';
 import { acceptExchangeOfficer } from '@/db/gameApi';
-import { FACTION_LABEL, FACTION_COLOR, SUB_LEVEL_NAMES, getSubAvatarEmoji } from '@/types/game';
-import { StatBar } from '@/components/StatBar';
+import { FACTION_COLOR, FACTION_LABEL, getSubAvatarEmoji, SUB_LEVEL_NAMES } from '@/types/game';
 
 export default function ExchangeOfficerScreen() {
   const router = useRouter();

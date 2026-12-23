@@ -1,6 +1,6 @@
 // 教学提示弹窗组件
 import React from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, SlideInUp } from 'react-native-reanimated';
 import { useTutorial } from '@/ctx/TutorialContext';
 

@@ -1,12 +1,13 @@
 // 职能管理总览页 - 十二大部门入口
+
+import { useFocusEffect, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
-import { useRouter, useFocusEffect } from 'expo-router';
 import { useGame } from '@/ctx/GameContext';
-import { getSubordinates, getDeptStaffCounts, rewardDeptHead, autoAssignSubordinates } from '@/db/gameApi';
-import { DEPT_CONFIG, getDeptNameByRank, getDeptStaffQuota } from '@/types/game';
+import { autoAssignSubordinates, getDeptStaffCounts, getSubordinates, rewardDeptHead } from '@/db/gameApi';
 import type { DeptKey, Subordinate } from '@/types/game';
+import { DEPT_CONFIG, getDeptNameByRank, getDeptStaffQuota } from '@/types/game';
 
 const DEPT_BG: Record<DeptKey, string> = {
   police:      '#1D2D44',

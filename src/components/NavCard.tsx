@@ -4,7 +4,7 @@
  */
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { C, F, S, R, SHADOW } from '@/lib/ds';
+import { C, F, R, S, SHADOW } from '@/lib/ds';
 
 interface NavCardProps {
   label: string;

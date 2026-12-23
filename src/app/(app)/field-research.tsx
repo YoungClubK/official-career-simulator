@@ -1,10 +1,11 @@
 // 调研视察页面 — 玩家主动下基层调研，选择方向获得城市指数和政绩奖励
-import React, { useState, useMemo } from 'react';
-import {
-  View, Text, Pressable, ScrollView, ActivityIndicator,
-} from 'react-native';
-import { StatusBar } from 'expo-status-bar';
+
 import { useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import React, { useMemo, useState } from 'react';
+import {ActivityIndicator,Pressable, ScrollView, Text, 
+  View, 
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useGame } from '@/ctx/GameContext';
 import { formatMoney } from '@/types/game';

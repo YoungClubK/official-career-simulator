@@ -3,9 +3,9 @@
 // 出现后自动向上飘动并淡出
 import React, { useEffect } from 'react';
 import { Text } from 'react-native';
-import Animated, {
-  useSharedValue, useAnimatedStyle,
-  withTiming, withSequence, runOnJS,
+import Animated, {runOnJS,useAnimatedStyle,
+  useSharedValue, withSequence, 
+  withTiming, 
 } from 'react-native-reanimated';
 
 export interface FloatLabelProps {

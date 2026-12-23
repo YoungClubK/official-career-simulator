@@ -1,7 +1,7 @@
 // 游戏数据库操作API
 import { supabase } from '@/client/supabase';
-import type { PlayerSave, Subordinate, BossTask, EventRecord, PoliceCase, FamilyMember, DeptKey, MonthlyMeeting, MeetingTask, Secretary, CityFinance, LoanRecord, InvestmentRecord, RecruitCandidate, MonthlyReport, LeadershipMember, PetitionEvent } from '@/types/game';
-import { RANK_CONFIG, DEFAULT_CITY_BY_LEVEL, SUB_TRAITS, DEPT_CONFIG, getDeptHeadTitle, getDeptDeputyTitle, GAME_YEAR_DAYS } from '@/types/game';
+import type { BossTask, CityFinance, DeptKey, EventRecord, FamilyMember, InvestmentRecord, LeadershipMember, LoanRecord, MeetingTask, MonthlyMeeting, MonthlyReport, PetitionEvent, PlayerSave, PoliceCase, RecruitCandidate, Secretary, Subordinate } from '@/types/game';
+import { DEFAULT_CITY_BY_LEVEL, DEPT_CONFIG, GAME_YEAR_DAYS, getDeptDeputyTitle, getDeptHeadTitle, RANK_CONFIG, SUB_TRAITS } from '@/types/game';
 
 // ============ 防抖写入层：将高频 updateSave 调用合并为低频批量提交 ============
 // 每次 advanceTime tick 可能触发 2-3 次 updateSave，合并后只产生 1 次网络请求
@@ -1841,7 +1841,7 @@ export async function generateMonthlyReports(
     .eq('save_id', saveId)
     .eq('is_appointed', true);
 
-  const activeDepts = [...new Set((subs ?? []).map(s => s.appointed_dept as string).filter(Boolean))];
+  const activeDepts = Array.from(new Set<string>(((subs ?? []) as any[]).map((s: any) => s.appointed_dept as string).filter(Boolean)));
   if (activeDepts.length === 0) return [];
 
   // 查是否已生成本月报告
@@ -1852,7 +1852,7 @@ export async function generateMonthlyReports(
     .eq('month_key', monthKey);
   if (existing && existing.length > 0) return [];
 
-  const rows = activeDepts.map(dk => {
+  const rows = activeDepts.map((dk: string) => {
     const gen = generateReportContent(dk);
     return {
       save_id: saveId, user_id: userId,
@@ -1877,7 +1877,7 @@ export async function getUnreadReports(saveId: string): Promise<MonthlyReport[]>
     .eq('is_read', false)
     .order('created_at', { ascending: false })
     .limit(20);
-  return (data ?? []).map(r => rowToMonthlyReport(r as Record<string, unknown>));
+  return (data ?? []).map((r: any) => rowToMonthlyReport(r as Record<string, unknown>));
 }
 
 export async function markReportsRead(saveId: string, monthKey: number): Promise<void> {
@@ -1892,7 +1892,7 @@ export async function getAllReports(saveId: string): Promise<MonthlyReport[]> {
     .eq('save_id', saveId)
     .order('created_at', { ascending: false })
     .limit(50);
-  return (data ?? []).map(r => rowToMonthlyReport(r as Record<string, unknown>));
+  return (data ?? []).map((r: any) => rowToMonthlyReport(r as Record<string, unknown>));
 }
 
 // ============ 领导班子 ============
@@ -1916,7 +1916,7 @@ export async function getLeadershipBand(saveId: string): Promise<LeadershipMembe
     .select('*')
     .eq('save_id', saveId)
     .order('created_at', { ascending: true });
-  return (data ?? []).map(r => rowToLeadership(r as Record<string, unknown>));
+  return (data ?? []).map((r: any) => rowToLeadership(r as Record<string, unknown>));
 }
 
 export async function assignLeadershipRole(
@@ -1942,7 +1942,7 @@ export async function removeLeadershipRole(saveId: string, roleKey: string): Pro
 }
 
 // ============ 下属履历 ============
-import type { SubResume, Enterprise } from '@/types/game';
+import type { Enterprise, SubResume } from '@/types/game';
 
 function rowToSubResume(row: Record<string, unknown>): SubResume {
   return {
@@ -2220,9 +2220,9 @@ export async function getFiscalSummary(saveId: string, userId: string): Promise<
     supabase.from('player_saves').select('fund_balance,tax_revenue,city_tax_rate').eq('id', saveId).maybeSingle(),
   ]);
 
-  const enterprises = (Array.isArray(entData.data) ? entData.data : []).map(r => rowToEnterprise(r as Record<string, unknown>));
-  const operating = enterprises.filter(e => e.status === 'operating');
-  const monthlyTaxIncome = operating.reduce((s, e) => s + e.taxContribution, 0);
+  const enterprises = (Array.isArray(entData.data) ? entData.data : []).map((r: any) => rowToEnterprise(r as Record<string, unknown>));
+  const operating = enterprises.filter((e: any) => e.status === 'operating');
+  const monthlyTaxIncome = operating.reduce((s: number, e: any) => s + e.taxContribution, 0);
 
   const activeLoans = financeData?.loans.filter(l => l.status === 'active') ?? [];
   const monthlyLoanRepayment = activeLoans.reduce((s, l) => s + l.monthlyPay, 0);
@@ -2347,7 +2347,7 @@ export async function getPetitionEvents(saveId: string, limit = 20): Promise<Pet
     .eq('save_id', saveId)
     .order('game_day', { ascending: false })
     .limit(limit);
-  return (data ?? []).map(r => rowToPetitionEvent(r as Record<string, unknown>));
+  return (data ?? []).map((r: any) => rowToPetitionEvent(r as Record<string, unknown>));
 }
 
 // 处理信访事件（标记已处理，并返回受影响的delta值）
@@ -2945,7 +2945,7 @@ export async function getFollowCandidates(saveId: string): Promise<{ id: string;
     .gte('loyalty', 70)
     .order('loyalty', { ascending: false })
     .limit(3);
-  return (data ?? []).map(r => ({
+  return (data ?? []).map((r: any) => ({
     id: r.id as string,
     name: r.name as string,
     loyalty: r.loyalty as number,
@@ -3137,7 +3137,7 @@ export function markChildMilestoneRewarded(saveId: string, childName: string, ty
 
 // ============ 仕途履历 CRUD ============
 
-import type { CareerRecord, PlayerAchievement, AchievementCheckExtra } from '@/types/game';
+import type { AchievementCheckExtra, CareerRecord, PlayerAchievement } from '@/types/game';
 import { ACHIEVEMENT_DEFS } from '@/types/game';
 
 /** 保存一条任期记录 */

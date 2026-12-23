@@ -1,10 +1,9 @@
 // 游戏状态Context管理
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { getOrCreateSave, updateSave, addNewCases, supplementSubordinates, getSubordinates, completeBuildProjects, triggerSubVisit, runAnnualSubAssessment, generateMonthlyReports, getUnreadReports, generateMonthlyEnterprises, calcMonthlyTax, processFinanceMonth, generatePetitionEvent, generateAnnualRankReport, fillDeptStaff, execDeptAutoActions, growPopulation, autoGrowSecretaryAbility, generateExchangeOfficer, getAnnualPromoEligible, resolveMeetingTasks, checkCorruptionReport, expireOverdueBossTasks, getChildrenAvgScore, hasChildMilestoneRewarded, markChildMilestoneRewarded } from '@/db/gameApi';
-import type { PlayerSave, MonthlyReport } from '@/types/game';
 import type { ExchangeOfficer } from '@/db/gameApi';
-import { RANK_CONFIG, GAME_YEAR_DAYS } from '@/types/game';
-import { getRandomMinistry } from '@/types/game';
+import { addNewCases, autoGrowSecretaryAbility, calcMonthlyTax, checkCorruptionReport, completeBuildProjects, execDeptAutoActions, expireOverdueBossTasks, fillDeptStaff, generateAnnualRankReport, generateExchangeOfficer, generateMonthlyEnterprises, generateMonthlyReports, generatePetitionEvent, getAnnualPromoEligible, getChildrenAvgScore, getOrCreateSave, getSubordinates, getUnreadReports, growPopulation, hasChildMilestoneRewarded, markChildMilestoneRewarded, processFinanceMonth, resolveMeetingTasks, runAnnualSubAssessment, supplementSubordinates, triggerSubVisit, updateSave } from '@/db/gameApi';
+import type { MonthlyReport, PlayerSave } from '@/types/game';
+import { GAME_YEAR_DAYS, getRandomMinistry, RANK_CONFIG } from '@/types/game';
 
 export interface AnnualPromoCandidate {
   id: string; name: string; subLevel: number;

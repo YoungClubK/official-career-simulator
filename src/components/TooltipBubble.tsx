@@ -2,7 +2,7 @@
 // 用法：在重要操作按钮旁放置 <TooltipBubble text="说明文字" />
 // 用户点击 ❓ 图标触发气泡，再次点击或失焦关闭
 import React, { useState } from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
 interface Props {

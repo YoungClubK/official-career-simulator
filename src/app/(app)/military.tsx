@@ -1,9 +1,10 @@
 // 国家军事力量页面
 // 省部级（10级）以上可查看；副总理（13级）可提交军费建议
+
+import { useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
-import { useRouter } from 'expo-router';
 import { useGame } from '@/ctx/GameContext';
 
 // ── 军种图标与颜色 ──

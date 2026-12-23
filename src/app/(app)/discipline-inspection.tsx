@@ -1,8 +1,9 @@
 // 纪检委页面 — rank13+（副总理以上）可处置市级以上干部贪腐案件
+
+import { useFocusEffect, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
-import { useRouter, useFocusEffect } from 'expo-router';
 import { useGame } from '@/ctx/GameContext';
 import { getAllSubordinates } from '@/db/gameApi';
 import type { Subordinate } from '@/types/game';

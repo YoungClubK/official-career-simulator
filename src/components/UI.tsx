@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
-import { C, F, S, R, SHADOW, gradeColor } from '@/lib/ds';
+import { C, F, gradeColor, R, S, SHADOW } from '@/lib/ds';
 
 // ── Tag（标签/状态徽章）─────────────────────────────────────
 interface TagProps {

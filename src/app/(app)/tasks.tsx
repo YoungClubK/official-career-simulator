@@ -1,10 +1,13 @@
 // 上司任务页面
+
+import { useFocusEffect, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, ScrollView, Text, View } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
-import { useRouter, useFocusEffect } from 'expo-router';
+import { SealBadge, StatusPulse, TickScale } from '@/components/DetailDecor';
+import { C } from '@/lib/ds';
 import { useGame } from '@/ctx/GameContext';
-import { getBossTasks, completeTask, addNewTask, postponeTask } from '@/db/gameApi';
+import { addNewTask, completeTask, getBossTasks, postponeTask } from '@/db/gameApi';
 import type { BossTask } from '@/types/game';
 import { gameDaysToDate } from '@/types/game';
 
@@ -198,6 +201,7 @@ export default function TasksScreen() {
           <Text style={{ fontSize: 10, color: remainDays < 90 ? '#A62121' : '#aaa', marginLeft: 'auto' }}>
             剩 {remainDays} 天
           </Text>
+          {urgent && <SealBadge label="督办" tone="primary" />}
         </View>
 
         <Text style={{ fontSize: 14, fontWeight: '700', color: '#1A1A1A', marginBottom: 4, letterSpacing: 0.2 }}>{task.title}</Text>
@@ -214,6 +218,12 @@ export default function TasksScreen() {
           </View>
           <View style={{ height: 6, backgroundColor: '#EDEBE6', borderRadius: 3, overflow: 'hidden' }}>
             <View style={{ height: 6, width: `${pctNum}%` as `${number}%`, backgroundColor: barColor, borderRadius: 3 }} />
+          </View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 5 }}>
+            <TickScale value={pctNum} color={barColor} ticks={10} />
+            {canComplete
+              ? <StatusPulse color={C.success} label="可结项" size={5} />
+              : urgent ? <StatusPulse color={C.primary} label="督办中" size={5} /> : null}
           </View>
         </View>
 

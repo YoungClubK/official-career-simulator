@@ -1,8 +1,8 @@
 // 新手引导浮层组件
 import React from 'react';
-import { View, Text, Pressable, ScrollView } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import Animated, { FadeInDown, FadeOut } from 'react-native-reanimated';
-import { useTutorial, GUIDE_STEPS } from '@/ctx/TutorialContext';
+import { GUIDE_STEPS, useTutorial } from '@/ctx/TutorialContext';
 
 export default function TutorialOverlay() {
   const { progress, isTutorialVisible, completeStep, skipAll } = useTutorial();

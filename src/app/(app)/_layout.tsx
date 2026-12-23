@@ -49,6 +49,7 @@ export default function AppLayout() {
         <Stack.Screen name="public-opinion" />
         <Stack.Screen name="special-campaign" />
         <Stack.Screen name="changelog" />
+        <Stack.Screen name="calendar" />
       </Stack>
     </TutorialProvider>
   );

@@ -1,7 +1,8 @@
 // 民生详情页面
-import React, { useCallback, useState } from 'react';
-import { View, Text, ScrollView, Pressable, ActivityIndicator } from 'react-native';
+
 import { useFocusEffect, useRouter } from 'expo-router';
+import React, { useCallback, useState } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { useGame } from '@/ctx/GameContext';
 import { doWelfareAction, getWelfareHistory, type WelfareRecord } from '@/db/gameApi';
 

@@ -1,10 +1,11 @@
 // 国家领导人名单页面 - 动态展示国家最高领导层结构，玩家职位实时高亮，上司姓名与游戏关联
+
+import { useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
-import { useRouter } from 'expo-router';
 import { useGame } from '@/ctx/GameContext';
-import { RANK_CONFIG, MINISTRY_POOL } from '@/types/game';
+import { MINISTRY_POOL, RANK_CONFIG } from '@/types/game';
 
 // ============ 数据结构 ============
 interface LeaderEntry {

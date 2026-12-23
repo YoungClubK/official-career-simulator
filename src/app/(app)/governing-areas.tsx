@@ -1,12 +1,13 @@
 // 管辖区域页面 - 含汇总面板、排行榜、全区普查、发展等级标签、冷却时间、特色发展
-import { useState, useCallback } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+
+import { useFocusEffect, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useRouter, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { useGame } from '@/ctx/GameContext';
 import { getGoverningAreas, initGoverningAreas, investArea, visitArea } from '@/db/gameApi';
-import { generateAreas, AREA_TYPE_LABEL } from '@/types/game';
 import type { GoverningArea } from '@/types/game';
+import { AREA_TYPE_LABEL, generateAreas } from '@/types/game';
 
 function getAreaTier(rankLevel: number): GoverningArea['areaType'] {
   if (rankLevel <= 3) return 'village';

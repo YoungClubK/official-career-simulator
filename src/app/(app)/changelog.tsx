@@ -1,8 +1,8 @@
 // 更新说明页面 — 版本历史记录
-import { ScrollView, Text, View } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
+
 import { useRouter } from 'expo-router';
-import { Pressable } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 
 // ─── 版本数据 ────────────────────────────────────────────────
 

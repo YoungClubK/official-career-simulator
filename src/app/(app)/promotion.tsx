@@ -1,11 +1,13 @@
 // 晋升结算页面 - 支持14级职位体系与随机换城市
+
+import { useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
-import { useRouter } from 'expo-router';
+import { HairlineRule, SealBadge, StatusPulse, TickScale } from '@/components/DetailDecor';
 import { useGame } from '@/ctx/GameContext';
-import { RANK_CONFIG, getRandomCityForRank, GAME_YEAR_DAYS } from '@/types/game';
-import { initBossTasks, getFollowCandidates, refreshSubordinatesForNewPost, saveCareerRecord } from '@/db/gameApi';
+import { getFollowCandidates, initBossTasks, refreshSubordinatesForNewPost, saveCareerRecord } from '@/db/gameApi';
+import { GAME_YEAR_DAYS, getRandomCityForRank, RANK_CONFIG } from '@/types/game';
 
 // 进度条组件
 function MeritBar({ current, required }: { current: number; required: number }) {
@@ -441,8 +443,18 @@ export default function PromotionScreen() {
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 }}>
                 <View style={{ width: 3, height: 14, backgroundColor: '#1D2D44', borderRadius: 2 }} />
                 <Text style={{ fontSize: 11, color: '#1D2D44', fontWeight: '700', letterSpacing: 2 }}>政绩达标状态</Text>
+                <View style={{ marginLeft: 'auto' }}>
+                  {save.meritPoints >= currentRankConfig.requiredMerit
+                    ? <SealBadge label="达标" tone="success" />
+                    : <SealBadge label="积累中" tone="gold" />}
+                </View>
               </View>
               <MeritBar current={save.meritPoints} required={currentRankConfig.requiredMerit} />
+              <HairlineRule />
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                <TickScale value={save.meritPoints} max={currentRankConfig.requiredMerit} color="#C49A6C" ticks={12} />
+                <StatusPulse color={save.meritPoints >= currentRankConfig.requiredMerit ? '#2A7A3B' : '#B36800'} size={5} />
+              </View>
             </View>
 
             {/* 晋升资格审核 */}

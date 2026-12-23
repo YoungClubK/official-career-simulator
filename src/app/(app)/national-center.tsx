@@ -1,8 +1,9 @@
 // 国家中枢页面 — rank15（总书记/国家主席/军委主席）专属
+
+import { useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
-import { useRouter } from 'expo-router';
 import { useGame } from '@/ctx/GameContext';
 import { formatMoney } from '@/types/game';
 

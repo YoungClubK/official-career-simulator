@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { Text, View } from 'react-native';
-import { C, F, S, R, SHADOW, valueColor } from '@/lib/ds';
+import { C, F, R, S, SHADOW, valueColor } from '@/lib/ds';
 
 interface StatBarProps {
   label: string;

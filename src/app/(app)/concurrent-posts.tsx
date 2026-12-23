@@ -1,11 +1,12 @@
 // 职务兼职管理页面 - 查看/担任/行使兼职职务，获取政绩与好感加成
-import { useCallback, useState } from 'react';
-import { FlatList, Pressable, ScrollView, Text, View, ActivityIndicator } from 'react-native';
+
+import { useFocusEffect, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useRouter, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { ActivityIndicator, FlatList, Pressable, ScrollView, Text, View } from 'react-native';
 import { useGame } from '@/ctx/GameContext';
-import { getAvailableConcurrentPosts, CONCURRENT_POST_CONFIG } from '@/types/game';
 import type { ConcurrentPost } from '@/types/game';
+import { CONCURRENT_POST_CONFIG, getAvailableConcurrentPosts } from '@/types/game';
 
 export default function ConcurrentPostsScreen() {
   const router = useRouter();

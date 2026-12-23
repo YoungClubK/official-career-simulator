@@ -1,26 +1,26 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
-import { useRouter } from 'expo-router';
-import { useFocusEffect } from 'expo-router';
 import type { RelativePathString } from 'expo-router';
-import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withSequence, withTiming, Easing } from 'react-native-reanimated';
-import { useGame } from '@/ctx/GameContext';
-import type { AnnualPromoCandidate, UpperInspectEvent } from '@/ctx/GameContext';
-import { getBossTasks, getPoliceCases, resolveSubVisit, getAllReports, markReportsRead, promoteSubordinate } from '@/db/gameApi';
-import { clearLocalSave } from '@/lib/localDb';
-import { gameDaysToDate, RANK_CONFIG, getAvatarEmoji, getAvatarBgColor, SUB_LEVEL_NAMES, getDeptNameByRank, CONCURRENT_POST_CONFIG, getAvailableConcurrentPosts, MINISTRY_POOL, formatMoney, estimateNationalGdp, GAME_YEAR_DAYS } from '@/types/game';
-import type { DeptKey } from '@/types/game';
-import { StatBar } from '@/components/StatBar';
-import { NavCard, SectionHeader } from '@/components/NavCard';
-import MiniSparkline from '@/components/MiniSparkline';
-import MiniRadarChart from '@/components/MiniRadarChart';
-import { useTutorial } from '@/ctx/TutorialContext';
-import TutorialOverlay from '@/components/TutorialOverlay';
-import TipModal from '@/components/TipModal';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
+import { HairlineRule, SealBadge, StatusPulse, TickScale } from '@/components/DetailDecor';
 import FloatLabel from '@/components/FloatLabel';
+import MiniRadarChart from '@/components/MiniRadarChart';
+import MiniSparkline from '@/components/MiniSparkline';
+import { NavCard, SectionHeader } from '@/components/NavCard';
+import { StatBar } from '@/components/StatBar';
+import TipModal from '@/components/TipModal';
 import TooltipBubble from '@/components/TooltipBubble';
+import TutorialOverlay from '@/components/TutorialOverlay';
+import type { AnnualPromoCandidate, UpperInspectEvent } from '@/ctx/GameContext';
+import { useGame } from '@/ctx/GameContext';
+import { useTutorial } from '@/ctx/TutorialContext';
+import { getAllReports, getBossTasks, getPoliceCases, markReportsRead, promoteSubordinate, resolveSubVisit } from '@/db/gameApi';
+import { clearLocalSave, exportLocalSave, getLocalSaveSummary, importLocalSave } from '@/lib/localDb';
 import { useFloatLabels } from '@/lib/useFloatLabels';
+import type { DeptKey } from '@/types/game';
+import { CONCURRENT_POST_CONFIG, estimateNationalGdp, formatMoney, GAME_YEAR_DAYS, gameDaysToDate, getAvailableConcurrentPosts, getAvatarBgColor, getAvatarEmoji, getDeptNameByRank, MINISTRY_POOL, RANK_CONFIG, SUB_LEVEL_NAMES } from '@/types/game';
 
 const GRADE_COLOR: Record<string, string> = {
   '优秀': '#2A7A3B',
@@ -58,6 +58,11 @@ export default function HomeScreen() {
   const [pendingTaskCount, setPendingTaskCount] = useState(0);
   const [pendingCaseCount, setPendingCaseCount] = useState(0);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  // 存档备份弹窗
+  const [showBackupModal, setShowBackupModal] = useState(false);
+  const [backupJson, setBackupJson] = useState('');
+  const [backupMessage, setBackupMessage] = useState('');
+  const [backupError, setBackupError] = useState('');
   // 下属拜访弹窗
   const [visitModal, setVisitModal] = useState(false);
   // 月度报告弹窗
@@ -92,6 +97,33 @@ export default function HomeScreen() {
       void initTutorial(save.id, save.userId);
     }
   }, [save?.id]);
+
+  const handleOpenBackup = () => {
+    const summary = getLocalSaveSummary();
+    setBackupJson('');
+    setBackupError('');
+    setBackupMessage(`当前存档：${summary.playerName} · 第 ${summary.gameDays} 天 · ${summary.rowCount} 条记录 · ${(summary.bytes / 1024).toFixed(1)} KB`);
+    setShowBackupModal(true);
+  };
+
+  const handleExportSave = () => {
+    const json = exportLocalSave();
+    setBackupJson(json);
+    setBackupError('');
+    setBackupMessage(`已生成备份（${(json.length / 1024).toFixed(1)} KB），可全选复制下方文本保存。`);
+  };
+
+  const handleImportSave = async () => {
+    const result = importLocalSave(backupJson);
+    if (!result.ok) {
+      setBackupError(result.error || '导入失败');
+      return;
+    }
+    setBackupError('');
+    setIsRunning(false);
+    await refreshSave();
+    setShowBackupModal(false);
+  };
 
   const handleDeleteSave = async () => {
     setIsRunning(false);
@@ -406,6 +438,27 @@ export default function HomeScreen() {
               </View>
             </View>
           ))}
+        </View>
+
+        {/* 行4：政务态势细粒度条 — 刻度尺 + 印章 + 脉冲状态 */}
+        <View style={{
+          flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10,
+          paddingTop: 8, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)',
+        }}>
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: '#546A82', fontSize: 8, letterSpacing: 0.8, marginBottom: 3 }}>考核态势 · 道德 / 上司</Text>
+            <TickScale value={save.moralValue} color="#52C879" ticks={8} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: '#546A82', fontSize: 8, letterSpacing: 0.8, marginBottom: 3 }}>组织信任 · 上司好感</Text>
+            <TickScale value={save.bossFavor} color="#C49A6C" ticks={8} />
+          </View>
+          <View style={{ alignItems: 'flex-end', gap: 3 }}>
+            {save.isEventPending
+              ? <StatusPulse color="#E8756A" label="有待办" size={5} />
+              : <StatusPulse color="#52C879" label="政务平稳" size={5} />}
+            <SealBadge label={save.rankLevel >= 10 ? '高级干部' : '在任'} tone="gold" size="sm" />
+          </View>
         </View>
       </View>
       {/* ━━━━━━━━━━━━━ END 驾驶舱 ━━━━━━━━━━━━━ */}
@@ -870,6 +923,8 @@ export default function HomeScreen() {
           <SectionHeader label="更多功能" />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: -6 }}>
             <NavCard label="年度排行" icon="📈" onPress={() => router.push('/(app)/annual-report')} />
+            <NavCard label="政务日历" icon="🗓️" badge={todoBadgeCount} onPress={() => router.push('/(app)/calendar')} />
+            <NavCard label="存档备份" icon="💾" onPress={handleOpenBackup} />
             <NavCard
               label="游戏百科" icon="📖"
               badge={save.gameDays < 30 ? 1 : 0}
@@ -968,6 +1023,67 @@ export default function HomeScreen() {
           </View>
         </View>
       </ScrollView>
+
+      {/* 存档备份弹窗（导出 / 导入） */}
+      {showBackupModal && (
+        <View style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+          <View style={{ backgroundColor: '#fff', padding: 20, width: '92%', maxHeight: '82%', borderRadius: 10 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+              <Text style={{ fontSize: 17, fontWeight: '800', color: '#1D2D44' }}>💾 存档备份</Text>
+              <SealBadge label="本地数据" tone="gold" />
+            </View>
+            <Text style={{ fontSize: 12, color: '#595959', lineHeight: 18, marginBottom: 10 }}>{backupMessage}</Text>
+            <HairlineRule />
+            <View style={{ flexDirection: 'row', gap: 8, marginBottom: 10 }}>
+              <Pressable
+                onPress={handleExportSave}
+                style={{ flex: 1, paddingVertical: 10, backgroundColor: '#1D2D44', alignItems: 'center', borderRadius: 4 }}
+              >
+                <Text style={{ color: '#fff', fontSize: 13, fontWeight: '700' }}>生成备份文本</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => setBackupJson('')}
+                style={{ flex: 1, paddingVertical: 10, borderWidth: 1, borderColor: '#CCC', alignItems: 'center', borderRadius: 4 }}
+              >
+                <Text style={{ color: '#666', fontSize: 13, fontWeight: '600' }}>清空输入框</Text>
+              </Pressable>
+            </View>
+            <Text style={{ fontSize: 11, color: '#8C8C8C', marginBottom: 5 }}>备份内容（全选复制保存，或用备份文本覆盖当前存档）：</Text>
+            <TextInput
+              value={backupJson}
+              onChangeText={setBackupJson}
+              multiline
+              numberOfLines={6}
+              placeholder="点击「生成备份文本」导出，或在此粘贴此前保存的备份 JSON"
+              placeholderTextColor="#BFBFB3"
+              style={{
+                borderWidth: 1, borderColor: '#E0E0DA', borderRadius: 4,
+                padding: 10, fontSize: 10, color: '#262626',
+                minHeight: 110, maxHeight: 180, textAlignVertical: 'top',
+                backgroundColor: '#FAFAFA', fontFamily: 'monospace',
+              }}
+            />
+            {!!backupError && (
+              <Text style={{ color: '#A62121', fontSize: 12, marginTop: 6 }}>⚠️ {backupError}</Text>
+            )}
+            <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
+              <Pressable
+                onPress={() => setShowBackupModal(false)}
+                style={{ flex: 1, paddingVertical: 11, borderWidth: 1, borderColor: '#CCC', alignItems: 'center', borderRadius: 4 }}
+              >
+                <Text style={{ color: '#666', fontSize: 14, fontWeight: '600' }}>关闭</Text>
+              </Pressable>
+              <Pressable
+                onPress={handleImportSave}
+                disabled={!backupJson.trim()}
+                style={{ flex: 1, paddingVertical: 11, backgroundColor: backupJson.trim() ? '#2A7A3B' : '#CCC', alignItems: 'center', borderRadius: 4 }}
+              >
+                <Text style={{ color: '#fff', fontSize: 14, fontWeight: '700' }}>导入覆盖</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      )}
 
       {/* 删除存档确认弹窗 */}
       {showDeleteConfirm && (

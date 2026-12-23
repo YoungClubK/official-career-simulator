@@ -1,11 +1,12 @@
 // 政绩丰碑页面 — 展示玩家任期内所有重大成就，分类呈现已解锁/未解锁
+
+import { useFocusEffect, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, ScrollView, Text, View } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
-import { useRouter, useFocusEffect } from 'expo-router';
 import { useGame } from '@/ctx/GameContext';
-import { getAchievements, checkAndGrantAchievements, getCareerRecords, getChildrenAvgScore, clearAchievementCache, getSubordinatePromotionCount } from '@/db/gameApi';
-import type { PlayerAchievement, AchievementCategory, AchievementRarity } from '@/types/game';
+import { checkAndGrantAchievements, clearAchievementCache, getAchievements, getCareerRecords, getChildrenAvgScore, getSubordinatePromotionCount } from '@/db/gameApi';
+import type { AchievementCategory, AchievementRarity, PlayerAchievement } from '@/types/game';
 import { ACHIEVEMENT_DEFS, GAME_YEAR_DAYS } from '@/types/game';
 
 // ── 稀有度配置 ──────────────────────────────────────────────

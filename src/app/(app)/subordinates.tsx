@@ -1,4 +1,7 @@
 // 下属管理页面 - 全量显示+正副职任命+派系+履历+12级职级晋降+一键分配+一键考评+工作分配+年度考评
+
+import { useFocusEffect, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
@@ -9,13 +12,11 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
-import { useRouter, useFocusEffect } from 'expo-router';
-import { useGame } from '@/ctx/GameContext';
-import { getSubordinatesByRank, appointSubordinate, assessSubordinate, transferSubordinate, promoteSubordinate, demoteSubordinate, getSubResumes, fillDeptStaff, autoAssignSubordinates, batchAssessSubordinates } from '@/db/gameApi';
-import type { Subordinate, DeptKey, SubResume, PlayerSave } from '@/types/game';
-import { getSubAvatarEmoji, getAvatarBgColor, DEPT_CONFIG, FACTION_LABEL, FACTION_COLOR, SUB_LEVEL_NAMES, MINISTRY_POOL } from '@/types/game';
 import { StatBar } from '@/components/StatBar';
+import { useGame } from '@/ctx/GameContext';
+import { appointSubordinate, assessSubordinate, autoAssignSubordinates, batchAssessSubordinates, demoteSubordinate, fillDeptStaff, getSubordinatesByRank, getSubResumes, promoteSubordinate, transferSubordinate } from '@/db/gameApi';
+import type { DeptKey, PlayerSave, Subordinate, SubResume } from '@/types/game';
+import { DEPT_CONFIG, FACTION_COLOR, FACTION_LABEL, getAvatarBgColor, getSubAvatarEmoji, MINISTRY_POOL, SUB_LEVEL_NAMES } from '@/types/game';
 
 // ── 工作任务池（按部门性质分类） ──────────────────────────────────
 const WORK_TASKS: { label: string; desc: string; meritReward: number; abilityBonus: number; tag: string }[] = [

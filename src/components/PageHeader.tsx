@@ -2,11 +2,12 @@
  * PageHeader — 统一页面标题栏 v4
  * 精致深色页头 + 圆形返回按钮 + 副标题徽章
  */
+
+import { useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
-import { useRouter } from 'expo-router';
-import { C, F, S, R, HEADER, SHADOW } from '@/lib/ds';
+import { C, F, HEADER, R, S, SHADOW } from '@/lib/ds';
 
 interface PageHeaderProps {
   title: string;

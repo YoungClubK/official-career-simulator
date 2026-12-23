@@ -1,10 +1,11 @@
 // 家庭生活页 - 婚姻、子女、家庭培养，含配偶关系值、约会、纪念日、子女里程碑+成长路径
+
+import { useFocusEffect, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
-import { useRouter, useFocusEffect } from 'expo-router';
 import { useGame } from '@/ctx/GameContext';
-import { getFamilyMembers, addSpouse, addChild, updateFamilyMember } from '@/db/gameApi';
+import { addChild, addSpouse, getFamilyMembers, updateFamilyMember } from '@/db/gameApi';
 import type { FamilyMember } from '@/types/game';
 import { GAME_YEAR_DAYS } from '@/types/game';
 

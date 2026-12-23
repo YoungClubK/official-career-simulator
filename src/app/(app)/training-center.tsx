@@ -1,15 +1,16 @@
 // 干部培训班 — 定期组织下属参加培训，提升能力、忠诚、经验属性
-import React, { useState, useMemo, useCallback } from 'react';
-import {
-  View, Text, Pressable, ScrollView, ActivityIndicator, FlatList,
-} from 'react-native';
+
+import { useFocusEffect, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useRouter, useFocusEffect } from 'expo-router';
+import React, { useCallback, useMemo, useState } from 'react';
+import {ActivityIndicator, FlatList,Pressable, ScrollView, Text, 
+  View, 
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useGame } from '@/ctx/GameContext';
-import { formatMoney } from '@/types/game';
 import { getSubordinatesByRank, updateSubordinateAttrs } from '@/db/gameApi';
 import type { Subordinate } from '@/types/game';
+import { formatMoney } from '@/types/game';
 
 // ─── 培训课程配置 ──────────────────────────────────────────
 interface TrainingProgram {

@@ -1,11 +1,12 @@
 // 城市金融页面
-import React, { useCallback, useState } from 'react';
-import { View, Text, ScrollView, Pressable, ActivityIndicator } from 'react-native';
+
 import { useFocusEffect, useRouter } from 'expo-router';
+import React, { useCallback, useState } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { useGame } from '@/ctx/GameContext';
-import { getOrCreateFinance, applyLoan, startInvestment, establishInvestGroup } from '@/db/gameApi';
-import type { CityFinance, LoanRecord, InvestmentRecord } from '@/types/game';
-import { LOAN_TEMPLATES, INVEST_TEMPLATES, gameDaysToDate } from '@/types/game';
+import { applyLoan, establishInvestGroup, getOrCreateFinance, startInvestment } from '@/db/gameApi';
+import type { CityFinance, InvestmentRecord, LoanRecord } from '@/types/game';
+import { gameDaysToDate, INVEST_TEMPLATES, LOAN_TEMPLATES } from '@/types/game';
 
 type Tab = 'overview' | 'loan' | 'invest';
 

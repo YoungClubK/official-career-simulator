@@ -1,8 +1,9 @@
 // 游戏百科页面 — 分类检索 + 全文搜索
-import React, { useState, useMemo } from 'react';
-import { View, Text, Pressable, TextInput, FlatList } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
+
 import { useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import React, { useMemo, useState } from 'react';
+import { FlatList, Pressable, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // ─── 百科数据 ──────────────────────────────────────────────

@@ -1,13 +1,13 @@
 // 城市建设页面 - 含经济效益汇总、投入统计、类型筛选、最快完工排序
-import { useState, useCallback } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+
+import { useFocusEffect, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useRouter, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { useGame } from '@/ctx/GameContext';
 import { getBuildProjects, startBuildProject } from '@/db/gameApi';
-import { getAvailableProjects } from '@/types/game';
 import type { BuildProject, BuildProjectTemplate } from '@/types/game';
-import { gameDaysToDate } from '@/types/game';
+import { gameDaysToDate, getAvailableProjects } from '@/types/game';
 
 const EFFECT_LABEL: Record<string, string> = {
   gdp: 'GDP',

@@ -1,14 +1,13 @@
 // 月度工作会议页面 — 参会人员：正职+副职+领导班子；支持一键分配指标+完成进度+临时议题
 // 国家级（rank 12+）切换为国务院/政治局常委会模式
-import React, { useCallback, useState } from 'react';
-import { View, Text, ScrollView, Pressable, ActivityIndicator, TextInput } from 'react-native';
+
 import { useFocusEffect, useRouter } from 'expo-router';
+import React, { useCallback, useState } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useGame } from '@/ctx/GameContext';
-import { getSubordinates, getMeetingByMonth, createMeeting, getRecentMeetings, getLeadershipBand } from '@/db/gameApi';
-import type { Subordinate, MonthlyMeeting, MeetingTask, KpiType, LeadershipMember } from '@/types/game';
-import { KPI_LABELS, gameDaysToDate, DEPT_CONFIG } from '@/types/game';
-import type { DeptKey } from '@/types/game';
-import { getDeptNameByRank } from '@/types/game';
+import { createMeeting, getLeadershipBand, getMeetingByMonth, getRecentMeetings, getSubordinates } from '@/db/gameApi';
+import type { DeptKey, KpiType, LeadershipMember, MeetingTask, MonthlyMeeting, Subordinate } from '@/types/game';
+import { DEPT_CONFIG, gameDaysToDate, getDeptNameByRank, KPI_LABELS } from '@/types/game';
 
 const KPI_OPTIONS: { type: KpiType; target: number; label: string }[] = [
   { type: 'gdp',        target: 5,  label: 'GDP +5' },

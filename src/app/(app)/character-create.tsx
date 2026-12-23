@@ -1,11 +1,12 @@
 // 角色创建页面
-import { useState } from 'react';
-import { View, Text, TextInput, Pressable, ScrollView, KeyboardAvoidingView, ActivityIndicator } from 'react-native';
+
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { completeCharacterCreation } from '@/db/gameApi';
+import { useState } from 'react';
+import { ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useGame } from '@/ctx/GameContext';
-import { MALE_AVATARS, FEMALE_AVATARS, SCHOOL_BONUS } from '@/types/game';
+import { completeCharacterCreation } from '@/db/gameApi';
+import { FEMALE_AVATARS, MALE_AVATARS, SCHOOL_BONUS } from '@/types/game';
 
 const SCHOOLS = ['985院校', '211院校', '普通本科', '大专院校'];
 const SCHOOL_DESC: Record<string, string> = {

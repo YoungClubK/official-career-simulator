@@ -1,8 +1,9 @@
 // 专项整治行动 — 五大专项行动 / 派系协调加成 / 冷却机制 / 整治成果档案
+
+import { useFocusEffect, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
-import { useRouter, useFocusEffect } from 'expo-router';
 import { useGame } from '@/ctx/GameContext';
 
 // ============ 类型定义 ============

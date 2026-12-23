@@ -119,7 +119,9 @@ class QueryBuilder {
   limit(n: number) { this.limitCount = n; return this; }
 
   // ---------- 终端操作 ----------
-  select(_columns?: string) {
+  // 第二参数兼容 Supabase 的 { count: 'exact', head: true } 写法；
+  // 返回 any 以对齐 @supabase/supabase-js 的宽松结果类型，避免业务层大量显式断言。
+  select(_columns?: string, _options?: { count?: 'exact' | 'planned' | 'estimated'; head?: boolean }) {
     if (this.mode === 'insert' || this.mode === 'update') this.selectAfterWrite = true;
     else this.mode = 'select';
     return this;
@@ -129,10 +131,13 @@ class QueryBuilder {
   delete() { this.mode = 'delete'; return this; }
 
   // Supabase 终端：.single() / .maybeSingle() 返回单条对象
-  single() { return this.execute(true, false); }
-  maybeSingle() { return this.execute(true, true); }
+  single(): Promise<any> { return this.execute(true, false); }
+  maybeSingle(): Promise<any> { return this.execute(true, true); }
   // QueryBuilder 本身 thenable，await 直接返回 { data, error }
-  then(onFulfilled?: (v: any) => any, onRejected?: (e: any) => any) {
+  then(
+    onFulfilled?: (v: { data: any; error: any; count: number | null }) => any,
+    onRejected?: (e: any) => any,
+  ): Promise<any> {
     return this.execute(false, false).then(onFulfilled, onRejected);
   }
 
@@ -274,4 +279,60 @@ export function clearLocalSave(): void {
 export function flushLocalSave(): void {
   if (writeTimer) { clearTimeout(writeTimer); writeTimer = null; }
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch { /* ignore */ }
+}
+
+/** 导出存档为带版本标记的 JSON 字符串（用于本地备份） */
+export function exportLocalSave(): string {
+  flushLocalSave();
+  return JSON.stringify({
+    format: 'official-career-simulator-save',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    data: state,
+  });
+}
+
+/** 校验并导入存档 JSON；返回 { ok, error } */
+export function importLocalSave(json: string): { ok: boolean; error?: string } {
+  let parsed: any;
+  try {
+    parsed = JSON.parse(json);
+  } catch {
+    return { ok: false, error: '文件格式不正确，无法解析 JSON' };
+  }
+  const data = parsed?.data ?? parsed;
+  if (!data || typeof data !== 'object' || !data.tables || typeof data.tables !== 'object') {
+    return { ok: false, error: '不是有效的游戏存档文件' };
+  }
+  if (!Array.isArray(data.tables.player_saves) || data.tables.player_saves.length === 0) {
+    return { ok: false, error: '存档中缺少角色数据' };
+  }
+  const fresh = emptyState();
+  for (const name of TABLE_NAMES) {
+    fresh.tables[name] = Array.isArray(data.tables[name]) ? data.tables[name] : [];
+  }
+  fresh.seq = typeof data.seq === 'number' && Number.isFinite(data.seq) ? data.seq : 1;
+  state.tables = fresh.tables;
+  state.seq = fresh.seq;
+  flushLocalSave();
+  return { ok: true };
+}
+
+/** 获取本地存档摘要信息（用于设置面板展示） */
+export function getLocalSaveSummary(): {
+  playerName: string;
+  gameDays: number;
+  bytes: number;
+  rowCount: number;
+} {
+  flushLocalSave();
+  const raw = localStorage.getItem(STORAGE_KEY) || '';
+  const save = state.tables.player_saves?.[0] || {};
+  const rowCount = Object.values(state.tables).reduce((n: number, rows: any[]) => n + (rows?.length || 0), 0);
+  return {
+    playerName: save.player_name || save.playerName || '未知',
+    gameDays: save.game_days ?? save.gameDays ?? 0,
+    bytes: raw.length,
+    rowCount,
+  };
 }

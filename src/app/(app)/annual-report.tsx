@@ -1,10 +1,11 @@
 // 年度综合排行报表详情页
+
+import { useFocusEffect, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, Text, View } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
-import { useRouter, useFocusEffect } from 'expo-router';
-import { useGame } from '@/ctx/GameContext';
 import { supabase } from '@/client/supabase';
+import { useGame } from '@/ctx/GameContext';
 import type { MonthlyReport } from '@/types/game';
 import { GAME_YEAR_DAYS } from '@/types/game';
 
@@ -47,7 +48,7 @@ export default function AnnualReportScreen() {
             .eq('dept_key', 'annual_rank')
             .order('year_key', { ascending: false })
             .limit(20);
-          setReports((data ?? []).map(r => rowToReport(r as Record<string, unknown>)));
+          setReports((data ?? []).map((r: any) => rowToReport(r as Record<string, unknown>)));
         } catch {
           // 保持上次数据
         } finally {

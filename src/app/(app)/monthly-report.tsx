@@ -1,12 +1,13 @@
 // 月度工作报告 + 年度KPI设定与考核 + 述职报告（关联职位职能动态化）
+
+import { useFocusEffect, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
-import { useRouter, useFocusEffect } from 'expo-router';
 import { useGame } from '@/ctx/GameContext';
 import { getAllReports, markReportsRead } from '@/db/gameApi';
 import type { MonthlyReport } from '@/types/game';
-import { RANK_CONFIG, GAME_YEAR_DAYS } from '@/types/game';
+import { GAME_YEAR_DAYS, RANK_CONFIG } from '@/types/game';
 
 type Tab = 'reports' | 'kpi' | 'debrief';
 
