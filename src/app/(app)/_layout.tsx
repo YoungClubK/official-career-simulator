@@ -50,6 +50,8 @@ export default function AppLayout() {
         <Stack.Screen name="special-campaign" />
         <Stack.Screen name="changelog" />
         <Stack.Screen name="calendar" />
+        <Stack.Screen name="achievements" />
+        <Stack.Screen name="satisfaction" />
       </Stack>
     </TutorialProvider>
   );

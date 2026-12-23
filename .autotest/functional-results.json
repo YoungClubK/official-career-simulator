@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T08:16:55.574Z",
+  "generated_at": "2026-12-23T08:55:23.595Z",
   "base_url": "http://localhost:8081",
   "tests": [
     {
@@ -17,7 +17,7 @@
     {
       "name": "3. 时间推进",
       "status": "PASS",
-      "detail": "点击={\"ok\":true,\"tag\":\"DIV\"}；日期 2020年1月1日→2020年1月31日（变化=true）；政绩 0→186（变化=true）",
+      "detail": "点击={\"ok\":true,\"tag\":\"DIV\"}；日期 2020年1月1日→2020年1月31日（变化=true）；政绩 0→6（变化=true）",
       "screenshot": "screenshots/func_03_time-advance.png"
     },
     {
@@ -29,7 +29,7 @@
     {
       "name": "4. 入口跳转-突发事件",
       "status": "PASS",
-      "detail": "URL http://localhost:8081/home→http://localhost:8081/events（变化=true）；bodyLen=227",
+      "detail": "URL http://localhost:8081/home→http://localhost:8081/events（变化=true）；bodyLen=301",
       "screenshot": "screenshots/func_04_突发事件.png"
     },
     {
@@ -41,7 +41,7 @@
     {
       "name": "4. 入口跳转-下属管理",
       "status": "PASS",
-      "detail": "URL http://localhost:8081/home→http://localhost:8081/subordinates（变化=true）；bodyLen=661",
+      "detail": "URL http://localhost:8081/home→http://localhost:8081/subordinates（变化=true）；bodyLen=667",
       "screenshot": "screenshots/func_04_下属管理.png"
     },
     {
@@ -71,7 +71,7 @@
     {
       "name": "5. 存档持久化",
       "status": "PASS",
-      "detail": "刷新前政绩=186，刷新后政绩=186，保持=true（URL=http://localhost:8081/home）",
+      "detail": "刷新前政绩=176，刷新后政绩=176，保持=true（URL=http://localhost:8081/home）",
       "screenshot": "screenshots/func_05_persist.png"
     },
     {

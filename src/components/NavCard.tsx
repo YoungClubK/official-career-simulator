@@ -1,10 +1,12 @@
 /**
- * NavCard — 功能入口宫格卡片 v4
- * 精致图标区 + accent 深色 + 微交互 + badge
+ * NavCard — 功能入口宫格卡片 v5
+ * 精致图标区 + accent 深色 + 微交互（按压缩放）+ badge
  */
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { C, F, R, S, SHADOW } from '@/lib/ds';
+import { MOTION } from '@/lib/motion';
 
 interface NavCardProps {
   label: string;
@@ -58,12 +60,18 @@ export const NavCard = React.memo(function NavCard({
   const iconBg     = accent ? 'rgba(255,255,255,0.12)' : C.navyPale;
 
   const [pressed, setPressed] = useState(false);
+  const scale = useSharedValue(1);
+  const cardStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+    opacity: withTiming(pressed ? 0.82 : 1, { duration: MOTION.fast }),
+  }));
 
   return (
+    <Animated.View style={[{ flex: 1 }, cardStyle]}>
     <Pressable
       onPress={onPress}
-      onPressIn={() => setPressed(true)}
-      onPressOut={() => setPressed(false)}
+      onPressIn={() => { setPressed(true); scale.value = withTiming(MOTION.pressScale, { duration: MOTION.fast }); }}
+      onPressOut={() => { setPressed(false); scale.value = withTiming(1, { duration: MOTION.normal }); }}
       style={{
         flex: 1,
         minHeight: 82,
@@ -77,7 +85,6 @@ export const NavCard = React.memo(function NavCard({
         alignItems: 'center',
         justifyContent: 'center',
         position: 'relative',
-        opacity: pressed ? 0.72 : 1,
         ...SHADOW.sm,
       }}
     >
@@ -129,11 +136,12 @@ export const NavCard = React.memo(function NavCard({
         </View>
       )}
     </Pressable>
+    </Animated.View>
   );
 });
 
 // ── 分组标题 ──────────────────────────────────────────────────
-export function SectionHeader({ label, accent = false }: { label: string; accent?: boolean }) {
+export function SectionHeader({ label, subtitle, accent = false }: { label: string; subtitle?: string; accent?: boolean }) {
   const color = accent ? C.primary : C.navy;
   return (
     <View style={{ marginBottom: S.sm, marginTop: S.xs }}>
@@ -143,6 +151,9 @@ export function SectionHeader({ label, accent = false }: { label: string; accent
           fontSize: F.xs, fontWeight: F.bold,
           letterSpacing: F.widest, color,
         }}>{label}</Text>
+        {!!subtitle && (
+          <Text style={{ fontSize: 9, color: C.textMuted, letterSpacing: 0.5 }}>{subtitle}</Text>
+        )}
         <View style={{ flex: 1, height: 1, backgroundColor: C.divider, marginLeft: 2 }} />
       </View>
     </View>

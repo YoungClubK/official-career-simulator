@@ -148,6 +148,28 @@ async function main() {
     const hasCal = url.includes('calendar') && (text.includes('政务日历') || text.includes('本月政务密度'));
     results.push({ name: '政务日历页', pass: hasCal, detail: `url=${url}, 密度=${text.includes('本月政务密度')}, 时间轴=${text.includes('时间轴')}, bodyLen=${text.length}` });
 
+    // 6. 成就徽章墙
+    await send('Page.navigate', { url: BASE + '/home' });
+    await sleep(800);
+    text = await stableText();
+    const clickAch = await clickText('成就徽章墙', true);
+    await sleep(800);
+    text = await stableText();
+    const achUrl = await evalJs('location.pathname');
+    const hasAch = achUrl.includes('achievements') && text.includes('成就徽章墙') && text.includes('已解锁');
+    results.push({ name: '成就徽章墙页', pass: hasAch, detail: `click=${JSON.stringify(clickAch)}, url=${achUrl}, 徽章=${text.includes('徽章陈列')}, bodyLen=${text.length}` });
+
+    // 7. 市民满意度仪表盘
+    await send('Page.navigate', { url: BASE + '/home' });
+    await sleep(800);
+    text = await stableText();
+    const clickSat = await clickText('市民满意度', true);
+    await sleep(800);
+    text = await stableText();
+    const satUrl = await evalJs('location.pathname');
+    const hasSat = satUrl.includes('satisfaction') && text.includes('综合满意度指数') && text.includes('市民评价');
+    results.push({ name: '市民满意度页', pass: hasSat, detail: `click=${JSON.stringify(clickSat)}, url=${satUrl}, 指数=${text.includes('综合满意度指数')}, 评价=${text.includes('市民评价')}, bodyLen=${text.length}` });
+
     // 截图
     const shot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
     fs.writeFileSync('.autotest/screenshots/newfeat_calendar.png', Buffer.from(shot.data, 'base64'));

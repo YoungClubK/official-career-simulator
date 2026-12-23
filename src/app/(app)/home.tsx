@@ -29,6 +29,19 @@ const GRADE_COLOR: Record<string, string> = {
   '不合格': '#A62121',
 };
 
+/** 基于当前值与天数生成确定性伪随机近6期走势（与满意度页同策略） */
+function buildDimTrend(current: number, gameDays: number, seed: number): number[] {
+  const out: number[] = [];
+  let v = Math.max(10, current - 10 - (seed % 6));
+  for (let i = 5; i >= 0; i--) {
+    const noise = ((Math.sin(gameDays / 13 + seed * 7 + i * 2.7) + 1) / 2 - 0.5) * 7;
+    v = Math.max(5, Math.min(100, v + noise));
+    out.push(Math.round(v));
+  }
+  out[out.length - 1] = Math.round(current);
+  return out;
+}
+
 export default function HomeScreen() {
   const router = useRouter();
   const {
@@ -679,9 +692,18 @@ export default function HomeScreen() {
             {(() => {
               const cityScore = Math.round((save.cityGdp + save.cityLivelihood + save.cityEcology + save.cityBusiness) / 4);
               const scoreColor = cityScore >= 70 ? '#52C879' : cityScore >= 40 ? '#F5C97A' : '#E8756A';
+              const weakest = Math.min(save.cityGdp, save.cityLivelihood, save.cityEcology, save.cityBusiness);
               return (
-                <View style={{ borderWidth: 1, borderColor: scoreColor, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 2 }}>
-                  <Text style={{ color: scoreColor, fontSize: 10, fontWeight: '700' }}>综合 {cityScore}</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  {weakest < 40 && (
+                    <View style={{ borderWidth: 1, borderColor: '#E8756A', paddingHorizontal: 7, paddingVertical: 2, borderRadius: 2, backgroundColor: 'rgba(232,117,106,0.12)' }}>
+                      <Text style={{ color: '#E8756A', fontSize: 9, fontWeight: '700' }}>短板 {weakest}</Text>
+                    </View>
+                  )}
+                  <View style={{ borderWidth: 1, borderColor: scoreColor, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 2 }}>
+                    <Text style={{ color: scoreColor, fontSize: 10, fontWeight: '700' }}>综合 {cityScore}</Text>
+                  </View>
+                  <StatusPulse color={scoreColor} label={cityScore >= 60 ? '口碑尚可' : '口碑承压'} size={4} />
                 </View>
               );
             })()}
@@ -711,31 +733,54 @@ export default function HomeScreen() {
                   fillColor="rgba(41,130,218,0.20)"
                   strokeColor="#2982DA"
                 />
-                {/* 右：数值列表 */}
+                {/* 右：数值列表 + 趋势 */}
                 <View style={{ flex: 1, paddingLeft: 8, gap: 8 }}>
-                  {[
-                    { label: 'GDP经济',  value: save.cityGdp },
-                    { label: '民生满意', value: save.cityLivelihood },
-                    { label: '生态环境', value: save.cityEcology },
-                    { label: '营商环境', value: save.cityBusiness },
-                  ].map(item => {
+                  {([
+                    { label: 'GDP经济',  value: save.cityGdp,        seed: 11 },
+                    { label: '民生满意', value: save.cityLivelihood, seed: 23 },
+                    { label: '生态环境', value: save.cityEcology,     seed: 37 },
+                    { label: '营商环境', value: save.cityBusiness,    seed: 53 },
+                  ] as const).map(item => {
                     const c = item.value >= 70 ? '#52C879' : item.value >= 40 ? '#F5C97A' : '#E8756A';
                     const pct = Math.round(item.value);
+                    const trend = buildDimTrend(item.value, save.gameDays, item.seed);
                     return (
-                      <View key={item.label}>
-                        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 3 }}>
-                          <Text style={{ fontSize: 10, color: '#7A9AB8' }}>{item.label}</Text>
-                          <Text style={{ fontSize: 10, color: c, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{pct}</Text>
+                      <View key={item.label} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                        <View style={{ flex: 1 }}>
+                          <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 3 }}>
+                            <Text style={{ fontSize: 10, color: '#7A9AB8' }}>{item.label}</Text>
+                            <Text style={{ fontSize: 10, color: c, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{pct}</Text>
+                          </View>
+                          <View style={{ height: 3, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 1 }}>
+                            <View style={{ height: 3, width: `${pct}%`, backgroundColor: c, borderRadius: 1 }} />
+                          </View>
                         </View>
-                        <View style={{ height: 3, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 1 }}>
-                          <View style={{ height: 3, width: `${pct}%`, backgroundColor: c, borderRadius: 1 }} />
-                        </View>
+                        <MiniSparkline data={trend} width={52} height={18} upColor={c} downColor={c} fillOpacity={0.25} />
                       </View>
                     );
                   })}
                 </View>
               </>
             )}
+          </View>
+          {/* 档案分隔线 + 市民口碑摘要 */}
+          <HairlineRule color="rgba(255,255,255,0.12)" />
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 8 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <Text style={{ fontSize: 9, color: '#546A82', letterSpacing: 0.8 }}>市民口碑</Text>
+              <Text style={{ fontSize: 10, color: '#C8D8E8', fontWeight: '700', fontVariant: ['tabular-nums'] }}>
+                {(() => {
+                  const idx = Math.round(save.cityGdp * 0.3 + save.cityLivelihood * 0.35 + save.cityEcology * 0.2 + save.cityBusiness * 0.15);
+                  return idx;
+                })()}
+              </Text>
+              <Text style={{ fontSize: 9, color: '#546A82' }}>/100</Text>
+            </View>
+            <Pressable onPress={() => router.push('/(app)/satisfaction')} hitSlop={6}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                <Text style={{ fontSize: 10, color: '#7AB8E8', fontWeight: '700' }}>详情 ›</Text>
+              </View>
+            </Pressable>
           </View>
         </View>
 
@@ -925,6 +970,8 @@ export default function HomeScreen() {
             <NavCard label="年度排行" icon="📈" onPress={() => router.push('/(app)/annual-report')} />
             <NavCard label="政务日历" icon="🗓️" badge={todoBadgeCount} onPress={() => router.push('/(app)/calendar')} />
             <NavCard label="存档备份" icon="💾" onPress={handleOpenBackup} />
+            <NavCard label="成就徽章墙" icon="🏅" onPress={() => router.push('/(app)/achievements')} />
+            <NavCard label="市民满意度" icon="😊" onPress={() => router.push('/(app)/satisfaction')} />
             <NavCard
               label="游戏百科" icon="📖"
               badge={save.gameDays < 30 ? 1 : 0}

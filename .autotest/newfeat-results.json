@@ -3,7 +3,7 @@
     {
       "name": "主页加载",
       "pass": true,
-      "detail": "bodyLen=768"
+      "detail": "bodyLen=809"
     },
     {
       "name": "政务态势条细节",
@@ -18,7 +18,7 @@
     {
       "name": "存档导出 JSON",
       "pass": true,
-      "detail": "len=15511, valid=true"
+      "detail": "len=15514, valid=true"
     },
     {
       "name": "存档导入覆盖",
@@ -29,6 +29,16 @@
       "name": "政务日历页",
       "pass": true,
       "detail": "url=/calendar, 密度=true, 时间轴=true, bodyLen=364"
+    },
+    {
+      "name": "成就徽章墙页",
+      "pass": true,
+      "detail": "click={\"ok\":true,\"tag\":\"DIV\"}, url=/achievements, 徽章=true, bodyLen=3125"
+    },
+    {
+      "name": "市民满意度页",
+      "pass": true,
+      "detail": "click={\"ok\":true,\"tag\":\"DIV\"}, url=/satisfaction, 指数=true, 评价=true, bodyLen=213"
     }
   ],
   "errors": []
