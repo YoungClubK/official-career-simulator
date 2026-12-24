@@ -25,7 +25,7 @@ const DIPLOMACY_ACTIONS = [
 type Tab = 'military' | 'diplomacy' | 'overview';
 
 export default function VicePremierScreen() {
-  const { save, isLoading, updateGameSave } = useGame();
+  const { save, isLoading, spendFund } = useGame();
   const [tab, setTab] = useState<Tab>('overview');
   const [acting, setActing] = useState(false);
   const [result, setResult] = useState('');
@@ -60,8 +60,7 @@ export default function VicePremierScreen() {
     if (acting || save.fundBalance < action.cost || isMilOnCooldown(action)) return;
     setActing(true);
     const newVpActionDays = { ...vpActionDays, [action.id]: save.gameDays };
-    await updateGameSave({
-      fundBalance: save.fundBalance - action.cost,
+    await spendFund(action.cost, `副总理 · ${action.label}`, {
       meritPoints: save.meritPoints + action.meritReward,
       securityIndex: Math.min(100, save.securityIndex + action.securityBonus),
       cityGdp: action.gdpBonus ? Math.min(100, save.cityGdp + action.gdpBonus) : save.cityGdp,
@@ -76,8 +75,7 @@ export default function VicePremierScreen() {
     if (acting || save.fundBalance < action.cost || isDiplOnCooldown(action)) return;
     setActing(true);
     const newVpActionDays = { ...vpActionDays, [action.id]: save.gameDays };
-    await updateGameSave({
-      fundBalance: save.fundBalance - action.cost,
+    await spendFund(action.cost, `外交事务 · ${action.label}`, {
       meritPoints: save.meritPoints + action.meritReward,
       cityGdp: action.gdpBonus ? Math.min(100, save.cityGdp + action.gdpBonus) : save.cityGdp,
       cityBusiness: action.businessBonus ? Math.min(100, save.cityBusiness + action.businessBonus) : save.cityBusiness,

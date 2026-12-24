@@ -59,7 +59,7 @@ function calcKpiScore(s: Subordinate): number {
 
 export default function PremierOfficeScreen() {
   const router = useRouter();
-  const { save, isLoading, updateGameSave } = useGame();
+  const { save, isLoading, updateGameSave, spendFund } = useGame();
   const [tab, setTab] = useState('economy');
   const [acting, setActing] = useState(false);
   const [result, setResult] = useState('');
@@ -96,14 +96,14 @@ export default function PremierOfficeScreen() {
     if (acting || save.fundBalance < action.cost) return;
     setActing(true);
     const patch: Record<string, unknown> = {
-      fundBalance: save.fundBalance - action.cost,
       meritPoints: save.meritPoints + action.meritReward,
     };
     action.effects.forEach(e => {
       const cur = (save as unknown as Record<string, number>)[e.key] ?? 0;
       (patch as Record<string, number>)[e.key] = Math.min(100, cur + e.delta);
     });
-    await updateGameSave(patch as Parameters<typeof updateGameSave>[0]);
+    if (action.cost > 0) await spendFund(action.cost, `总理办公室 · ${action.title}`, patch as Parameters<typeof updateGameSave>[0]);
+    else await updateGameSave(patch as Parameters<typeof updateGameSave>[0]);
     const effectStr = action.effects.map(e => `${EFFECT_LABELS[e.key] ?? e.key}+${e.delta}`).join(' ');
     setResult(`✅ ${action.title}完成 · 政绩+${action.meritReward} · ${effectStr}`);
     setActing(false);

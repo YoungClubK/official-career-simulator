@@ -1167,7 +1167,7 @@ export interface InvestmentRecord {
 export interface FundLedgerEntry {
   id: string;
   day: number;
-  type: 'loan' | 'repay' | 'invest' | 'profit';
+  type: 'loan' | 'repay' | 'invest' | 'profit' | 'expense' | 'revenue';
   title: string;
   amount: number;       // 正=入账，负=支出（万元）
   balanceAfter: number; // 记账后的权威资金余额

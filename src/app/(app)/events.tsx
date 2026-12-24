@@ -1,7 +1,10 @@
 // 突发事件页面
 
 import { useFocusEffect, useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
+import { ArchiveHeader } from '@/components/ArchiveHeader';
+import { DossierCode, SealBadge } from '@/components/DetailDecor';
+import { C, F } from '@/lib/ds';
+import { gameDaysToDate } from '@/types/game';
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useGame } from '@/ctx/GameContext';
@@ -133,30 +136,34 @@ export default function EventsScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: '#F4F4F0' }}>
-      <StatusBar style="light" backgroundColor="#1D2D44" />
-
-      <View style={{
-        backgroundColor: '#1D2D44',
-        paddingTop: 52,
-        paddingBottom: 12,
-        paddingHorizontal: 16,
-        flexDirection: 'row',
-        alignItems: 'center',
-      }}>
-        <Pressable onPress={() => router.back()} style={{ marginRight: 12 }}>
-          <Text style={{ color: '#ccc', fontSize: 22 }}>‹</Text>
-        </Pressable>
-        <View style={{ flex: 1 }}>
-          <Text style={{ color: '#a0b4cc', fontSize: 10, letterSpacing: 2 }}>EVENTS</Text>
-          <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700', letterSpacing: 1 }}>突发事件处置</Text>
-        </View>
-        <View style={{ alignItems: 'flex-end' }}>
-          <Text style={{ color: '#a0b4cc', fontSize: 10 }}>{save?.rankName}</Text>
-          <Text style={{ color: '#fff', fontSize: 11, fontWeight: '600', marginTop: 1 }}>{save?.cityName}</Text>
-        </View>
-      </View>
+      <ArchiveHeader
+        eyebrow="EVENTS"
+        title="突发事件处置"
+        subtitle={`${save?.rankName ?? ''} · ${save?.cityName ?? ''} · ${gameDaysToDate(save?.gameDays ?? 0)}`}
+        code={`应档〔${Math.floor(2020 + (save?.gameDays ?? 0) / 360)}〕${String((save?.eventsThisYear ?? 0) + (resolved ? 1 : 0)).padStart(3, '0')}号`}
+        level={currentEvent ? '机要' : '内部'}
+        seal={resolved ? '已处置' : '应急督办'}
+        watermark="应急"
+        onBack={() => router.back()}
+        right={
+          <View style={{ alignItems: 'flex-end', gap: 4 }}>
+            <Text style={{ color: '#9FB5CC', fontSize: F.xs }}>本年事件</Text>
+            <Text style={{ color: '#F0F4FA', fontSize: F.md, fontWeight: F.bold, fontVariant: ['tabular-nums'] }}>{save?.eventsThisYear ?? 0} 起</Text>
+          </View>
+        }
+      />
 
       <ScrollView contentContainerStyle={{ padding: 16 }} showsVerticalScrollIndicator={false}>
+        <View style={{ backgroundColor: C.card, borderWidth: 1, borderColor: C.border, padding: 12, marginBottom: 12 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Text style={{ fontSize: F.sm, color: C.navy, fontWeight: F.bold, letterSpacing: F.wider }}>应急档案摘要</Text>
+            <SealBadge label={currentEvent ? EVENT_TYPE_LABEL[currentEvent.type] ?? '突发事件' : '常态值守'} tone={currentEvent ? 'primary' : 'success'} />
+          </View>
+          <DossierCode code={`急报〔第${save?.gameDays ?? 0}天〕`} level={currentEvent ? '机要' : '公开'} />
+          <Text style={{ fontSize: F.xs, color: C.textMuted, marginTop: 6, lineHeight: 15 }}>
+            {currentEvent ? `事件类别 ${EVENT_TYPE_LABEL[currentEvent.type] ?? currentEvent.type} · 请审慎选择处置方案，结果同步归档至政务日历` : '当前无待处置事件，可主动模拟应急推演或推进时间等待新事件'}
+          </Text>
+        </View>
         {!currentEvent && (
           <View style={{ alignItems: 'center', marginTop: 80 }}>
             <Text style={{ fontSize: 16, color: '#888', marginBottom: 8 }}>当前无待处置事件</Text>

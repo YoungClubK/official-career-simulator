@@ -95,7 +95,7 @@ function getOpinionLevel(val: number): { label: string; color: string; bg: strin
 // ============ 主组件 ============
 export default function PublicOpinionScreen() {
   const router = useRouter();
-  const { save, updateGameSave } = useGame();
+  const { save, updateGameSave, spendFund } = useGame();
 
   // 舆情热度（0-100，存在 moralValue 偏移量中近似模拟，实际用本地state+gameDays）
   const [opinionHeat, setOpinionHeat] = useState<number>(() => {
@@ -136,9 +136,8 @@ export default function PublicOpinionScreen() {
     if (save.fundBalance < c.fundCost) { showMsg(`💰 资金不足，需要 ${c.fundCost} 万元`); return; }
     setActing(true);
     const newLivelihood = Math.min(100, save.cityLivelihood + c.livelihoodGain);
-    const newFund = save.fundBalance - c.fundCost;
     const newHeat = Math.max(0, opinionHeat - c.opinionCost);
-    await updateGameSave({ cityLivelihood: newLivelihood, fundBalance: newFund });
+    await spendFund(c.fundCost, `舆情处置 · ${c.title}`, { cityLivelihood: newLivelihood });
     setOpinionHeat(newHeat);
     setResolved(prev => new Set([...prev, c.id]));
     showMsg(`✅ 已处置「${c.title}」，民生+${c.livelihoodGain}，舆情降${c.opinionCost}`);
@@ -152,12 +151,10 @@ export default function PublicOpinionScreen() {
     setActing(true);
     const newLivelihood = Math.min(100, save.cityLivelihood + 15);
     const newBoss = Math.min(100, save.bossFavor + 3);
-    const newFund = save.fundBalance - 50;
     const newHeat = Math.max(0, opinionHeat - 20);
-    await updateGameSave({
+    await spendFund(50, '民意听证会经费', {
       cityLivelihood: newLivelihood,
       bossFavor: newBoss,
-      fundBalance: newFund,
       hearingLastDay: save.gameDays,
     });
     setOpinionHeat(newHeat);
@@ -173,8 +170,8 @@ export default function PublicOpinionScreen() {
     const newHeat = Math.max(0, opinionHeat + opt.opinionChange);
     const newBoss = Math.min(100, Math.max(0, save.bossFavor + opt.bossFavorChange));
     const updates: Parameters<typeof updateGameSave>[0] = { bossFavor: newBoss };
-    if (opt.cost > 0) updates.fundBalance = save.fundBalance - opt.cost;
-    await updateGameSave(updates);
+    if (opt.cost > 0) await spendFund(opt.cost, `舆情引导 · ${opt.label}`, updates);
+    else await updateGameSave(updates);
     setOpinionHeat(newHeat);
     const sign = opt.opinionChange < 0 ? '' : '+';
     showMsg(`📣 「${opt.label}」执行完毕！舆情${sign}${opt.opinionChange}，上司好感${opt.bossFavorChange >= 0 ? '+' : ''}${opt.bossFavorChange}`);

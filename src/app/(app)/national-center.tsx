@@ -122,7 +122,7 @@ const CATEGORY_COLORS: Record<string, string> = {
 
 export default function NationalCenterScreen() {
   const router = useRouter();
-  const { save, isLoading, updateGameSave } = useGame();
+  const { save, isLoading, updateGameSave, spendFund } = useGame();
   const [acting, setActing] = useState(false);
   const [result, setResult] = useState('');
   const [actionDays, setActionDays] = useState<Record<string, number>>({});
@@ -165,7 +165,6 @@ export default function NationalCenterScreen() {
 
     const patch: Record<string, number | Record<string, number>> = {
       meritPoints: save.meritPoints + action.meritReward,
-      fundBalance: save.fundBalance - action.cost,
     };
     action.effects.forEach(e => {
       if (e.key === 'meritPoints') { (patch as Record<string, number>).meritPoints = ((patch as Record<string, number>).meritPoints ?? save.meritPoints) + e.delta; return; }
@@ -176,7 +175,8 @@ export default function NationalCenterScreen() {
     const newCentralActionDays = { ...(save.centralActionDays ?? {}), [action.id]: save.gameDays };
     (patch as Record<string, unknown>).centralActionDays = newCentralActionDays;
 
-    await updateGameSave(patch as Parameters<typeof updateGameSave>[0]);
+    if (action.cost > 0) await spendFund(action.cost, `国家中枢 · ${action.title}`, patch as Parameters<typeof updateGameSave>[0]);
+    else await updateGameSave(patch as Parameters<typeof updateGameSave>[0]);
 
     setActionDays(prev => ({ ...prev, [action.id]: save.gameDays }));
     const effectStr = action.effects.map(e => `${e.label}+${e.delta}`).join(' ');

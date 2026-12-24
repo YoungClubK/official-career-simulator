@@ -1,7 +1,7 @@
 // 游戏状态Context管理
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ExchangeOfficer } from '@/db/gameApi';
-import { addNewCases, archiveCalendarEntry, autoGrowSecretaryAbility, calcMonthlyTax, checkAndGrantAchievements, checkCorruptionReport, clearAchievementCache, completeBuildProjects, execDeptAutoActions, expireOverdueBossTasks, generateAnnualRankReport, generateExchangeOfficer, generateMonthlyEnterprises, generateMonthlyReports, generatePetitionEvent, getAnnualPromoEligible, getCareerRecords, getChildrenAvgScore, getOrCreateSave, getSubordinatePromotionCount, getSubordinates, getUnreadReports, growPopulation, hasChildMilestoneRewarded, markChildMilestoneRewarded, processFinanceMonth, resolveMeetingTasks, runAnnualSubAssessment, supplementSubordinates, triggerSubVisit, updateSave } from '@/db/gameApi';
+import { addNewCases, archiveCalendarEntry, recordFundChange, autoGrowSecretaryAbility, calcMonthlyTax, checkAndGrantAchievements, checkCorruptionReport, clearAchievementCache, completeBuildProjects, execDeptAutoActions, expireOverdueBossTasks, generateAnnualRankReport, generateExchangeOfficer, generateMonthlyEnterprises, generateMonthlyReports, generatePetitionEvent, getAnnualPromoEligible, getCareerRecords, getChildrenAvgScore, getOrCreateSave, getSubordinatePromotionCount, getSubordinates, getUnreadReports, growPopulation, hasChildMilestoneRewarded, markChildMilestoneRewarded, processFinanceMonth, resolveMeetingTasks, runAnnualSubAssessment, supplementSubordinates, triggerSubVisit, updateSave } from '@/db/gameApi';
 import type { MonthlyReport, PlayerSave } from '@/types/game';
 import { GAME_YEAR_DAYS, gameDaysToDate, getRandomMinistry, RANK_CONFIG } from '@/types/game';
 
@@ -50,6 +50,7 @@ interface SaveContextType {
   isLoading: boolean;
   refreshSave: () => Promise<void>;
   updateGameSave: (updates: Parameters<typeof updateSave>[1]) => Promise<void>;
+  spendFund: (cost: number, title: string, extra?: Parameters<typeof updateSave>[1]) => Promise<boolean>;
 }
 
 // ── GameControlContext：低频更新（定时器控制 + 所有事件弹窗） ──
@@ -97,6 +98,7 @@ const SaveContext = createContext<SaveContextType>({
   isLoading: true,
   refreshSave: async () => {},
   updateGameSave: async () => {},
+  spendFund: async () => false,
 });
 
 const GameControlContext = createContext<GameControlContextType>({
@@ -174,6 +176,7 @@ const GameContext = createContext<GameContextType>({
   advanceTime: async () => {},
   refreshSave: async () => {},
   updateGameSave: async () => {},
+  spendFund: async () => false,
 });
 
 export function GameProvider({ children }: { children: React.ReactNode }) {
@@ -285,6 +288,24 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     const updated = await updateSave(saveRef.current.id, updates);
     if (updated) { saveRef.current = updated; setSave(updated); }
   }, []);
+
+  /** 施政收支统一入口：更新权威余额并同步写入资金流水台账 */
+  const spendFund = useCallback(async (
+    cost: number,
+    title: string,
+    extra?: Parameters<typeof updateSave>[1],
+  ): Promise<boolean> => {
+    const cur = saveRef.current;
+    if (!cur || cost <= 0 || (cur.fundBalance ?? 0) < cost) return false;
+    const target = Math.round(((cur.fundBalance ?? 0) - cost) * 10) / 10;
+    await updateGameSave({ ...extra, fundBalance: target });
+    try {
+      await recordFundChange(cur.id, cur.gameDays, -cost, title);
+    } catch (e) {
+      console.warn('[ledger] recordFundChange failed', e);
+    }
+    return true;
+  }, [updateGameSave]);
 
   // 自动检测并授予成就（月度/关键操作后触发），新解锁时弹出荣誉提示
   const grantAchievements = useCallback(async (target: PlayerSave) => {
@@ -504,7 +525,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
         execDeptAutoActions(updated.id),
         resolveMeetingTasks(updated.id, newGameDays),
         expireOverdueBossTasks(updated.id, newGameDays),
-        processFinanceMonth(updated.id, updated.userId, newGameDays),
+        processFinanceMonth(updated.id, newGameDays),
       ]);
 
       // 月报政绩奖励：将各部门月报的 meritReward 累加到月度政绩中
@@ -701,6 +722,17 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
 
       const withMonthly = await updateSave(updated.id, monthlyUpdates);
       if (withMonthly) { saveRef.current = withMonthly; setSave(withMonthly); }
+      // 月度收入与部门自动收支统一记账（此时权威余额已落库）
+      const autoDelta = Math.round(((monthlyTax + autoResult.fundBalance) * 10)) / 10;
+      if (Math.abs(autoDelta) >= 0.05) {
+        await recordFundChange(
+          updated.id,
+          newGameDays,
+          autoDelta,
+          `月度结算 · 税收及部门收益${autoDelta >= 0 ? ' +' : ' '}${autoDelta.toFixed(1)} 万`,
+          autoDelta >= 0 ? 'revenue' : 'expense',
+        );
+      }
       if (withMonthly) void grantAchievements(withMonthly);
       if (inspectEvent) setUpperInspectEvent(inspectEvent);
 
@@ -824,8 +856,8 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
 
   // ── useMemo 隔离两个 context value，save 变化不再触发事件订阅者更新 ──
   const saveValue = useMemo<SaveContextType>(
-    () => ({ save, isLoading, refreshSave, updateGameSave }),
-    [save, isLoading, refreshSave, updateGameSave],
+    () => ({ save, isLoading, refreshSave, updateGameSave, spendFund }),
+    [save, isLoading, refreshSave, updateGameSave, spendFund],
   );
 
   const clearAnnualRankNoticeCb    = useCallback(() => setAnnualRankNotice(null), []);

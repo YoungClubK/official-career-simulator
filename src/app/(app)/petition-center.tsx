@@ -1,11 +1,13 @@
 // 信访处置中心
 
 import { useFocusEffect, useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useCallback, useState } from 'react';
 import { FlatList, Pressable, ScrollView, Text, View } from 'react-native';
 import { useGame } from '@/ctx/GameContext';
 import { archiveCalendarEntry } from '@/db/gameApi';
+import { ArchiveHeader } from '@/components/ArchiveHeader';
+import { DossierCode, HairlineRule, SealBadge, TickScale } from '@/components/DetailDecor';
+import { C, F, SHADOW } from '@/lib/ds';
 
 // ─── 数据类型 ──────────────────────────────────────────────────────────────────
 type CaseCategory = 'personal' | 'group' | 'special';
@@ -392,24 +394,27 @@ export default function PetitionCenterScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: '#F4F4F0' }}>
-      <StatusBar style="light" backgroundColor="#1D2D44" />
 
-      {/* 顶部导航 */}
-      <View style={{ backgroundColor: '#1D2D44', paddingTop: 52, paddingBottom: 12, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center' }}>
-        <Pressable onPress={goBack} style={{ marginRight: 12 }}>
-          <Text style={{ color: '#D9D9D9', fontSize: 22 }}>‹</Text>
-        </Pressable>
-        <View style={{ flex: 1 }}>
-          <Text style={{ color: '#a0b4cc', fontSize: 10, letterSpacing: 2 }}>PETITION</Text>
-          <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700', letterSpacing: 1 }}>{headerTitle}</Text>
-        </View>
-        <Pressable onPress={() => setView('history')} style={{ backgroundColor: 'rgba(255,255,255,0.1)', paddingHorizontal: 8, paddingVertical: 4 }}>
-          <Text style={{ color: '#a0b4cc', fontSize: 11 }}>处置历史</Text>
-        </Pressable>
-        <Pressable onPress={() => setView('trend')} style={{ backgroundColor: 'rgba(255,255,255,0.1)', paddingHorizontal: 8, paddingVertical: 4, marginLeft: 6 }}>
-          <Text style={{ color: '#a0b4cc', fontSize: 11 }}>📊趋势</Text>
-        </Pressable>
-      </View>
+      <ArchiveHeader
+        eyebrow="PETITION"
+        title={headerTitle}
+        subtitle={`${save?.rankName ?? ''} · ${save?.cityName} · 待办 ${cases.length} 件`}
+        code={`信档〔${Math.floor(2020 + (save?.gameDays ?? 0) / 360)}〕${String(cases.length + history.length).padStart(3, '0')}号`}
+        level="内部"
+        seal="信访归档"
+        watermark="信访"
+        onBack={goBack}
+        right={
+          <View style={{ flexDirection: 'row', gap: 6 }}>
+            <Pressable onPress={() => setView('history')} style={{ backgroundColor: 'rgba(255,255,255,0.1)', borderWidth: 1, borderColor: 'rgba(196,154,108,0.4)', paddingHorizontal: 8, paddingVertical: 4 }}>
+              <Text style={{ color: '#DCE6F2', fontSize: F.sm }}>处置历史</Text>
+            </Pressable>
+            <Pressable onPress={() => setView('trend')} style={{ backgroundColor: 'rgba(255,255,255,0.1)', borderWidth: 1, borderColor: 'rgba(196,154,108,0.4)', paddingHorizontal: 8, paddingVertical: 4 }}>
+              <Text style={{ color: '#DCE6F2', fontSize: F.sm }}>📊趋势</Text>
+            </Pressable>
+          </View>
+        }
+      />
 
       <ScrollView contentContainerStyle={{ padding: 16 }} showsVerticalScrollIndicator={false}>
 
@@ -421,6 +426,20 @@ export default function PetitionCenterScreen() {
               <Text style={{ fontSize: 12, color: '#888', letterSpacing: 1, marginBottom: 4 }}>当前待办</Text>
               <Text style={{ fontSize: 22, fontWeight: '700', color: '#1D2D44' }}>{cases.length} 件</Text>
               <Text style={{ fontSize: 11, color: '#888888', marginTop: 4 }}>共处置历史记录 {history.length} 件</Text>
+            </View>
+
+            {/* 信访办理进度细节 */}
+            <View style={{ backgroundColor: C.card, borderWidth: 1, borderColor: C.border, padding: 12, marginBottom: 14, ...SHADOW.xs }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                <Text style={{ fontSize: F.sm, color: C.navy, fontWeight: F.bold, letterSpacing: F.wider }}>办理进度</Text>
+                <SealBadge label={history.length > 0 ? '已归档' : '待办理'} tone={history.length > 0 ? 'success' : 'gold'} />
+              </View>
+              <DossierCode code={`信办〔第${save?.gameDays ?? 0}天〕`} level="公开" />
+              <HairlineRule />
+              <TickScale value={cases.length + history.length > 0 ? (history.length / (cases.length + history.length)) * 100 : 0} color={C.navy} ticks={12} />
+              <Text style={{ fontSize: F.xs, color: C.textMuted, marginTop: 4 }}>
+                化解率 {cases.length + history.length > 0 ? Math.round((history.length / (cases.length + history.length)) * 100) : 0}%　·　已办 {history.length} 件 / 待办 {cases.length} 件
+              </Text>
             </View>
 
             {/* 三类案件入口 */}

@@ -4,7 +4,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { ArchiveHeader } from '@/components/ArchiveHeader';
-import { HairlineRule, SealBadge, TickScale } from '@/components/DetailDecor';
+import { BenchmarkBar, DossierCode, HairlineRule, SealBadge, TickScale } from '@/components/DetailDecor';
 import { useGame } from '@/ctx/GameContext';
 import { applyLoan, establishInvestGroup, getOrCreateFinance, repayLoan, startInvestment } from '@/db/gameApi';
 import type { CityFinance, InvestmentRecord, LoanRecord } from '@/types/game';
@@ -158,6 +158,9 @@ export default function FinancePage() {
   const runningInvs  = finance?.investments.filter(i => i.status === 'running') ?? [];
   const doneInvs     = finance?.investments.filter(i => i.status === 'done') ?? [];
   const totalRealizedProfit = doneInvs.reduce((acc, inv) => acc + (inv.profit ?? 0), 0);
+  const ledgerRows = finance?.ledger ?? [];
+  const ledgerInTotal = ledgerRows.filter(r => r.amount > 0).reduce((s, r) => s + r.amount, 0);
+  const ledgerOutTotal = ledgerRows.filter(r => r.amount < 0).reduce((s, r) => s - r.amount, 0);
 
   // 计算在运投资预计总盈利（基于profitRate）
   const totalEstimatedProfit = runningInvs.reduce((acc, inv) => {
@@ -384,20 +387,24 @@ export default function FinancePage() {
               <View style={{ backgroundColor: C.card, borderWidth: 1, borderColor: C.border, padding: 14, ...SHADOW.xs }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
                   <Text style={{ fontSize: 11, color: C.navy, fontWeight: F.bold, letterSpacing: F.wider }}>资金流水台账</Text>
-                  <SealBadge label={`${finance?.ledger?.length ?? 0} 笔留痕`} tone="gold" />
+                  <SealBadge label={`${ledgerRows.length} 笔留痕`} tone="gold" />
                 </View>
+                <DossierCode code={`金流〔${gameDaysToDate(save.gameDays)}〕`} level="内部" />
                 <HairlineRule />
-                {(finance?.ledger?.length ?? 0) === 0 ? (
-                  <Text style={{ fontSize: F.sm, color: C.textMuted, paddingVertical: 8 }}>暂无收支流水，办理贷款或投资后自动记账</Text>
+                <View style={{ backgroundColor: C.navyPale, paddingHorizontal: 10, paddingVertical: 6, marginBottom: 4 }}>
+                  <BenchmarkBar value={ledgerInTotal} target={Math.max(1, ledgerInTotal)} color={C.success} label={`收支结构 · 入账 +${ledgerInTotal.toFixed(1)} 万 / 支出 -${ledgerOutTotal.toFixed(1)} 万`} />
+                </View>
+                {ledgerRows.length === 0 ? (
+                  <Text style={{ fontSize: F.sm, color: C.textMuted, paddingVertical: 8 }}>暂无收支流水，办理贷款、投资或施政后自动记账</Text>
                 ) : (
-                  finance!.ledger.slice(0, 8).map(row => (
+                  ledgerRows.slice(0, 8).map(row => (
                     <View key={row.id} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 7, borderBottomWidth: 1, borderColor: C.divider }}>
                       <View style={{ width: 4, height: 22, backgroundColor: row.amount >= 0 ? C.success : C.primary, marginRight: 8 }} />
                       <View style={{ flex: 1 }}>
                         <Text style={{ fontSize: F.base, color: C.text, fontWeight: F.medium }}>{row.title}</Text>
                         <Text style={{ fontSize: F.xs, color: C.textMuted, marginTop: 2 }}>
-                          第 {row.day} 天 · 余额 {row.balanceAfter.toLocaleString()} 万
-                        </Text>
+                        第 {row.day} 天 · 记账后余额 {row.balanceAfter.toLocaleString()} 万
+                      </Text>
                       </View>
                       <Text style={{ fontSize: F.base, fontWeight: F.bold, color: row.amount >= 0 ? C.success : C.primary, fontVariant: ['tabular-nums'] }}>
                         {row.amount >= 0 ? '+' : ''}{row.amount.toFixed(1)} 万
@@ -405,6 +412,9 @@ export default function FinancePage() {
                     </View>
                   ))
                 )}
+                <Text style={{ fontSize: F.xs, color: C.textMuted, marginTop: 8, textAlign: 'right' }}>
+                  {ledgerRows.length > 8 ? '仅显示最近 8 笔 · ' : ''}完整台账请见「城市财政总览 → 资金流水」
+                </Text>
               </View>
             </>
           )}

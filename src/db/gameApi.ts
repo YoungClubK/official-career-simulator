@@ -1578,8 +1578,8 @@ function rowToFinance(row: Record<string, unknown>): CityFinance {
   };
 }
 
-/** 资金台账记账：保留最近 60 条，供城市金融与财政总览对账 */
-async function appendLedger(
+/** 资金台账记账：保留最近 120 条，供城市金融与财政总览对账 */
+export async function appendLedger(
   saveId: string,
   entry: Omit<import('@/types/game').FundLedgerEntry, 'id' | 'createdAt'>,
 ): Promise<void> {
@@ -1588,8 +1588,37 @@ async function appendLedger(
   const next: import('@/types/game').FundLedgerEntry[] = [
     { ...entry, id: `ledger_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, createdAt: new Date().toISOString() },
     ...prev,
-  ].slice(0, 60);
+  ].slice(0, 120);
   await supabase.from('city_finance').update({ ledger: next, updated_at: new Date().toISOString() }).eq('save_id', saveId);
+}
+
+/** 定位当前活跃存档（最新一条 player_saves），避免旧存档残留时流水写错账户 */
+async function getActiveSaveId(): Promise<string | null> {
+  const { data } = await supabase.from('player_saves').select('id').eq('user_id', 'local-player').order('created_at', { ascending: false }).limit(1).maybeSingle();
+  return ((data as Record<string, unknown> | null)?.id as string) ?? null;
+}
+
+/** 统一施政收支记账入口：所有通过 updateSave 变更 fundBalance 的操作调用，
+ *  以权威余额写入流水（同步后 balanceAfter 与 player_saves 一致）。 */
+export async function recordFundChange(
+  saveId: string,
+  gameDays: number,
+  delta: number,
+  title: string,
+  type: 'expense' | 'revenue' = delta >= 0 ? 'revenue' : 'expense',
+): Promise<void> {
+  const rounded = Math.round(delta * 10) / 10;
+  if (Math.abs(rounded) < 0.05) return;
+  const activeId = (await getActiveSaveId()) ?? saveId;
+  // 等待防抖写入落库，确保余额为本次变动后的权威值
+  await flushPendingSave(activeId);
+  const { data: row } = await supabase.from('player_saves').select('fund_balance').eq('id', activeId).maybeSingle();
+  const balanceAfter = ((row as Record<string, unknown> | null)?.fund_balance as number | undefined) ?? 0;
+  await getOrCreateFinance(activeId, '');
+  await appendLedger(activeId, {
+    day: gameDays, type, title,
+    amount: rounded, balanceAfter: Math.round(balanceAfter * 10) / 10,
+  });
 }
 
 export async function getOrCreateFinance(saveId: string, userId: string): Promise<CityFinance | null> {
@@ -1643,7 +1672,7 @@ export async function applyLoan(saveId: string, loan: LoanRecord): Promise<boole
   const { error } = await supabase.from('city_finance').update({ loans: newLoans, fund_balance: newBalance, debt_total: newDebt, updated_at: new Date().toISOString() }).eq('save_id', saveId);
   if (!error) {
     await appendLedger(saveId, {
-      day: loan.startDay, type: 'loan', title: `贷款入账 · +${loan.amount} 万`,
+      day: loan.startDay, type: 'loan', title: `银行贷款 · 政策性贷款 +${loan.amount} 万`,
       amount: loan.amount, balanceAfter: newBalance,
     });
   }
@@ -1701,14 +1730,15 @@ export async function establishInvestGroup(saveId: string, gameDays: number): Pr
 }
 
 // 每月处理贷款还款和到期投资（时间推进时调用）
-export async function processFinanceMonth(saveId: string, userId: string, gameDays: number): Promise<{ meritBonus: number; gdpBonus: number; bizBonus: number; liveBonus: number; ecoBonus: number; penaltyMerit: number; fundBalanceAfter: number }> {
+export async function processFinanceMonth(saveId: string, gameDays: number): Promise<{ meritBonus: number; gdpBonus: number; bizBonus: number; liveBonus: number; ecoBonus: number; penaltyMerit: number; fundBalanceAfter: number }> {
   const result = { meritBonus: 0, gdpBonus: 0, bizBonus: 0, liveBonus: 0, ecoBonus: 0, penaltyMerit: 0, fundBalanceAfter: 0 };
-  const { data: row } = await supabase.from('city_finance').select('*').eq('save_id', saveId).maybeSingle();
+  const activeId = (await getActiveSaveId()) ?? saveId;
+  const { data: row } = await supabase.from('city_finance').select('*').eq('save_id', activeId).maybeSingle();
   if (!row) return result;
   const finance = rowToFinance(row as Record<string, unknown>);
 
   // 以 player_saves.fund_balance 为唯一权威余额，避免与部门/行动收支脱节
-  const { data: saveRow } = await supabase.from('player_saves').select('fund_balance').eq('id', saveId).maybeSingle();
+  const { data: saveRow } = await supabase.from('player_saves').select('fund_balance').eq('id', activeId).maybeSingle();
   let newBalance = ((saveRow as Record<string, unknown> | null)?.fund_balance as number | undefined) ?? finance.fundBalance;
   const updatedLoans = finance.loans.map(l => {
     if (l.status !== 'active') return l;
@@ -1763,18 +1793,17 @@ export async function processFinanceMonth(saveId: string, userId: string, gameDa
     fund_balance: newBalance, debt_total: newDebt,
     loans: updatedLoans, investments: updatedInvs,
     updated_at: new Date().toISOString(),
-  }).eq('save_id', saveId);
+  }).eq('save_id', activeId);
   // 同步 player_saves 资金余额（月供已在权威余额上扣除，月度结算叠加税收时以此为准）
-  await supabase.from('player_saves').update({ fund_balance: newBalance }).eq('id', saveId);
-  // 资金流水留痕，供财政总览与城市金融对账
+  await supabase.from('player_saves').update({ fund_balance: newBalance }).eq('id', activeId);
   if (repaidThisMonth > 0) {
-    await appendLedger(saveId, {
+    await appendLedger(activeId, {
       day: gameDays, type: 'repay', title: `月度贷款还本付息 · -${repaidThisMonth.toFixed(1)} 万`,
       amount: -Math.round(repaidThisMonth * 10) / 10, balanceAfter: beforeProfitBalance,
     });
   }
   if (investmentProfit > 0) {
-    await appendLedger(saveId, {
+    await appendLedger(activeId, {
       day: gameDays, type: 'profit', title: `投资月度收益 · +${investmentProfit.toFixed(1)} 万`,
       amount: Math.round(investmentProfit * 10) / 10, balanceAfter: newBalance,
     });
