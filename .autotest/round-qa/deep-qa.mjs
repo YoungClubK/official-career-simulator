@@ -40,11 +40,11 @@ try {
   await sleep(400);
   const firstCase = await cdp.evaluate(`(() => { const els=Array.from(document.querySelectorAll('*')).filter(e=>e.children.length===0 && (e.textContent||'').length>8 && (e.textContent||'').length<40); return els.slice(0,15).map(e=>e.textContent.trim()); })()`);
   console.log('PETITION LIST HINTS:', firstCase);
-  await clickText(cdp, '调解', false);
-  await sleep(300);
-  const resolve = await clickText(cdp, '调解', false);
+  const openCase = await clickText(cdp, '点击查看处置方案', false);
+  await sleep(400);
+  const resolve = await clickText(cdp, '调解化解', false);
   await sleep(1000);
-  check('信访处置归档', (await db()).petition >= 1, { cat, resolve, db: await db() });
+  check('信访处置归档', (await db()).petition >= 1, { cat, openCase, resolve, db: await db() });
 
   // 政务日历联动
   await cdp.navigate(`${BASE}/calendar`);

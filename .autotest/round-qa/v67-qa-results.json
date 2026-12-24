@@ -1,0 +1,89 @@
+[
+  {
+    "name": "民生详情档案页眉与考核对照",
+    "pass": true
+  },
+  {
+    "name": "民生详情无横向溢出",
+    "pass": true
+  },
+  {
+    "name": "民生施政支出写入资金流水",
+    "pass": true,
+    "detail": {
+      "fund": 470,
+      "ledger": 1
+    }
+  },
+  {
+    "name": "政策起草经费写入资金流水",
+    "pass": true,
+    "detail": {
+      "fund": 460,
+      "ledger": 2
+    }
+  },
+  {
+    "name": "城市金融流水筛选与收支结构条",
+    "pass": true
+  },
+  {
+    "name": "城市金融无横向溢出",
+    "pass": true
+  },
+  {
+    "name": "财政总览月度收支对账与偏差预警",
+    "pass": true
+  },
+  {
+    "name": "财政总览全量流水展示施政支出",
+    "pass": true
+  },
+  {
+    "name": "财政总览收入筛选生效",
+    "pass": true
+  },
+  {
+    "name": "财政总览无横向溢出",
+    "pass": true
+  },
+  {
+    "name": "信访中心档案页眉与办理进度",
+    "pass": true
+  },
+  {
+    "name": "信访中心无横向溢出",
+    "pass": true
+  },
+  {
+    "name": "信访处置归档不回归",
+    "pass": true,
+    "detail": {
+      "petition": true
+    }
+  },
+  {
+    "name": "突发事件档案页眉与应急摘要",
+    "pass": true
+  },
+  {
+    "name": "突发事件无横向溢出",
+    "pass": true
+  },
+  {
+    "name": "月度结算收入写入资金流水",
+    "pass": true,
+    "detail": {
+      "fund": 481.4,
+      "ledger": 3
+    }
+  },
+  {
+    "name": "运行时错误=0",
+    "pass": true,
+    "detail": {
+      "exceptions": [],
+      "consoleErrors": []
+    }
+  }
+]

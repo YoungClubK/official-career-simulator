@@ -431,7 +431,7 @@ function MinistryReadonlyView({
 
 export default function MinistryScreen() {
   const router = useRouter();
-  const { save, isLoading, updateGameSave } = useGame();
+  const { save, isLoading, updateGameSave, spendFund } = useGame();
   const [acting, setActing] = useState(false);
   const [result, setResult] = useState<string>('');
   const [daysLeft, setDaysLeft] = useState(0);
@@ -486,7 +486,6 @@ export default function MinistryScreen() {
     // 每次实施政策固定奖励政绩 200
     const MERIT_REWARD = 200;
     const updates: Partial<Parameters<typeof updateGameSave>[0]> = {
-      fundBalance: save.fundBalance - policy.cost,
       meritPoints: save.meritPoints + MERIT_REWARD,
     };
     if (policy.effect.gdp) updates.cityGdp = Math.min(100, save.cityGdp + policy.effect.gdp);
@@ -494,7 +493,7 @@ export default function MinistryScreen() {
     if (policy.effect.ecology) updates.cityEcology = Math.min(100, save.cityEcology + policy.effect.ecology);
     if (policy.effect.business) updates.cityBusiness = Math.min(100, save.cityBusiness + policy.effect.business);
     if (policy.effect.security) updates.securityIndex = Math.min(100, save.securityIndex + policy.effect.security);
-    await updateGameSave(updates);
+    await spendFund(policy.cost, `部委政策 · ${policy.label}`, updates);
     setResult(`✅ 已颁布《${policy.label}》，获政绩 +${MERIT_REWARD}`);
     setActing(false);
     setTimeout(() => setResult(''), 3000);
@@ -519,13 +518,13 @@ export default function MinistryScreen() {
       meritPoints: save.meritPoints + ev.meritReward,
       bossFavor: Math.min(100, save.bossFavor + ev.favorReward),
     };
-    if (ev.cost > 0) updates.fundBalance = save.fundBalance - ev.cost;
     if ('gdp' in ev.effects && ev.effects.gdp) updates.cityGdp = Math.min(100, save.cityGdp + ev.effects.gdp);
     if ('livelihood' in ev.effects && ev.effects.livelihood) updates.cityLivelihood = Math.min(100, save.cityLivelihood + ev.effects.livelihood);
     if ('ecology' in ev.effects && ev.effects.ecology) updates.cityEcology = Math.min(100, save.cityEcology + ev.effects.ecology);
     if ('business' in ev.effects && ev.effects.business) updates.cityBusiness = Math.min(100, save.cityBusiness + ev.effects.business);
     if ('security' in ev.effects && ev.effects.security) updates.securityIndex = Math.min(100, save.securityIndex + ev.effects.security);
-    await updateGameSave(updates);
+    if (ev.cost > 0) await spendFund(ev.cost, `部委专项行动 · ${ev.title}`, updates);
+    else await updateGameSave(updates);
     setEventLastDays(prev => ({ ...prev, [ev.key]: save.gameDays }));
     setActingEvent(null);
     const costText = ev.cost > 0 ? ` · 经费-${ev.cost}万` : '';

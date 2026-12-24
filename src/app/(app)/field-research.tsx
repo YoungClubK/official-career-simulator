@@ -144,7 +144,7 @@ function generateFindingOptions(route: ResearchRoute): FindingOption[] {
 export default function FieldResearchScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { save, updateGameSave } = useGame();
+  const { save, updateGameSave, spendFund } = useGame();
 
   const [phase, setPhase] = useState<'list' | 'confirm' | 'findings' | 'done'>('list');
   const [selectedRoute, setSelectedRoute] = useState<ResearchRoute | null>(null);
@@ -177,14 +177,13 @@ export default function FieldResearchScreen() {
     // 结算主效果
     const updates: Parameters<typeof updateGameSave>[0] = {
       meritPoints: save.meritPoints + selectedRoute.meritReward,
-      fundBalance: save.fundBalance - selectedRoute.cost,
       researchCooldowns: { ...cooldowns, [selectedRoute.id]: save.gameDays },
     };
     for (const eff of selectedRoute.effect) {
       const cur = (save[eff.key as keyof typeof save] as number) ?? 0;
       (updates as Record<string, unknown>)[eff.key] = Math.min(100, cur + eff.delta);
     }
-    await updateGameSave(updates);
+    await spendFund(selectedRoute.cost, `基层调研 · ${selectedRoute.title}`, updates);
     setSaving(false);
 
     // 生成发现选项

@@ -281,7 +281,7 @@ function ChangeTag({ value, label }: { value: number; label: string }) {
 
 export default function GovernanceActionsScreen() {
   const router = useRouter();
-  const { save, updateGameSave } = useGame();
+  const { save, updateGameSave, spendFund } = useGame();
 
   const [selectedDomain, setSelectedDomain] = useState<ActionDomain>('merit');
   const [actionStates, setActionStates] = useState<Record<string, ActionState>>({});
@@ -290,7 +290,6 @@ export default function GovernanceActionsScreen() {
   const [confirmAction, setConfirmAction] = useState<GovAction | null>(null);
   const [justExecuted, setJustExecuted] = useState<GovAction | null>(null);
   const [showMeeting, setShowMeeting] = useState(false);
-  const [meetingCd, setMeetingCd] = useState(0); // 联席会议冷却剩余
   const [meetingMsg, setMeetingMsg] = useState('');
   const [policyDrafting, setPolicyDrafting] = useState(false);
   const [policyMsg, setPolicyMsg] = useState('');
@@ -446,13 +445,12 @@ export default function GovernanceActionsScreen() {
                       if (!save || policyDrafting) return;
                       if (save.fundBalance < 60) { setMeetingMsg('💰 资金不足，联席会议需60万元'); return; }
                       setPolicyDrafting(true);
-                      await updateGameSave({
+                      await spendFund(60, '联席会议经费', {
                         cityGdp: Math.min(100, save.cityGdp + 8),
                         cityLivelihood: Math.min(100, save.cityLivelihood + 8),
                         cityEcology: Math.min(100, save.cityEcology + 5),
                         cityBusiness: Math.min(100, save.cityBusiness + 5),
                         bossFavor: Math.min(100, save.bossFavor + 3),
-                        fundBalance: save.fundBalance - 60,
                       });
                       setLastMeetingDay(save.gameDays);
                       setMeetingMsg('✅ 联席会议圆满举行！GDP+8，民生+8，生态+5，营商+5，上司好感+3');
@@ -501,12 +499,11 @@ export default function GovernanceActionsScreen() {
                         setPolicyDrafting(true);
                         const updates: Parameters<typeof updateGameSave>[0] = {
                           meritPoints: save.meritPoints + policy.merit,
-                          fundBalance: save.fundBalance - policy.fundCost,
                         };
                         if (policy.biz) updates.cityBusiness = Math.min(100, save.cityBusiness + policy.biz);
                         if (policy.lh) updates.cityLivelihood = Math.min(100, save.cityLivelihood + (policy.lh ?? 0));
                         if (policy.eco) updates.cityEcology = Math.min(100, save.cityEcology + (policy.eco ?? 0));
-                        await updateGameSave(updates);
+                        await spendFund(policy.fundCost, `政策起草 · ${policy.label}`, updates);
                         setPolicyMsg(`✅ ${policy.label} 已起草完成并报送，政绩+${policy.merit}`);
                         setPolicyDrafting(false);
                       }}

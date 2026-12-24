@@ -62,6 +62,8 @@ node .autotest/round-qa/smoke-all.mjs http://localhost:8081
 node .autotest/round-qa/deep-qa.mjs http://localhost:8081
 node .autotest/round-qa/feature-qa.mjs http://localhost:8081
 node .autotest/round-qa/v65-qa.mjs http://localhost:8081
+node .autotest/round-qa/v66-qa.mjs http://localhost:8081
+node .autotest/round-qa/v67-qa.mjs http://localhost:8081
 ```
 
 测试结果与截图保存在 `.autotest/round-qa/` 与 `.autotest/screenshots/`。

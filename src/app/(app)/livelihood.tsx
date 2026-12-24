@@ -4,7 +4,11 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { useGame } from '@/ctx/GameContext';
+import { ArchiveHeader } from '@/components/ArchiveHeader';
+import { BenchmarkBar, DossierCode, HairlineRule } from '@/components/DetailDecor';
 import { doWelfareAction, getWelfareHistory, type WelfareRecord } from '@/db/gameApi';
+import { C, F, SHADOW } from '@/lib/ds';
+import { gameDaysToDate } from '@/types/game';
 
 interface WelfareOption {
   type: 'welfare' | 'education' | 'healthcare' | 'housing';
@@ -73,7 +77,7 @@ function WeightBar({ weight, color }: { weight: number; color: string }) {
 
 export default function LivelihoodPage() {
   const router = useRouter();
-  const { save, updateGameSave, refreshSave } = useGame();
+  const { save, refreshSave, spendFund } = useGame();
   const [loading, setLoading] = useState(false);
   const [actionMsg, setActionMsg] = useState('');
   const [actionSuccess, setActionSuccess] = useState(false);
@@ -123,9 +127,8 @@ export default function LivelihoodPage() {
         healthcareRate: { healthcareRate: newVal },
         housingRate:    { housingRate: newVal },
       };
-      await updateGameSave({
+      await spendFund(opt.costFund, `民生支出 · ${opt.label}`, {
         meritPoints: Math.max(0, save.meritPoints - opt.costMerit),
-        fundBalance: Math.max(0, save.fundBalance - opt.costFund),
         cityLivelihood: Math.min(100, save.cityLivelihood + 1),
         ...fieldMap[opt.field],
       });
@@ -156,19 +159,22 @@ export default function LivelihoodPage() {
 
   return (
     <View style={{ flex: 1, backgroundColor: '#F4F4F0' }}>
-      <View style={{ backgroundColor: '#1D2D44', paddingTop: 52, paddingBottom: 14, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center' }}>
-        <Pressable onPress={() => router.back()} style={{ marginRight: 12 }}>
-          <Text style={{ color: '#ccc', fontSize: 22 }}>‹</Text>
-        </Pressable>
-        <View style={{ flex: 1 }}>
-          <Text style={{ color: '#a0b4cc', fontSize: 10, letterSpacing: 2 }}>民生局</Text>
-          <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700', letterSpacing: 1 }}>民生详情</Text>
-        </View>
-        <View style={{ alignItems: 'flex-end' }}>
-          <Text style={{ color: '#a0b4cc', fontSize: 10 }}>{save.rankName}</Text>
-          <Text style={{ color: '#fff', fontSize: 11, fontWeight: '600', marginTop: 1 }}>{save.cityName}</Text>
-        </View>
-      </View>
+      <ArchiveHeader
+        eyebrow="LIVELIHOOD BUREAU"
+        title="民生详情"
+        subtitle={`${save.rankName} · ${save.cityName} · ${gameDaysToDate(save.gameDays)}`}
+        code={`民档〔${Math.floor(2020 + save.gameDays / 360)}〕${String(compositeScore).padStart(3, '0')}号`}
+        level="公开"
+        seal="民心档案"
+        watermark="民生"
+        onBack={() => router.back()}
+        right={
+          <View style={{ alignItems: 'flex-end' }}>
+            <Text style={{ color: '#9FB5CC', fontSize: F.xs }}>民心综合得分</Text>
+            <Text style={{ color: '#7EFF9A', fontSize: F.md, fontWeight: F.bold, fontVariant: ['tabular-nums'] }}>{compositeScore} 分</Text>
+          </View>
+        }
+      />
 
       <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ padding: 16, gap: 14 }}>
 
@@ -218,6 +224,20 @@ export default function LivelihoodPage() {
               <Text style={{ fontSize: 10, color: '#aaa', marginTop: 2 }}>{d.tip}</Text>
             </View>
           ))}
+        </View>
+
+        {/* 民生档案细节 */}
+        <View style={{ backgroundColor: C.card, borderWidth: 1, borderColor: C.border, padding: 14, ...SHADOW.xs }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Text style={{ fontSize: F.sm, color: C.navy, fontWeight: F.bold, letterSpacing: F.wider }}>民生考核对照</Text>
+            <Text style={{ fontSize: F.xs, color: scoreColor, fontWeight: F.bold }}>{scoreLabel}</Text>
+          </View>
+          <DossierCode code={`民评〔第${save.gameDays}天〕`} level="公开" />
+          <HairlineRule />
+          <BenchmarkBar value={compositeScore} target={70} color={C.navy} label="民心达标线（70 分）" />
+          <Text style={{ fontSize: F.xs, color: C.textMuted, marginTop: 6 }}>
+            居民收入 30% · 医疗覆盖 28% · 教育水平 22% · 住房保障 20%
+          </Text>
         </View>
 
         {/* 惠民操作区 */}

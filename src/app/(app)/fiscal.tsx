@@ -4,22 +4,29 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, Text, View } from 'react-native';
 import { ArchiveHeader } from '@/components/ArchiveHeader';
-import { HairlineRule, SealBadge, TickScale } from '@/components/DetailDecor';
+import { DossierCode, HairlineRule, SealBadge, TickScale } from '@/components/DetailDecor';
 import { useGame } from '@/ctx/GameContext';
 import { C, F, SHADOW } from '@/lib/ds';
 import type { FiscalSummary } from '@/db/gameApi';
-import { getFiscalSummary } from '@/db/gameApi';
+import { getFiscalSummary, getOrCreateFinance } from '@/db/gameApi';
 import type { DeptKey } from '@/types/game';
 import { DEPT_CONFIG, gameDaysToDate } from '@/types/game';
 
-type Tab = 'overview' | 'income' | 'expense' | 'debt';
+type Tab = 'overview' | 'income' | 'expense' | 'debt' | 'ledger';
 
 const TAB_LIST: { key: Tab; label: string }[] = [
   { key: 'overview', label: '财政概览' },
   { key: 'income',   label: '收入来源' },
   { key: 'expense',  label: '支出明细' },
   { key: 'debt',     label: '负债投资' },
+  { key: 'ledger',   label: '资金流水' },
 ];
+
+const LEDGER_FILTERS = [
+  { key: 'all', label: '全部' },
+  { key: 'in', label: '收入' },
+  { key: 'out', label: '支出' },
+] as const;
 
 function Row({ label, value, sub, color, bold }: {
   label: string; value: string; sub?: string; color?: string; bold?: boolean;
@@ -57,14 +64,20 @@ export default function FiscalScreen() {
   const { save } = useGame();
   const [tab, setTab] = useState<Tab>('overview');
   const [fs, setFs] = useState<FiscalSummary | null>(null);
+  const [ledger, setLedger] = useState<import('@/types/game').FundLedgerEntry[]>([]);
+  const [ledgerFilter, setLedgerFilter] = useState<'all' | 'in' | 'out'>('all');
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
     if (!save) return;
     setLoading(true);
     try {
-      const data = await getFiscalSummary(save.id, save.userId);
+      const [data, finance] = await Promise.all([
+        getFiscalSummary(save.id, save.userId),
+        getOrCreateFinance(save.id, save.userId),
+      ]);
       setFs(data);
+      setLedger(finance?.ledger ?? []);
     } catch {
       // 保持上次数据
     } finally {
@@ -81,6 +94,20 @@ export default function FiscalScreen() {
 
   // 计算各部门月度行政经费（人均3万）
   const DEPT_KEYS = Object.keys(DEPT_CONFIG) as DeptKey[];
+
+  // 月度收支对账：按当前游戏月份汇总真实流水，与预算（企业税收 - 月供 - 行政经费）对比
+  const currentMonth = Math.floor((save?.gameDays ?? 0) / 30);
+  const monthLedger = ledger.filter(row => Math.floor(row.day / 30) === currentMonth);
+  const monthIn = monthLedger.filter(r => r.amount > 0).reduce((s, r) => s + r.amount, 0);
+  const monthOut = monthLedger.filter(r => r.amount < 0).reduce((s, r) => s - r.amount, 0);
+  const budgetIn = fs?.monthlyTaxIncome ?? 0;
+  const budgetOut = (fs?.monthlyLoanRepayment ?? 0) + (fs?.monthlyAdminExpense ?? 0);
+  const inDeviation = budgetIn > 0 ? Math.round(((monthIn - budgetIn) / budgetIn) * 100) : 0;
+  const outDeviation = budgetOut > 0 ? Math.round(((monthOut - budgetOut) / budgetOut) * 100) : 0;
+  const reconcileOk = Math.abs(inDeviation) <= 25 && Math.abs(outDeviation) <= 25;
+  const filteredLedger = ledger.filter(r => ledgerFilter === 'all' || (ledgerFilter === 'in' ? r.amount > 0 : r.amount < 0));
+  const ledgerInTotal = ledger.filter(r => r.amount > 0).reduce((s, r) => s + r.amount, 0);
+  const ledgerOutTotal = ledger.filter(r => r.amount < 0).reduce((s, r) => s - r.amount, 0);
 
   return (
     <View style={{ flex: 1, backgroundColor: '#F4F4F0' }}>
@@ -516,6 +543,87 @@ export default function FiscalScreen() {
                   >
                     <Text style={{ color: '#fff', fontWeight: '700', fontSize: 14 }}>🏦 前往城市金融管理贷款/投资</Text>
                   </Pressable>
+                </>
+              )}
+
+              {/* ====== 资金流水（月度对账 + 分类筛选） ====== */}
+              {tab === 'ledger' && (
+                <>
+                  <SectionCard title="月度收支对账" code={`对账期 · 第${currentMonth + 1}月`}>
+                    <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
+                      <View style={{ flex: 1, backgroundColor: '#F0FFF4', borderWidth: 1, borderColor: '#CDE8D3', padding: 10 }}>
+                        <Text style={{ fontSize: F.xs, color: '#2A7A3B' }}>本月实际收入</Text>
+                        <Text style={{ fontSize: 16, color: '#2A7A3B', fontWeight: F.bold, marginTop: 2, fontVariant: ['tabular-nums'] }}>+{monthIn.toFixed(1)} 万</Text>
+                        <Text style={{ fontSize: F.xs, color: C.textMuted, marginTop: 2 }}>预算 {budgetIn.toFixed(0)} 万 · 偏差 {inDeviation >= 0 ? '+' : ''}{inDeviation}%</Text>
+                      </View>
+                      <View style={{ flex: 1, backgroundColor: '#FFF5F5', borderWidth: 1, borderColor: '#FFD6D6', padding: 10 }}>
+                        <Text style={{ fontSize: F.xs, color: '#A62121' }}>本月实际支出</Text>
+                        <Text style={{ fontSize: 16, color: '#A62121', fontWeight: F.bold, marginTop: 2, fontVariant: ['tabular-nums'] }}>-{monthOut.toFixed(1)} 万</Text>
+                        <Text style={{ fontSize: F.xs, color: C.textMuted, marginTop: 2 }}>预算 {budgetOut.toFixed(0)} 万 · 偏差 {outDeviation >= 0 ? '+' : ''}{outDeviation}%</Text>
+                      </View>
+                    </View>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10 }}>
+                      <View>
+                        <Text style={{ fontSize: F.sm, color: C.textMuted }}>预算执行偏差预警</Text>
+                        <Text style={{ fontSize: F.base, color: C.textSub, marginTop: 2 }}>
+                          {Math.abs(inDeviation) > 25 || Math.abs(outDeviation) > 25
+                            ? '⚠️ 收支偏离预算较大，请核查专项收支'
+                            : '✓ 收支与月度预算基本吻合'}
+                        </Text>
+                      </View>
+                      <SealBadge label={reconcileOk ? '对账相符' : '待核专项'} tone={reconcileOk ? 'success' : 'gold'} />
+                    </View>
+                    <HairlineRule />
+                    <TickScale value={Math.max(0, 100 - Math.max(Math.abs(inDeviation), Math.abs(outDeviation)))} color={C.navy} ticks={12} />
+                    <Text style={{ fontSize: F.xs, color: C.textMuted, marginTop: 4 }}>
+                      预算吻合度 · 实际 {monthLedger.length} 笔流水 / 累计 {ledger.length} 笔留痕
+                    </Text>
+                  </SectionCard>
+
+                  <SectionCard title="全量资金流水台账" code="财流〔台账〕">
+                    <View style={{ flexDirection: 'row', gap: 6, marginTop: 8, marginBottom: 6 }}>
+                      {LEDGER_FILTERS.map(f => (
+                        <Pressable
+                          key={f.key}
+                          onPress={() => setLedgerFilter(f.key)}
+                          style={{
+                            paddingHorizontal: 12, paddingVertical: 6, borderWidth: 1,
+                            borderColor: ledgerFilter === f.key ? C.navy : C.border,
+                            backgroundColor: ledgerFilter === f.key ? C.navy : C.card,
+                          }}
+                        >
+                          <Text style={{ fontSize: F.sm, color: ledgerFilter === f.key ? '#fff' : C.textSub, fontWeight: ledgerFilter === f.key ? F.bold : F.normal }}>
+                            {f.label}
+                          </Text>
+                        </Pressable>
+                      ))}
+                      <View style={{ flex: 1, alignItems: 'flex-end', justifyContent: 'center' }}>
+                        <DossierCode code={`${filteredLedger.length} 笔`} level="公开" />
+                      </View>
+                    </View>
+                    <View style={{ flexDirection: 'row', backgroundColor: C.navyPale, paddingHorizontal: 10, paddingVertical: 6, marginBottom: 4 }}>
+                      <Text style={{ flex: 1, fontSize: F.xs, color: '#1a6a30', fontWeight: F.bold }}>累计入账 +{ledgerInTotal.toFixed(1)} 万</Text>
+                      <Text style={{ fontSize: F.xs, color: '#A62121', fontWeight: F.bold }}>累计支出 -{ledgerOutTotal.toFixed(1)} 万</Text>
+                    </View>
+                    {filteredLedger.length === 0 ? (
+                      <Text style={{ fontSize: F.sm, color: C.textMuted, paddingVertical: 18, textAlign: 'center' }}>该分类暂无资金流水</Text>
+                    ) : (
+                      filteredLedger.slice(0, 40).map(row => (
+                        <View key={row.id} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 8, borderBottomWidth: 1, borderColor: C.divider }}>
+                          <View style={{ width: 4, height: 26, backgroundColor: row.amount >= 0 ? C.success : C.primary, marginRight: 9 }} />
+                          <View style={{ flex: 1 }}>
+                            <Text style={{ fontSize: F.base, color: C.text, fontWeight: F.medium }}>{row.title}</Text>
+                            <Text style={{ fontSize: F.xs, color: C.textMuted, marginTop: 2 }}>
+                              第 {row.day} 天 · 记账后余额 {row.balanceAfter.toLocaleString('zh-CN', { maximumFractionDigits: 1 })} 万
+                            </Text>
+                          </View>
+                          <Text style={{ fontSize: F.base, fontWeight: F.bold, color: row.amount >= 0 ? C.success : C.primary, fontVariant: ['tabular-nums'] }}>
+                            {row.amount >= 0 ? '+' : ''}{row.amount.toFixed(1)} 万
+                          </Text>
+                        </View>
+                      ))
+                    )}
+                  </SectionCard>
                 </>
               )}
             </View>

@@ -33,7 +33,7 @@ const RESEARCH_DIRS: ResearchDir[] = [
 
 export default function SciTechScreen() {
   const router = useRouter();
-  const { save, isLoading, updateGameSave } = useGame();
+  const { save, isLoading, updateGameSave, spendFund } = useGame();
   const [acting, setActing] = useState(false);
   const [result, setResult] = useState('');
   const [selectedDir, setSelectedDir] = useState<string | null>(null);
@@ -75,8 +75,7 @@ export default function SciTechScreen() {
     }
     setActing(true);
     const newProgress = Math.min(100, progress + currentDir.progressPerAct);
-    await updateGameSave({
-      fundBalance: save.fundBalance - currentDir.cost,
+    await spendFund(currentDir.cost, `科技研发 · ${currentDir.name}`, {
       sciTechInvestTotal: (save.sciTechInvestTotal ?? 0) + currentDir.cost,
       sciTechProgress: newProgress,
       sciTechLastActDay: save.gameDays,

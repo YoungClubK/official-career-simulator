@@ -4,7 +4,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useGame } from '@/ctx/GameContext';
-import { doDocwork, getAllReports, getOrCreateSecretary, getSubordinates, updateSecretarySchedule } from '@/db/gameApi';
+import { recordFundChange, doDocwork, getAllReports, getOrCreateSecretary, getSubordinates, updateSecretarySchedule } from '@/db/gameApi';
 import type { MonthlyReport, Secretary, Subordinate } from '@/types/game';
 import { gameDaysToDate } from '@/types/game';
 
@@ -228,6 +228,9 @@ export default function SecretaryPage() {
       showMsg(`✅ ${applyType.title}已提交，${applyType.effect}`);
     }
     await updateGameSave(updates);
+    if (updates.fundBalance && updates.fundBalance > (save.fundBalance ?? 0)) {
+      await recordFundChange(save.id, save.gameDays, updates.fundBalance - (save.fundBalance ?? 0), '秘书处 · 专项经费获批', 'revenue');
+    }
     setApplyDone(prev => new Set([...prev, idx]));
     setActing(false);
   };

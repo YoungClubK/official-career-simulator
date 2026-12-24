@@ -177,7 +177,7 @@ function getMeritGain(c: CampaignDef, useBonus: boolean): number {
 // ============ 主组件 ============
 export default function SpecialCampaignScreen() {
   const router = useRouter();
-  const { save, updateGameSave } = useGame();
+  const { save, updateGameSave, spendFund } = useGame();
 
   const [records, setRecords] = useState<CampaignRecord[]>([]);
   const [selected, setSelected] = useState<CampaignDef | null>(null);
@@ -219,7 +219,6 @@ export default function SpecialCampaignScreen() {
 
     // 计算指标变动
     const updates: Parameters<typeof updateGameSave>[0] = {
-      fundBalance: save.fundBalance - c.fundCost,
       meritPoints: save.meritPoints + getMeritGain(c, applyBonus),
     };
 
@@ -242,7 +241,7 @@ export default function SpecialCampaignScreen() {
       }
     }
 
-    await updateGameSave(updates);
+    await spendFund(c.fundCost, `专项行动 · ${c.name}`, updates);
 
     const newRecord: CampaignRecord = {
       key: c.key,

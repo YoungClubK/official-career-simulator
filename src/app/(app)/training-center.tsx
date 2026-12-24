@@ -83,7 +83,7 @@ const TRAINING_PROGRAMS: TrainingProgram[] = [
 export default function TrainingCenterScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { save, updateGameSave } = useGame();
+  const { save, spendFund } = useGame();
 
   const [subs, setSubs] = useState<Subordinate[]>([]);
   const [loadingSubs, setLoadingSubs] = useState(false);
@@ -167,8 +167,7 @@ export default function TrainingCenterScreen() {
 
     // 扣除资金，记录冷却，+政绩
     const meritBonus = selectedSubIds.size * 3;
-    await updateGameSave({
-      fundBalance: save.fundBalance - totalCost,
+    await spendFund(totalCost, `干部培训 · ${selectedProgram.title}`, {
       meritPoints: save.meritPoints + meritBonus,
       trainingCooldowns: { ...cooldowns, [selectedProgram.id]: save.gameDays },
     });
