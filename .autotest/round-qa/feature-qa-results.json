@@ -32,7 +32,6 @@
     "detail": {
       "keys": [
         "livelihood_good",
-        "gdp_good",
         "livelihood_star"
       ]
     }
@@ -49,8 +48,8 @@
     "name": "仅看已解锁筛选",
     "pass": true,
     "detail": {
-      "shown": "3",
-      "unlockedN": "3"
+      "shown": "2",
+      "unlockedN": "2"
     }
   },
   {
@@ -68,7 +67,7 @@
     "detail": {
       "sw": 500,
       "iw": 500,
-      "len": 2214
+      "len": 2252
     }
   },
   {
@@ -86,7 +85,7 @@
     "detail": {
       "sw": 500,
       "iw": 500,
-      "len": 3357
+      "len": 3368
     }
   },
   {
@@ -95,7 +94,7 @@
     "detail": {
       "sw": 500,
       "iw": 500,
-      "len": 1200
+      "len": 1199
     }
   },
   {

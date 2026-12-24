@@ -1,14 +1,16 @@
 // 城市财政总览页 - 统一展示所有资金来源与支出
 
 import { useFocusEffect, useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, Text, View } from 'react-native';
+import { ArchiveHeader } from '@/components/ArchiveHeader';
+import { HairlineRule, SealBadge, TickScale } from '@/components/DetailDecor';
 import { useGame } from '@/ctx/GameContext';
+import { C, F, SHADOW } from '@/lib/ds';
 import type { FiscalSummary } from '@/db/gameApi';
 import { getFiscalSummary } from '@/db/gameApi';
 import type { DeptKey } from '@/types/game';
-import { DEPT_CONFIG } from '@/types/game';
+import { DEPT_CONFIG, gameDaysToDate } from '@/types/game';
 
 type Tab = 'overview' | 'income' | 'expense' | 'debt';
 
@@ -33,11 +35,17 @@ function Row({ label, value, sub, color, bold }: {
   );
 }
 
-function SectionCard({ title, children }: { title: string; children: React.ReactNode }) {
+function SectionCard({ title, children, code }: { title: string; children: React.ReactNode; code?: string }) {
   return (
-    <View style={{ backgroundColor: '#fff', borderWidth: 1, borderColor: '#D4D4D4', marginBottom: 12 }}>
-      <View style={{ backgroundColor: '#F0F4F8', paddingHorizontal: 14, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: '#D4D4D4' }}>
-        <Text style={{ fontSize: 11, color: '#1D2D44', fontWeight: '700', letterSpacing: 2 }}>{title}</Text>
+    <View style={{ backgroundColor: C.card, borderWidth: 1, borderColor: C.border, marginBottom: 12, ...SHADOW.xs }}>
+      <View style={{ backgroundColor: C.navyPale, paddingHorizontal: 14, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: C.border }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <View style={{ width: 3, height: 12, backgroundColor: C.gold }} />
+            <Text style={{ fontSize: 11, color: C.navy, fontWeight: '700', letterSpacing: 2 }}>{title}</Text>
+          </View>
+          {!!code && <Text style={{ fontSize: 9, color: C.textMuted, letterSpacing: 1 }}>{code}</Text>}
+        </View>
       </View>
       <View style={{ paddingHorizontal: 14, paddingBottom: 4 }}>{children}</View>
     </View>
@@ -76,27 +84,24 @@ export default function FiscalScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: '#F4F4F0' }}>
-      <StatusBar style="light" backgroundColor="#1D3B5E" />
-
-      {/* 顶栏 */}
-      <View style={{ backgroundColor: '#1D2D44', paddingTop: 52, paddingBottom: 14, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center' }}>
-        <Pressable onPress={() => router.back()} style={{ marginRight: 12 }}>
-          <Text style={{ color: '#ccc', fontSize: 22 }}>‹</Text>
-        </Pressable>
-        <View style={{ flex: 1 }}>
-          <Text style={{ color: '#a0b4cc', fontSize: 10, letterSpacing: 2 }}>财政局</Text>
-          <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700', letterSpacing: 1 }}>城市财政总览</Text>
-          <Text style={{ color: '#a0b4cc', fontSize: 9, marginTop: 1 }}>{save?.rankName} · {save?.cityName}</Text>
-        </View>
-        {fs && (
+      <ArchiveHeader
+        eyebrow="FISCAL BUREAU"
+        title="城市财政总览"
+        subtitle={`${save?.rankName ?? ''} · ${save?.cityName} · ${gameDaysToDate(save?.gameDays ?? 0)}`}
+        code={`财综〔${Math.floor(2020 + (save?.gameDays ?? 0) / 360)}〕${String(fs?.enterprises.length ?? 0).padStart(3, '0')}号`}
+        level="机要"
+        seal="财政决算"
+        watermark="决算"
+        onBack={() => router.back()}
+        right={fs ? (
           <View style={{ alignItems: 'flex-end' }}>
-            <Text style={{ color: '#a0b4cc', fontSize: 10 }}>月净现金流</Text>
-            <Text style={{ color: netColor === '#A62121' ? '#FF8A80' : '#7eff9a', fontSize: 13, fontWeight: '700', fontVariant: ['tabular-nums'] }}>
-              {fs.monthlyNetFlow >= 0 ? '+' : ''}{fs.monthlyNetFlow.toFixed(0)}万
+            <Text style={{ color: '#9FB5CC', fontSize: F.xs }}>月净现金流</Text>
+            <Text style={{ color: fs.monthlyNetFlow >= 0 ? '#7EFF9A' : '#FF8A80', fontSize: F.md, fontWeight: F.bold, fontVariant: ['tabular-nums'] }}>
+              {fs.monthlyNetFlow >= 0 ? '+' : ''}{fs.monthlyNetFlow.toFixed(0)} 万
             </Text>
           </View>
-        )}
-      </View>
+        ) : undefined}
+      />
 
       {/* Tab 栏 */}
       <View style={{ flexDirection: 'row', backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#D9D9D9' }}>
@@ -202,6 +207,22 @@ export default function FiscalScreen() {
                       bold
                     />
                   </SectionCard>
+
+                  {/* 财政健康刻度 */}
+                  <View style={{ backgroundColor: C.card, borderWidth: 1, borderColor: C.border, padding: 14, marginBottom: 12, ...SHADOW.xs }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+                      <Text style={{ fontSize: 11, color: C.navy, fontWeight: F.bold, letterSpacing: F.wider }}>财政稳健度</Text>
+                      <SealBadge label={fs.debtTotal === 0 ? '无债稳健' : fs.debtTotal < fs.mainBalance ? '债务可控' : '负债预警'} tone={fs.debtTotal > fs.mainBalance ? 'primary' : 'success'} />
+                    </View>
+                    <TickScale value={fs.debtTotal === 0 ? 100 : Math.max(0, Math.min(100, 100 - (fs.debtTotal / Math.max(1, fs.mainBalance)) * 100))} color={C.navy} ticks={12} />
+                    <Text style={{ fontSize: 9, color: C.textMuted, marginTop: 4 }}>
+                      偿债覆盖率：{fs.mainBalance > 0 ? `${((fs.mainBalance / Math.max(1, fs.debtTotal)) * 100).toFixed(0)}%` : '—'}　·　现金流缺口以月度结算为准
+                    </Text>
+                    <HairlineRule />
+                    <Text style={{ fontSize: F.xs, color: C.textSub, lineHeight: 15 }}>
+                      在编口径仅统计科员/科长 {fs.totalStaff} 人（不含正副职），行政经费 {fs.monthlyAdminExpense.toFixed(0)} 万/月与职能管理页保持一致。
+                    </Text>
+                  </View>
 
                   {/* 资金流向说明 */}
                   <View style={{ backgroundColor: '#FFF9E6', borderWidth: 1, borderColor: '#F0C050', padding: 12 }}>

@@ -1,7 +1,7 @@
 // 游戏数据库操作API
 import { supabase } from '@/client/supabase';
 import type { BossTask, CityFinance, DeptKey, EventRecord, FamilyMember, InvestmentRecord, LeadershipMember, LoanRecord, MeetingTask, MonthlyMeeting, MonthlyReport, PetitionEvent, PlayerSave, PoliceCase, RecruitCandidate, Secretary, Subordinate } from '@/types/game';
-import { DEFAULT_CITY_BY_LEVEL, DEPT_CONFIG, GAME_YEAR_DAYS, getDeptDeputyTitle, getDeptHeadTitle, RANK_CONFIG, SUB_TRAITS } from '@/types/game';
+import { DEFAULT_CITY_BY_LEVEL, DEPT_CONFIG, GAME_YEAR_DAYS, getDeptDeputyTitle, getDeptHeadTitle, INVEST_TEMPLATES, RANK_CONFIG, SUB_TRAITS } from '@/types/game';
 
 // ============ 防抖写入层：将高频 updateSave 调用合并为低频批量提交 ============
 // 每次 advanceTime tick 可能触发 2-3 次 updateSave，合并后只产生 1 次网络请求
@@ -1395,21 +1395,20 @@ export async function runAnnualSubAssessment(saveId: string, currentDay: number)
 
 // ============ 删除存档 ============
 export async function deleteSave(saveId: string): Promise<boolean> {
-  // 按依赖顺序删除关联数据
-  await supabase.from('recruit_candidates').delete().eq('save_id', saveId);
-  await supabase.from('welfare_actions').delete().eq('save_id', saveId);
-  await supabase.from('city_finance').delete().eq('save_id', saveId);
-  await supabase.from('secretary').delete().eq('save_id', saveId);
-  await supabase.from('monthly_meetings').delete().eq('save_id', saveId);
-  await supabase.from('governing_areas').delete().eq('save_id', saveId);
-  await supabase.from('build_projects').delete().eq('save_id', saveId);
-  await supabase.from('family_members').delete().eq('save_id', saveId);
-  await supabase.from('police_cases').delete().eq('save_id', saveId);
-  await supabase.from('events').delete().eq('save_id', saveId);
-  await supabase.from('boss_tasks').delete().eq('save_id', saveId);
-  await supabase.from('subordinates').delete().eq('save_id', saveId);
-  const { error } = await supabase.from('player_saves').delete().eq('id', saveId);
-  return !error;
+  // 全表清理：清理所有以 save_id 关联的业务表，避免重复建档时残留孤儿数据
+  const TABLES = [
+    'subordinates', 'boss_tasks', 'police_cases', 'event_records',
+    'family_members', 'construction_projects', 'build_projects', 'governing_areas',
+    'recruit_candidates', 'welfare_actions', 'city_finance', 'secretary',
+    'monthly_meetings', 'monthly_reports', 'leadership_band', 'subordinate_resumes',
+    'enterprises', 'petition_events', 'career_records', 'player_achievements',
+    'tutorial_progress', 'events',
+  ];
+  await Promise.all([
+    ...TABLES.map(t => supabase.from(t).delete().eq('save_id', saveId)),
+    supabase.from('player_saves').delete().eq('id', saveId),
+  ]);
+  return true;
 }
 function rowToMeeting(row: Record<string, unknown>): MonthlyMeeting {
   return {
@@ -1558,6 +1557,12 @@ export async function restoreSecretaryAbility(secretaryId: string): Promise<void
 
 // ============ 城市金融 ============
 function rowToFinance(row: Record<string, unknown>): CityFinance {
+  const investments = ((row.investments as InvestmentRecord[]) ?? []).map(inv => ({
+    ...inv,
+    // 旧存档兼容：补上利润与预期城市效益字段
+    profit: typeof inv.profit === 'number' ? inv.profit : 0,
+    effectValue: typeof inv.effectValue === 'number' ? inv.effectValue : 0,
+  }));
   return {
     id: row.id as string,
     saveId: row.save_id as string,
@@ -1565,11 +1570,26 @@ function rowToFinance(row: Record<string, unknown>): CityFinance {
     fundBalance: (row.fund_balance as number) ?? 0,
     debtTotal: (row.debt_total as number) ?? 0,
     loans: (row.loans as LoanRecord[]) ?? [],
-    investments: (row.investments as InvestmentRecord[]) ?? [],
+    investments,
     investGroupEstDay: row.invest_group_est_day as number | null,
+    ledger: (row.ledger as import('@/types/game').FundLedgerEntry[]) ?? [],
     createdAt: row.created_at as string,
     updatedAt: row.updated_at as string,
   };
+}
+
+/** 资金台账记账：保留最近 60 条，供城市金融与财政总览对账 */
+async function appendLedger(
+  saveId: string,
+  entry: Omit<import('@/types/game').FundLedgerEntry, 'id' | 'createdAt'>,
+): Promise<void> {
+  const { data: row } = await supabase.from('city_finance').select('ledger').eq('save_id', saveId).maybeSingle();
+  const prev = ((row as Record<string, unknown> | null)?.ledger as import('@/types/game').FundLedgerEntry[]) ?? [];
+  const next: import('@/types/game').FundLedgerEntry[] = [
+    { ...entry, id: `ledger_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, createdAt: new Date().toISOString() },
+    ...prev,
+  ].slice(0, 60);
+  await supabase.from('city_finance').update({ ledger: next, updated_at: new Date().toISOString() }).eq('save_id', saveId);
 }
 
 export async function getOrCreateFinance(saveId: string, userId: string): Promise<CityFinance | null> {
@@ -1588,8 +1608,9 @@ export async function getOrCreateFinance(saveId: string, userId: string): Promis
     .maybeSingle();
   if (existing) {
     const finance = rowToFinance(existing as Record<string, unknown>);
-    if (Math.abs(finance.fundBalance - authoritativeBalance) > 0.01 || finance.debtTotal < 0) {
-      const debtTotal = finance.loans.filter(l => l.status === 'active').reduce((sum, l) => sum + l.amount, 0);
+    const activeDebt = finance.loans.filter(l => l.status === 'active').reduce((sum, l) => sum + l.amount, 0);
+    if (Math.abs(finance.fundBalance - authoritativeBalance) > 0.01 || Math.abs(finance.debtTotal - activeDebt) > 0.01) {
+      const debtTotal = activeDebt;
       const { data: synced } = await supabase.from('city_finance')
         .update({ fund_balance: authoritativeBalance, debt_total: debtTotal })
         .eq('save_id', saveId)
@@ -1602,7 +1623,7 @@ export async function getOrCreateFinance(saveId: string, userId: string): Promis
 
   const { data, error } = await supabase
     .from('city_finance')
-    .insert({ save_id: saveId, user_id: userId, fund_balance: authoritativeBalance, debt_total: 0, loans: [], investments: [] })
+    .insert({ save_id: saveId, user_id: userId, fund_balance: authoritativeBalance, debt_total: 0, loans: [], investments: [], ledger: [] })
     .select('*')
     .single();
   if (error || !data) return null;
@@ -1620,17 +1641,57 @@ export async function applyLoan(saveId: string, loan: LoanRecord): Promise<boole
   const newDebt = current.loans.filter(l => l.status === 'active').reduce((sum, l) => sum + l.amount, 0) + loan.amount;
   // 仅写金融明细，资金余额由调用方通过 updateGameSave 写入 player_saves（唯一权威来源）
   const { error } = await supabase.from('city_finance').update({ loans: newLoans, fund_balance: newBalance, debt_total: newDebt, updated_at: new Date().toISOString() }).eq('save_id', saveId);
+  if (!error) {
+    await appendLedger(saveId, {
+      day: loan.startDay, type: 'loan', title: `贷款入账 · +${loan.amount} 万`,
+      amount: loan.amount, balanceAfter: newBalance,
+    });
+  }
   return !error;
+}
+
+/** 提前还贷：按当前权威余额扣款，结清后更新债务与还款计划 */
+export async function repayLoan(saveId: string, loanId: string, gameDays: number): Promise<{ ok: boolean; amount: number; balanceAfter: number; error?: string }> {
+  const { data: row } = await supabase.from('city_finance').select('*').eq('save_id', saveId).maybeSingle();
+  if (!row) return { ok: false, amount: 0, balanceAfter: 0, error: '金融账本不存在' };
+  const finance = rowToFinance(row as Record<string, unknown>);
+  const loan = finance.loans.find(l => l.id === loanId && l.status === 'active');
+  if (!loan) return { ok: false, amount: 0, balanceAfter: finance.fundBalance, error: '该贷款已结清或不存在' };
+
+  const { data: saveRow } = await supabase.from('player_saves').select('fund_balance').eq('id', saveId).maybeSingle();
+  const authoritative = ((saveRow as Record<string, unknown> | null)?.fund_balance as number | undefined) ?? finance.fundBalance;
+  if (authoritative < loan.amount) {
+    return { ok: false, amount: loan.amount, balanceAfter: authoritative, error: `资金不足，需 ${loan.amount} 万元结清本金` };
+  }
+  const balanceAfter = Math.round((authoritative - loan.amount) * 10) / 10;
+  const loans = finance.loans.map(l => l.id === loanId ? { ...l, status: 'paid' as const } : l);
+  const debtTotal = loans.filter(l => l.status === 'active').reduce((sum, l) => sum + l.amount, 0);
+  await supabase.from('city_finance').update({ loans, debt_total: debtTotal, fund_balance: balanceAfter, updated_at: new Date().toISOString() }).eq('save_id', saveId);
+  await supabase.from('player_saves').update({ fund_balance: balanceAfter }).eq('id', saveId);
+  await appendLedger(saveId, {
+    day: gameDays, type: 'repay', title: `提前结清贷款 · -${loan.amount} 万`,
+    amount: -loan.amount, balanceAfter,
+  });
+  return { ok: true, amount: loan.amount, balanceAfter };
 }
 
 export async function startInvestment(saveId: string, inv: InvestmentRecord): Promise<boolean> {
   const { data: row } = await supabase.from('city_finance').select('*').eq('save_id', saveId).maybeSingle();
   if (!row) return false;
   const current = rowToFinance(row as Record<string, unknown>);
-  if (current.fundBalance < inv.amount) return false;
+  const { data: saveRow } = await supabase.from('player_saves').select('fund_balance').eq('id', saveId).maybeSingle();
+  const authoritative = ((saveRow as Record<string, unknown> | null)?.fund_balance as number | undefined) ?? current.fundBalance;
+  if (authoritative < inv.amount || current.fundBalance < inv.amount) return false;
   const newInvs = [...current.investments, inv];
-  const newBalance = current.fundBalance - inv.amount;
+  const newBalance = Math.round((authoritative - inv.amount) * 10) / 10;
   const { error } = await supabase.from('city_finance').update({ investments: newInvs, fund_balance: newBalance, updated_at: new Date().toISOString() }).eq('save_id', saveId);
+  await supabase.from('player_saves').update({ fund_balance: newBalance }).eq('id', saveId);
+  if (!error) {
+    await appendLedger(saveId, {
+      day: inv.startDay, type: 'invest', title: `投资拨付 · ${inv.name}`,
+      amount: -inv.amount, balanceAfter: newBalance,
+    });
+  }
   return !error;
 }
 
@@ -1670,18 +1731,33 @@ export async function processFinanceMonth(saveId: string, userId: string, gameDa
   });
   const newDebt = updatedLoans.filter(l => l.status === 'active').reduce((sum, l) => sum + l.amount, 0);
 
+  const repaidThisMonth = finance.loans.reduce((sum, l) => {
+    const after = updatedLoans.find(x => x.id === l.id);
+    return sum + (l.status === 'active' && after?.status === 'active' ? l.monthlyPay : 0);
+  }, 0);
+
+  let investmentProfit = 0;
   const updatedInvs = finance.investments.map(inv => {
     if (inv.status !== 'running') return inv;
+    // 在途投资按自然月计提收益（年化利润 / 12 计入权威资金）
+    const tpl = INVEST_TEMPLATES.find(t => t.name === inv.name);
+    const annualRate = tpl?.profitRate ?? 0.1;
+    const monthlyProfit = Math.round((inv.amount * annualRate / 12) * 10) / 10;
     if (gameDays >= inv.endDay) {
       result.meritBonus += 30;
       if (inv.effectType === 'gdp') result.gdpBonus += inv.effectValue;
       if (inv.effectType === 'business') result.bizBonus += inv.effectValue;
       if (inv.effectType === 'livelihood') result.liveBonus += inv.effectValue;
       if (inv.effectType === 'ecology') result.ecoBonus += inv.effectValue;
-      return { ...inv, status: 'done' as const };
+      const maturityProfit = monthlyProfit * Math.max(1, Math.ceil((inv.endDay - inv.startDay) / 30));
+      investmentProfit += maturityProfit;
+      return { ...inv, status: 'done' as const, profit: Math.round(maturityProfit * 10) / 10 };
     }
-    return inv;
+    investmentProfit += monthlyProfit;
+    return { ...inv, profit: Math.round(((inv.profit ?? 0) + monthlyProfit) * 10) / 10 };
   });
+  const beforeProfitBalance = newBalance;
+  newBalance = Math.round((newBalance + investmentProfit) * 10) / 10;
 
   await supabase.from('city_finance').update({
     fund_balance: newBalance, debt_total: newDebt,
@@ -1690,7 +1766,20 @@ export async function processFinanceMonth(saveId: string, userId: string, gameDa
   }).eq('save_id', saveId);
   // 同步 player_saves 资金余额（月供已在权威余额上扣除，月度结算叠加税收时以此为准）
   await supabase.from('player_saves').update({ fund_balance: newBalance }).eq('id', saveId);
-  // 返回扣款后的权威余额，供月度结算避免重复以 base.fundBalance 覆盖
+  // 资金流水留痕，供财政总览与城市金融对账
+  if (repaidThisMonth > 0) {
+    await appendLedger(saveId, {
+      day: gameDays, type: 'repay', title: `月度贷款还本付息 · -${repaidThisMonth.toFixed(1)} 万`,
+      amount: -Math.round(repaidThisMonth * 10) / 10, balanceAfter: beforeProfitBalance,
+    });
+  }
+  if (investmentProfit > 0) {
+    await appendLedger(saveId, {
+      day: gameDays, type: 'profit', title: `投资月度收益 · +${investmentProfit.toFixed(1)} 万`,
+      amount: Math.round(investmentProfit * 10) / 10, balanceAfter: newBalance,
+    });
+  }
+  // 返回扣款与投资收益后的权威余额，供月度结算避免重复以 base.fundBalance 覆盖
   result.fundBalanceAfter = newBalance;
   return result;
 }
@@ -2280,7 +2369,7 @@ export async function getFiscalSummary(saveId: string, userId: string): Promise<
   const [entData, financeData, staffData, saveData] = await Promise.all([
     supabase.from('enterprises').select('*').eq('save_id', saveId).order('created_at', { ascending: false }),
     getOrCreateFinance(saveId, userId),
-    supabase.from('subordinates').select('appointed_dept').eq('save_id', saveId).eq('is_appointed', true).not('appointed_dept', 'is', null),
+    supabase.from('subordinates').select('appointed_dept').eq('save_id', saveId).eq('is_appointed', true).eq('dept_position', 'staff').not('appointed_dept', 'is', null),
     supabase.from('player_saves').select('fund_balance,tax_revenue,city_tax_rate').eq('id', saveId).maybeSingle(),
   ]);
 

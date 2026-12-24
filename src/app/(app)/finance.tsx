@@ -3,9 +3,12 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ArchiveHeader } from '@/components/ArchiveHeader';
+import { HairlineRule, SealBadge, TickScale } from '@/components/DetailDecor';
 import { useGame } from '@/ctx/GameContext';
-import { applyLoan, establishInvestGroup, getOrCreateFinance, startInvestment } from '@/db/gameApi';
+import { applyLoan, establishInvestGroup, getOrCreateFinance, repayLoan, startInvestment } from '@/db/gameApi';
 import type { CityFinance, InvestmentRecord, LoanRecord } from '@/types/game';
+import { C, F, SHADOW } from '@/lib/ds';
 import { gameDaysToDate, INVEST_TEMPLATES, LOAN_TEMPLATES } from '@/types/game';
 
 type Tab = 'overview' | 'loan' | 'invest';
@@ -28,6 +31,7 @@ export default function FinancePage() {
   const [actionMsg, setActionMsg] = useState('');
   const [actionOk, setActionOk] = useState(false);
   const [acting, setActing] = useState(false);
+  const [repayingId, setRepayingId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     if (!save) return;
@@ -76,6 +80,24 @@ export default function FinancePage() {
     setActing(false);
   };
 
+  const handleRepayLoan = async (loanId: string) => {
+    if (!save) return;
+    setRepayingId(loanId);
+    setActionMsg('');
+    const res = await repayLoan(save.id, loanId, save.gameDays);
+    if (res.ok) {
+      await updateGameSave({ fundBalance: res.balanceAfter });
+      await load();
+      await refreshSave();
+      setActionMsg(`已结清贷款本金 ${res.amount.toLocaleString()} 万元，未偿债务同步更新`);
+      setActionOk(true);
+    } else {
+      setActionMsg(res.error || '提前结清失败，请重试');
+      setActionOk(false);
+    }
+    setRepayingId(null);
+  };
+
   const handleInvest = async (idx: number) => {
     if (!save || !finance) return;
     const tpl = INVEST_TEMPLATES[idx];
@@ -85,7 +107,7 @@ export default function FinancePage() {
       setActionOk(false);
       return;
     }
-    if (!finance.investGroupEstDay) {
+    if (finance.investGroupEstDay == null) {
       setActionMsg('请先成立城市投资集团');
       setActionOk(false);
       return;
@@ -118,7 +140,7 @@ export default function FinancePage() {
 
   const handleEstablishGroup = async () => {
     if (!save || !finance) return;
-    if (finance.investGroupEstDay) return;
+    if (finance.investGroupEstDay != null) return;
     setActing(true);
     const ok = await establishInvestGroup(save.id, save.gameDays);
     if (ok) { await load(); setActionMsg('投资集团已成立，可在全国范围开展投资'); setActionOk(true); }
@@ -135,6 +157,7 @@ export default function FinancePage() {
   const activeLoans  = finance?.loans.filter(l => l.status === 'active') ?? [];
   const runningInvs  = finance?.investments.filter(i => i.status === 'running') ?? [];
   const doneInvs     = finance?.investments.filter(i => i.status === 'done') ?? [];
+  const totalRealizedProfit = doneInvs.reduce((acc, inv) => acc + (inv.profit ?? 0), 0);
 
   // 计算在运投资预计总盈利（基于profitRate）
   const totalEstimatedProfit = runningInvs.reduce((acc, inv) => {
@@ -152,33 +175,29 @@ export default function FinancePage() {
 
   return (
     <View style={{ flex: 1, backgroundColor: '#F4F4F0' }}>
-      <View style={{ backgroundColor: '#1D2D44', paddingTop: 52, paddingBottom: 14, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center' }}>
-        <Pressable onPress={() => router.back()} style={{ marginRight: 12 }}>
-          <Text style={{ color: '#ccc', fontSize: 22 }}>‹</Text>
-        </Pressable>
-        <View style={{ flex: 1 }}>
-          <Text style={{ color: '#a0b4cc', fontSize: 10, letterSpacing: 2 }}>
-            {isNationalScope ? '国家发展改革委' : '金融局'}
-          </Text>
-          <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700', letterSpacing: 1 }}>
-            {isNationalScope ? '国家金融投资' : '城市金融'}
-          </Text>
-        </View>
-        <View style={{ alignItems: 'flex-end' }}>
-          <Text style={{ color: '#a0b4cc', fontSize: 10 }}>{save?.rankName}</Text>
-          <Text style={{ color: '#fff', fontSize: 11, fontWeight: '600', marginTop: 1 }}>
-            {isNationalScope ? '全国范围' : save?.cityName}
-          </Text>
-        </View>
-      </View>
+      <ArchiveHeader
+        eyebrow={isNationalScope ? 'NATIONAL FINANCE' : 'CITY FINANCE'}
+        title={isNationalScope ? '国家金融投资' : '城市金融'}
+        subtitle={`${save?.rankName ?? ''} · ${isNationalScope ? '全国范围' : save?.cityName} · ${gameDaysToDate(save?.gameDays ?? 0)}`}
+        code={`金档〔${Math.floor(2020 + (save?.gameDays ?? 0) / 360)}〕${String(activeLoans.length + runningInvs.length).padStart(3, '0')}号`}
+        level={isNationalScope ? '机要' : '内部'}
+        seal={isNationalScope ? '国家金库' : '财政印鉴'}
+        watermark="金库"
+        onBack={() => router.back()}
+        right={
+          <View style={{ alignItems: 'flex-end' }}>
+            <Text style={{ color: '#9FB5CC', fontSize: F.xs }}>可用资金</Text>
+            <Text style={{ color: '#F0F4FA', fontSize: F.md, fontWeight: F.bold, fontVariant: ['tabular-nums'] }}>
+              {(finance?.fundBalance ?? 0).toLocaleString()} 万
+            </Text>
+          </View>
+        }
+      />
 
-      {/* 国务院级别全国范围横幅 */}
       {isNationalScope && (
-        <View style={{ backgroundColor: '#A62121', paddingVertical: 8, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <View style={{ backgroundColor: C.primary, paddingVertical: 8, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Text style={{ fontSize: 14 }}>🏦</Text>
-          <Text style={{ color: '#fff', fontSize: 12, fontWeight: '700', flex: 1 }}>
-            国家级金融调控 · 覆盖全国所有城市
-          </Text>
+          <Text style={{ color: '#fff', fontSize: 12, fontWeight: '700', flex: 1 }}>国家级金融调控 · 覆盖全国所有城市</Text>
           <View style={{ backgroundColor: 'rgba(255,255,255,0.2)', paddingHorizontal: 8, paddingVertical: 2 }}>
             <Text style={{ color: '#fff', fontSize: 9 }}>全国</Text>
           </View>
@@ -253,7 +272,7 @@ export default function FinancePage() {
                 <StatRow label="在运投资项目" value={`${runningInvs.length} 项`} color="#2a7a3b" />
                 <StatRow label="已完成投资" value={`${doneInvs.length} 项`} color="#888" />
                 <StatRow label="城市税收指数" value={`${save.taxRevenue ?? 0} 点`} color="#1D3B5E" />
-                <StatRow label="投资集团" value={finance?.investGroupEstDay ? `✓ 已成立（第${finance.investGroupEstDay}天）` : '未成立'} color={finance?.investGroupEstDay ? '#2a7a3b' : '#888'} />
+                <StatRow label="投资集团" value={finance?.investGroupEstDay != null ? `✓ 已成立（第${finance.investGroupEstDay}天）` : '未成立'} color={finance?.investGroupEstDay != null ? '#2a7a3b' : '#888'} />
               </View>
 
               {/* 投资盈利明细 */}
@@ -279,6 +298,17 @@ export default function FinancePage() {
                           </Text>
                           <Text style={{ fontSize: 11, color: '#888' }}>到期 {gameDaysToDate(inv.endDay)}</Text>
                         </View>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 }}>
+                          <View style={{ flex: 1 }}>
+                            <TickScale
+                              value={Math.max(0, Math.min(100, ((save.gameDays - inv.startDay) / Math.max(1, inv.endDay - inv.startDay)) * 100))}
+                              color={C.success} ticks={10}
+                            />
+                          </View>
+                          <Text style={{ fontSize: F.xs, color: C.success, fontWeight: F.bold }}>
+                            累计收益 +{(inv.profit ?? 0).toFixed(1)} 万
+                          </Text>
+                        </View>
                       </View>
                     );
                   })}
@@ -287,6 +317,30 @@ export default function FinancePage() {
                       合计预期盈利：<Text style={{ fontWeight: '700', fontVariant: ['tabular-nums'] }}>+{totalEstimatedProfit.toLocaleString()} 万元</Text>
                     </Text>
                   </View>
+                </View>
+              )}
+
+              {/* 已到期投资兑现明细 */}
+              {doneInvs.length > 0 && (
+                <View style={{ backgroundColor: C.card, borderWidth: 1, borderColor: C.border, padding: 14, ...SHADOW.xs }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+                    <Text style={{ fontSize: 11, color: C.navy, fontWeight: F.bold, letterSpacing: F.wider }}>已兑现投资</Text>
+                    <SealBadge label={`累计收益 +${totalRealizedProfit.toFixed(1)} 万`} tone="success" />
+                  </View>
+                  <HairlineRule />
+                  {doneInvs.slice(0, 6).map(inv => (
+                    <View key={inv.id} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 7, borderBottomWidth: 1, borderColor: C.divider }}>
+                      <View style={{ flex: 1 }}>
+                        <Text style={{ fontSize: F.base, color: C.text, fontWeight: F.medium }}>{inv.name}</Text>
+                        <Text style={{ fontSize: F.xs, color: C.textMuted, marginTop: 2 }}>
+                          投入 {inv.amount.toLocaleString()} 万 · 到期 {gameDaysToDate(inv.endDay)}
+                        </Text>
+                      </View>
+                      <Text style={{ fontSize: F.base, color: C.success, fontWeight: F.bold, fontVariant: ['tabular-nums'] }}>
+                        累计收益 +{(inv.profit ?? 0).toFixed(1)} 万
+                      </Text>
+                    </View>
+                  ))}
                 </View>
               )}
 
@@ -303,6 +357,19 @@ export default function FinancePage() {
                       <Text style={{ fontSize: 11, color: '#888', marginTop: 2 }}>
                         到期：{gameDaysToDate(l.dueDay)}　年利率：{(l.rate * 100).toFixed(1)}%
                       </Text>
+                      <Pressable
+                        onPress={() => void handleRepayLoan(l.id)}
+                        disabled={repayingId === l.id || (save.fundBalance ?? 0) < l.amount}
+                        style={{
+                          alignSelf: 'flex-start', marginTop: 8, paddingHorizontal: 10, paddingVertical: 5,
+                          backgroundColor: (save.fundBalance ?? 0) >= l.amount ? C.navy : C.borderLight,
+                          borderWidth: 1, borderColor: (save.fundBalance ?? 0) >= l.amount ? C.navy : C.border,
+                        }}
+                      >
+                        <Text style={{ color: (save.fundBalance ?? 0) >= l.amount ? '#fff' : C.textMuted, fontSize: F.xs, fontWeight: F.bold }}>
+                          {repayingId === l.id ? '结清中…' : (save.fundBalance ?? 0) >= l.amount ? `提前结清本金 ${l.amount.toLocaleString()} 万` : `余额不足（需 ${l.amount.toLocaleString()} 万）`}
+                        </Text>
+                      </Pressable>
                     </View>
                   ))}
                   <View style={{ marginTop: 8, backgroundColor: '#fff5f5', padding: 10 }}>
@@ -312,6 +379,33 @@ export default function FinancePage() {
                   </View>
                 </View>
               )}
+
+              {/* 资金流水台账 */}
+              <View style={{ backgroundColor: C.card, borderWidth: 1, borderColor: C.border, padding: 14, ...SHADOW.xs }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+                  <Text style={{ fontSize: 11, color: C.navy, fontWeight: F.bold, letterSpacing: F.wider }}>资金流水台账</Text>
+                  <SealBadge label={`${finance?.ledger?.length ?? 0} 笔留痕`} tone="gold" />
+                </View>
+                <HairlineRule />
+                {(finance?.ledger?.length ?? 0) === 0 ? (
+                  <Text style={{ fontSize: F.sm, color: C.textMuted, paddingVertical: 8 }}>暂无收支流水，办理贷款或投资后自动记账</Text>
+                ) : (
+                  finance!.ledger.slice(0, 8).map(row => (
+                    <View key={row.id} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 7, borderBottomWidth: 1, borderColor: C.divider }}>
+                      <View style={{ width: 4, height: 22, backgroundColor: row.amount >= 0 ? C.success : C.primary, marginRight: 8 }} />
+                      <View style={{ flex: 1 }}>
+                        <Text style={{ fontSize: F.base, color: C.text, fontWeight: F.medium }}>{row.title}</Text>
+                        <Text style={{ fontSize: F.xs, color: C.textMuted, marginTop: 2 }}>
+                          第 {row.day} 天 · 余额 {row.balanceAfter.toLocaleString()} 万
+                        </Text>
+                      </View>
+                      <Text style={{ fontSize: F.base, fontWeight: F.bold, color: row.amount >= 0 ? C.success : C.primary, fontVariant: ['tabular-nums'] }}>
+                        {row.amount >= 0 ? '+' : ''}{row.amount.toFixed(1)} 万
+                      </Text>
+                    </View>
+                  ))
+                )}
+              </View>
             </>
           )}
 
@@ -348,7 +442,7 @@ export default function FinancePage() {
           {/* 招商投资 */}
           {tab === 'invest' && (
             <>
-              {!finance?.investGroupEstDay ? (
+              {finance?.investGroupEstDay == null ? (
                 <View style={{ backgroundColor: '#fff', borderWidth: 1, borderColor: '#D1D1CF', padding: 16, alignItems: 'center', gap: 10 }}>
                   <Text style={{ fontSize: 14, color: '#333', fontWeight: '700' }}>
                     {isNationalScope ? '成立国家战略投资基金' : '成立城市投资集团'}

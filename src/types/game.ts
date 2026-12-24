@@ -1160,6 +1160,18 @@ export interface InvestmentRecord {
   effectType: EffectType;
   effectValue: number;  // 到期时提升城市指数点数
   status: 'running' | 'done';
+  profit?: number;      // 累计已计提收益（万元）
+}
+
+/** 资金流水台账条目：贷款/还本付息/投资拨付/投资收益对账 */
+export interface FundLedgerEntry {
+  id: string;
+  day: number;
+  type: 'loan' | 'repay' | 'invest' | 'profit';
+  title: string;
+  amount: number;       // 正=入账，负=支出（万元）
+  balanceAfter: number; // 记账后的权威资金余额
+  createdAt?: string;
 }
 
 export interface CityFinance {
@@ -1171,6 +1183,7 @@ export interface CityFinance {
   loans: LoanRecord[];
   investments: InvestmentRecord[];
   investGroupEstDay: number | null;
+  ledger: FundLedgerEntry[];
   createdAt: string;
   updatedAt: string;
 }
