@@ -402,9 +402,21 @@ export default function FinancePage() {
                       <View style={{ width: 4, height: 22, backgroundColor: row.amount >= 0 ? C.success : C.primary, marginRight: 8 }} />
                       <View style={{ flex: 1 }}>
                         <Text style={{ fontSize: F.base, color: C.text, fontWeight: F.medium }}>{row.title}</Text>
-                        <Text style={{ fontSize: F.xs, color: C.textMuted, marginTop: 2 }}>
-                        第 {row.day} 天 · 记账后余额 {row.balanceAfter.toLocaleString()} 万
-                      </Text>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
+                          <View style={{
+                            borderWidth: 1,
+                            borderColor: row.category === 'current' ? C.navy : C.gold,
+                            backgroundColor: row.category === 'current' ? C.navyPale : C.goldLight,
+                            paddingHorizontal: 4, paddingVertical: 0,
+                          }}>
+                            <Text style={{ fontSize: F.xs, color: row.category === 'current' ? C.navy : '#9B6B2E', fontWeight: F.bold }}>
+                              {row.category === 'current' ? '经常' : '专项'}
+                            </Text>
+                          </View>
+                          <Text style={{ fontSize: F.xs, color: C.textMuted }}>
+                            第 {row.day} 天 · 记账后余额 {row.balanceAfter.toLocaleString()} 万
+                          </Text>
+                        </View>
                       </View>
                       <Text style={{ fontSize: F.base, fontWeight: F.bold, color: row.amount >= 0 ? C.success : C.primary, fontVariant: ['tabular-nums'] }}>
                         {row.amount >= 0 ? '+' : ''}{row.amount.toFixed(1)} 万

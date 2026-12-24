@@ -1,7 +1,7 @@
 // 游戏状态Context管理
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ExchangeOfficer } from '@/db/gameApi';
-import { addNewCases, archiveCalendarEntry, recordFundChange, autoGrowSecretaryAbility, calcMonthlyTax, checkAndGrantAchievements, checkCorruptionReport, clearAchievementCache, completeBuildProjects, execDeptAutoActions, expireOverdueBossTasks, generateAnnualRankReport, generateExchangeOfficer, generateMonthlyEnterprises, generateMonthlyReports, generatePetitionEvent, getAnnualPromoEligible, getCareerRecords, getChildrenAvgScore, getOrCreateSave, getSubordinatePromotionCount, getSubordinates, getUnreadReports, growPopulation, hasChildMilestoneRewarded, markChildMilestoneRewarded, processFinanceMonth, resolveMeetingTasks, runAnnualSubAssessment, supplementSubordinates, triggerSubVisit, updateSave } from '@/db/gameApi';
+import { addNewCases, archiveCalendarEntry, calibrateLedgerBalance, recordFundChange, autoGrowSecretaryAbility, calcMonthlyTax, checkAndGrantAchievements, checkCorruptionReport, clearAchievementCache, completeBuildProjects, execDeptAutoActions, expireOverdueBossTasks, generateAnnualRankReport, generateExchangeOfficer, generateMonthlyEnterprises, generateMonthlyReports, generatePetitionEvent, getAnnualPromoEligible, getCareerRecords, getChildrenAvgScore, getOrCreateSave, getSubordinatePromotionCount, getSubordinates, getUnreadReports, growPopulation, hasChildMilestoneRewarded, markChildMilestoneRewarded, processFinanceMonth, resolveMeetingTasks, runAnnualSubAssessment, supplementSubordinates, triggerSubVisit, updateSave } from '@/db/gameApi';
 import type { MonthlyReport, PlayerSave } from '@/types/game';
 import { GAME_YEAR_DAYS, gameDaysToDate, getRandomMinistry, RANK_CONFIG } from '@/types/game';
 
@@ -722,17 +722,28 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
 
       const withMonthly = await updateSave(updated.id, monthlyUpdates);
       if (withMonthly) { saveRef.current = withMonthly; setSave(withMonthly); }
-      // 月度收入与部门自动收支统一记账（此时权威余额已落库）
-      const autoDelta = Math.round(((monthlyTax + autoResult.fundBalance) * 10)) / 10;
-      if (Math.abs(autoDelta) >= 0.05) {
+      // 月度收入与部门自动收支分账留痕：税收、部门自动收支属经常性预算，
+      // 与专项施政支出分开对账；balanceAfter 取本次结算后的权威余额。
+      const settledBalance = Math.round((financeResult.fundBalanceAfter + monthlyTax + autoResult.fundBalance) * 10) / 10;
+      const taxRounded = Math.round(monthlyTax * 10) / 10;
+      const autoRounded = Math.round(autoResult.fundBalance * 10) / 10;
+      if (Math.abs(taxRounded) >= 0.05) {
         await recordFundChange(
-          updated.id,
-          newGameDays,
-          autoDelta,
-          `月度结算 · 税收及部门收益${autoDelta >= 0 ? ' +' : ' '}${autoDelta.toFixed(1)} 万`,
-          autoDelta >= 0 ? 'revenue' : 'expense',
+          updated.id, newGameDays, taxRounded,
+          `月度结算 · 企业税收 +${taxRounded.toFixed(1)} 万`,
+          'revenue', 'current',
         );
       }
+      if (Math.abs(autoRounded) >= 0.05) {
+        await recordFundChange(
+          updated.id, newGameDays, autoRounded,
+          `月度结算 · 部门自动收支 ${autoRounded >= 0 ? '+' : ''}${autoRounded.toFixed(1)} 万`,
+          autoRounded >= 0 ? 'revenue' : 'expense',
+          'current',
+        );
+      }
+      // 月末流水余额可能因结算顺序略滞后，统一校准最新一笔流水的记账后余额
+      await calibrateLedgerBalance(updated.id, settledBalance);
       if (withMonthly) void grantAchievements(withMonthly);
       if (inspectEvent) setUpperInspectEvent(inspectEvent);
 

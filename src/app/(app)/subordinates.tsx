@@ -12,11 +12,14 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { ArchiveHeader } from '@/components/ArchiveHeader';
+import { DossierCode, HairlineRule, SealBadge, TickScale } from '@/components/DetailDecor';
 import { StatBar } from '@/components/StatBar';
 import { useGame } from '@/ctx/GameContext';
-import { appointSubordinate, assessSubordinate, autoAssignSubordinates, batchAssessSubordinates, demoteSubordinate, fillDeptStaff, getSubordinatesByRank, getSubResumes, promoteSubordinate, transferSubordinate } from '@/db/gameApi';
+import { appointSubordinate, assessSubordinate, autoAssignSubordinates, batchAssessSubordinates, demoteSubordinate, fillDeptStaff, getSubordinatesByRank, getSubResumes, promoteSubordinate, recordSubAppointment, transferSubordinate } from '@/db/gameApi';
 import type { DeptKey, PlayerSave, Subordinate, SubResume } from '@/types/game';
-import { DEPT_CONFIG, FACTION_COLOR, FACTION_LABEL, getAvatarBgColor, getSubAvatarEmoji, MINISTRY_POOL, SUB_LEVEL_NAMES } from '@/types/game';
+import { C, F, SHADOW } from '@/lib/ds';
+import { DEPT_CONFIG, FACTION_COLOR, FACTION_LABEL, gameDaysToDate, getAvatarBgColor, getSubAvatarEmoji, MINISTRY_POOL, SUB_LEVEL_NAMES } from '@/types/game';
 
 // ── 工作任务池（按部门性质分类） ──────────────────────────────────
 const WORK_TASKS: { label: string; desc: string; meritReward: number; abilityBonus: number; tag: string }[] = [
@@ -404,6 +407,7 @@ export default function SubordinatesScreen() {
       roleLabel = `${cfg.name}科员`;
     }
     await appointSubordinate(sub.id, `${deptKey}_${position}`, roleLabel, deptKey, position);
+    await recordSubAppointment({ ...sub, appointedRole: roleLabel, appointedDept: deptKey }, save.gameDays, 'appoint');
     if (deptKey === 'police' && position === 'head') {
       await updateGameSave({ policeChiefName: sub.name });
     }
@@ -421,6 +425,7 @@ export default function SubordinatesScreen() {
   const handleRemove = async (sub: Subordinate) => {
     if (!save) return;
     await appointSubordinate(sub.id, null, null, null);
+    await recordSubAppointment(sub, save.gameDays, 'remove');
     if (sub.appointedDept === 'police' && sub.deptPosition === 'head') {
       await updateGameSave({ policeChiefName: null });
     }
@@ -895,57 +900,50 @@ export default function SubordinatesScreen() {
         <DeptManagementView save={save} router={router} />
       ) : (
         <>
-          {/* 顶栏 */}
-          <View style={{
-            backgroundColor: '#1D2D44',
-            paddingTop: 52, paddingBottom: 14, paddingHorizontal: 16,
-            borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.10)',
-            shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.16, shadowRadius: 8, elevation: 5,
-          }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 }}>
-              <Pressable onPress={() => router.back()} style={{
-                width: 32, height: 32, borderRadius: 16,
-                backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)',
-                alignItems: 'center', justifyContent: 'center',
-              }}>
-                <Text style={{ color: '#fff', fontSize: 20, lineHeight: 24, marginTop: -1 }}>‹</Text>
-              </Pressable>
-              <View style={{ flex: 1 }}>
-                <Text style={{ color: 'rgba(255,255,255,0.45)', fontSize: 9, letterSpacing: 2, textTransform: 'uppercase' }}>人事管理</Text>
-                <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700', letterSpacing: 0.8 }}>下属管理</Text>
-                <Text style={{ color: 'rgba(255,255,255,0.5)', fontSize: 9, marginTop: 1 }}>{save?.rankName} · {save?.cityName}</Text>
+          <ArchiveHeader
+            eyebrow="PERSONNEL BUREAU"
+            title="下属管理"
+            subtitle={`${save?.rankName ?? ''} · ${save?.cityName} · ${gameDaysToDate(save?.gameDays ?? 0)}`}
+            code={`人档〔${Math.floor(2020 + (save?.gameDays ?? 0) / 360)}〕${String(totalCount).padStart(3, '0')}号`}
+            level="内部"
+            seal="人事任免"
+            watermark="人事"
+            onBack={() => router.back()}
+            right={
+              <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-end' }}>
+                <View style={{ alignItems: 'flex-end' }}>
+                  <Text style={{ color: '#9FB5CC', fontSize: F.xs }}>在职</Text>
+                  <Text style={{ color: '#fff', fontSize: F.md, fontWeight: F.bold, fontVariant: ['tabular-nums'] }}>{totalCount}</Text>
+                </View>
+                <View style={{ alignItems: 'flex-end' }}>
+                  <Text style={{ color: '#9FB5CC', fontSize: F.xs }}>已任命</Text>
+                  <Text style={{ color: '#FFD700', fontSize: F.md, fontWeight: F.bold, fontVariant: ['tabular-nums'] }}>{appointedCount}</Text>
+                </View>
+                <View style={{ alignItems: 'flex-end' }}>
+                  <Text style={{ color: '#9FB5CC', fontSize: F.xs }}>调任</Text>
+                  <Text style={{ color: '#fff', fontSize: F.md, fontWeight: F.bold, fontVariant: ['tabular-nums'] }}>{transferredCount}</Text>
+                </View>
               </View>
-              <View style={{ gap: 3, alignItems: 'flex-end' }}>
-                <Text style={{ color: 'rgba(255,255,255,0.6)', fontSize: 10 }}>在职 <Text style={{ color: '#fff', fontWeight: '700' }}>{totalCount}</Text></Text>
-                <Text style={{ color: 'rgba(255,255,255,0.6)', fontSize: 10 }}>任命 <Text style={{ color: '#FFD700', fontWeight: '700' }}>{appointedCount}</Text></Text>
-              </View>
-            </View>
-            {/* 一键操作行 */}
-            <View style={{ flexDirection: 'row', gap: 8 }}>
-              <Pressable
-                onPress={() => void handleAutoAssign()}
-                disabled={batchLoading}
-                style={{
-                  flex: 1, backgroundColor: 'rgba(255,255,255,0.10)',
-                  borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)',
-                  paddingVertical: 9, alignItems: 'center', borderRadius: 8,
-                }}
-              >
-                <Text style={{ color: '#fff', fontSize: 11, fontWeight: '700' }}>⚡ 一键分配岗位</Text>
-              </Pressable>
-              <Pressable
-                onPress={() => void handleBatchAssess()}
-                disabled={batchLoading}
-                style={{
-                  flex: 1, backgroundColor: '#A62121',
-                  paddingVertical: 9, alignItems: 'center', borderRadius: 8,
-                }}
-              >
-                <Text style={{ color: '#fff', fontSize: 11, fontWeight: '700' }}>📋 一键考评</Text>
-              </Pressable>
-            </View>
-            {batchLoading && <ActivityIndicator size="small" color="#a0b4cc" style={{ marginTop: 8 }} />}
+            }
+          />
+          {/* 一键操作行 */}
+          <View style={{ flexDirection: 'row', gap: 8, backgroundColor: C.card, paddingHorizontal: 14, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: C.border }}>
+            <Pressable
+              onPress={() => void handleAutoAssign()}
+              disabled={batchLoading}
+              style={{ flex: 1, backgroundColor: C.navy, paddingVertical: 9, alignItems: 'center', borderRadius: 4 }}
+            >
+              <Text style={{ color: '#fff', fontSize: F.base, fontWeight: F.bold }}>⚡ 一键分配岗位</Text>
+            </Pressable>
+            <Pressable
+              onPress={() => void handleBatchAssess()}
+              disabled={batchLoading}
+              style={{ flex: 1, backgroundColor: C.primary, paddingVertical: 9, alignItems: 'center', borderRadius: 4 }}
+            >
+              <Text style={{ color: '#fff', fontSize: F.base, fontWeight: F.bold }}>📋 一键考评</Text>
+            </Pressable>
           </View>
+          {batchLoading && <ActivityIndicator size="small" color={C.navyMid} style={{ marginTop: 6 }} />}
 
       {/* Tab */}
       <View style={{
@@ -1003,16 +1001,51 @@ export default function SubordinatesScreen() {
             </View>
           }
           ListHeaderComponent={
-            <View style={{ marginBottom: 10, gap: 6 }}>
-              {save && (
-                <View style={{ backgroundColor: '#EEF4FF', borderWidth: 1, borderColor: '#B8CCF0', padding: 8, marginBottom: 2 }}>
-                  <Text style={{ fontSize: 11, color: '#1D2D44', fontWeight: '600' }}>
-                    📋 当前级别：{save.rankName}（{save.rankLevel}级）· 显示{Math.max(1, save.rankLevel - 3)}-{Math.max(1, save.rankLevel - 1)}级下属
-                  </Text>
-                </View>
-              )}
-              <Text style={{ fontSize: 11, color: '#888', lineHeight: 16 }}>
-                每个部门可任命1名正职、3名副职及若干科员。一键分配按正职→副职→科员顺序自动填充。展开可查看履历、调整职级（共12级）、实施考评或调任。
+            <View style={{ marginBottom: 10, gap: 8 }}>
+              {/* 人事考核总览卡 */}
+              {save && (() => {
+                const roster = subordinates.filter(s => !s.transferredCity);
+                const avgAbility = roster.length ? Math.round(roster.reduce((a, s) => a + s.ability, 0) / roster.length) : 0;
+                const avgLoyalty = roster.length ? Math.round(roster.reduce((a, s) => a + s.loyalty, 0) / roster.length) : 0;
+                const avgIntegrity = roster.length ? Math.round(roster.reduce((a, s) => a + s.integrity, 0) / roster.length) : 0;
+                const pendingAssess = roster.filter(s => (save.gameDays - s.lastAssessedDay) >= 90).length;
+                const appointedRatio = roster.length ? Math.round((appointedCount / roster.length) * 100) : 0;
+                return (
+                  <View style={{ backgroundColor: C.card, borderWidth: 1, borderColor: C.border, padding: 12, ...SHADOW.xs }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                        <View style={{ width: 3, height: 12, backgroundColor: C.gold }} />
+                        <Text style={{ fontSize: F.base, color: C.navy, fontWeight: F.bold, letterSpacing: 1 }}>干部队伍考核总览</Text>
+                      </View>
+                      <SealBadge label={pendingAssess > 0 ? `${pendingAssess} 人待考评` : '考评齐备'} tone={pendingAssess > 0 ? 'gold' : 'success'} />
+                    </View>
+                    <DossierCode code={`人考〔${save.rankLevel}级〕· 辖 ${save.rankName}直属干部`} level="内部" />
+                    <View style={{ flexDirection: 'row', gap: 6, marginTop: 8 }}>
+                      {[
+                        { label: '平均能力', value: avgAbility, color: C.navy },
+                        { label: '平均忠诚', value: avgLoyalty, color: C.primary },
+                        { label: '平均廉洁', value: avgIntegrity, color: C.success },
+                      ].map(m => (
+                        <View key={m.label} style={{ flex: 1, backgroundColor: C.cardMuted, borderWidth: 1, borderColor: C.border, padding: 7 }}>
+                          <Text style={{ fontSize: F.xs, color: C.textMuted }}>{m.label}</Text>
+                          <Text style={{ fontSize: F.lg, color: m.color, fontWeight: F.bold, fontVariant: ['tabular-nums'], marginTop: 1 }}>{m.value}</Text>
+                          <TickScale value={m.value} color={m.color} ticks={6} />
+                        </View>
+                      ))}
+                    </View>
+                    <HairlineRule />
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 }}>
+                      <Text style={{ fontSize: F.sm, color: C.textSub }}>岗位配备率</Text>
+                      <Text style={{ fontSize: F.sm, color: C.navy, fontWeight: F.bold, fontVariant: ['tabular-nums'] }}>{appointedCount}/{roster.length} · {appointedRatio}%</Text>
+                    </View>
+                    <View style={{ height: 6, backgroundColor: C.bgDeep, borderWidth: 1, borderColor: C.border }}>
+                      <View style={{ width: `${appointedRatio}%`, height: '100%', backgroundColor: C.navy }} />
+                    </View>
+                  </View>
+                );
+              })()}
+              <Text style={{ fontSize: F.sm, color: C.textMuted, lineHeight: 16 }}>
+                每个部门可任命1名正职、3名副职及若干科员，任免自动入个人履历。一键分配按正职→副职→科员顺序自动填充。展开可查看履历、调整职级（共12级）、实施考评或调任。
               </Text>
             </View>
           }
@@ -1055,13 +1088,16 @@ export default function SubordinatesScreen() {
       {resumeModal && (
         <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' }}>
           <View style={{ backgroundColor: '#fff', maxHeight: '65%' }}>
-            <View style={{ backgroundColor: '#1D2D44', padding: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <View style={{ backgroundColor: C.navy, padding: 14, borderBottomWidth: 2, borderBottomColor: C.gold, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
               <View>
-                <Text style={{ color: '#a0b4cc', fontSize: 10, letterSpacing: 1 }}>个人档案</Text>
-                <Text style={{ color: '#fff', fontSize: 14, fontWeight: '700' }}>{resumeModal.sub.name} 履历</Text>
+                <Text style={{ color: '#A8BDD6', fontSize: F.xs, letterSpacing: 1.6 }}>PERSONNEL DOSSIER · 个人档案</Text>
+                <Text style={{ color: '#fff', fontSize: F.lg, fontWeight: F.bold, letterSpacing: 0.8, marginTop: 2 }}>{resumeModal.sub.name} 履历</Text>
+                <View style={{ marginTop: 6 }}>
+                  <DossierCode code={`履档〔第${save?.gameDays ?? 0}天〕`} level="内部" dark />
+                </View>
               </View>
-              <Pressable onPress={() => setResumeModal(null)}>
-                <Text style={{ color: '#a0b4cc', fontSize: 22 }}>×</Text>
+              <Pressable onPress={() => setResumeModal(null)} hitSlop={8}>
+                <Text style={{ color: '#A8BDD6', fontSize: 22 }}>×</Text>
               </Pressable>
             </View>
             <View style={{ flexDirection: 'row', gap: 10, padding: 14, backgroundColor: '#F4F4F0', borderBottomWidth: 1, borderBottomColor: '#E0E0E0' }}>

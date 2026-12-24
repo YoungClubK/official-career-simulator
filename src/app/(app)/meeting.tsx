@@ -4,8 +4,11 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { ArchiveHeader } from '@/components/ArchiveHeader';
+import { DossierCode, HairlineRule, SealBadge, TickScale } from '@/components/DetailDecor';
 import { useGame } from '@/ctx/GameContext';
-import { createMeeting, getLeadershipBand, getMeetingByMonth, getRecentMeetings, getSubordinates } from '@/db/gameApi';
+import { C, F } from '@/lib/ds';
+import { archiveCalendarEntry, createMeeting, getLeadershipBand, getMeetingByMonth, getRecentMeetings, getSubordinates } from '@/db/gameApi';
 import type { DeptKey, KpiType, LeadershipMember, MeetingTask, MonthlyMeeting, Subordinate } from '@/types/game';
 import { DEPT_CONFIG, gameDaysToDate, getDeptNameByRank, KPI_LABELS } from '@/types/game';
 
@@ -316,8 +319,16 @@ export default function MeetingPage() {
     });
     const result = await createMeeting(save.id, save.userId, monthKey, save.gameDays, tasks);
     setSubmitting(false);
-    if (result) { setCurrentMeeting(result); setIsHolding(false); setMsg(''); }
-    else { setMsg('发起失败，请重试'); }
+    if (result) {
+      setCurrentMeeting(result); setIsHolding(false); setMsg('');
+      const passedAgendas = tempAgendas.filter(a => a.passed === true).length;
+      void archiveCalendarEntry('career_records', {
+        save_id: save.id, user_id: save.userId,
+        title: `${meetingTitle}纪要 · 第${monthKey + 1}月`,
+        description: `审议议题 ${tempAgendas.length} 项（通过 ${passedAgendas} 项）· 分派KPI任务 ${tasks.length} 项 · 参会 ${totalAttendeeCount} 人`,
+        game_day: save.gameDays,
+      });
+    } else { setMsg('发起失败，请重试'); }
   };
 
   if (!save) return null;
@@ -330,23 +341,22 @@ export default function MeetingPage() {
 
   return (
     <View style={{ flex: 1, backgroundColor: '#F4F4F0' }}>
-      <View style={{ backgroundColor: isNational ? '#2C1A5E' : '#1D2D44', paddingTop: 52, paddingBottom: 14, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center' }}>
-        <Pressable onPress={() => router.back()} style={{ marginRight: 12 }}>
-          <Text style={{ color: '#ccc', fontSize: 22 }}>‹</Text>
-        </Pressable>
-        <View style={{ flex: 1 }}>
-          <Text style={{ color: '#a0b4cc', fontSize: 10, letterSpacing: 1 }}>{save?.rankName} · {save?.cityName}</Text>
-          <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700', letterSpacing: 1 }}>{meetingTitle}</Text>
-          {histRate !== null && (
-            <Text style={{ color: '#a0b4cc', fontSize: 10, marginTop: 2 }}>
-              历史任务完成率 {histRate}%（{doneHistTasks}/{totalHistTasks}）
-            </Text>
-          )}
-        </View>
-        <View style={{ backgroundColor: 'rgba(255,255,255,0.12)', paddingHorizontal: 10, paddingVertical: 4 }}>
-          <Text style={{ color: '#fff', fontSize: 10 }}>参会 {totalAttendeeCount}人</Text>
-        </View>
-      </View>
+      <ArchiveHeader
+        eyebrow="EXECUTIVE MEETING"
+        title={meetingTitle}
+        subtitle={`${save.rankName} · ${save.cityName} · ${gameDaysToDate(save.gameDays)}`}
+        code={`会档〔${String(Math.floor(save.gameDays / 30) + 1).padStart(2, '0')}〕${String(totalAttendeeCount).padStart(3, '0')}号`}
+        level={isNational ? '机要' : '内部'}
+        seal={isNational ? '常委议事' : '例会纪要'}
+        watermark="议事"
+        onBack={() => router.back()}
+        right={histRate !== null ? (
+          <View style={{ alignItems: 'flex-end' }}>
+            <Text style={{ color: '#9FB5CC', fontSize: F.xs }}>历史任务完成率</Text>
+            <Text style={{ color: '#FFD700', fontSize: F.md, fontWeight: F.bold, fontVariant: ['tabular-nums'] }}>{histRate}%</Text>
+          </View>
+        ) : undefined}
+      />
 
       {loading ? (
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
@@ -359,6 +369,39 @@ export default function MeetingPage() {
         </View>
       ) : (
         <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ padding: 16, gap: 14 }}>
+
+          {/* ── 会议纪律与决议摘要 ── */}
+          <View style={{ backgroundColor: C.card, borderWidth: 1, borderColor: C.border, padding: 14 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <View style={{ width: 3, height: 12, backgroundColor: C.gold }} />
+                <Text style={{ fontSize: F.base, color: C.navy, fontWeight: F.bold, letterSpacing: 1 }}>会议纪律与决议摘要</Text>
+              </View>
+              <SealBadge label={currentMeeting ? '纪要已归档' : '待召开'} tone={currentMeeting ? 'success' : 'gold'} />
+            </View>
+            <DossierCode code={`纪〔${monthKey + 1}月〕· ${isNational ? '中央/国务院议事规则' : '地方政府例会规则'}`} level={isNational ? '机要' : '内部'} />
+            <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
+              <View style={{ flex: 1, backgroundColor: C.navyPale, padding: 8 }}>
+                <Text style={{ fontSize: F.xs, color: C.textMuted }}>本月议题</Text>
+                <Text style={{ fontSize: F.lg, color: C.navy, fontWeight: F.bold, fontVariant: ['tabular-nums'] }}>{tempAgendas.length} 项</Text>
+              </View>
+              <View style={{ flex: 1, backgroundColor: C.successBg, padding: 8 }}>
+                <Text style={{ fontSize: F.xs, color: C.textMuted }}>决议通过</Text>
+                <Text style={{ fontSize: F.lg, color: C.success, fontWeight: F.bold, fontVariant: ['tabular-nums'] }}>{tempAgendas.filter(a => a.passed === true).length} 项</Text>
+              </View>
+              <View style={{ flex: 1, backgroundColor: C.primaryBg, padding: 8 }}>
+                <Text style={{ fontSize: F.xs, color: C.textMuted }}>任务指标</Text>
+                <Text style={{ fontSize: F.lg, color: C.primary, fontWeight: F.bold, fontVariant: ['tabular-nums'] }}>{currentMeeting?.tasks.length ?? Object.keys(assignments).length} 项</Text>
+              </View>
+            </View>
+            <HairlineRule />
+            <Text style={{ fontSize: F.sm, color: C.textSub, lineHeight: 16 }}>
+              议事流程：先审议职能部门提报的临时议题并形成表决决议，再向参会人员分派月度KPI指标；会议结束后自动归档至政务日历「履历」时间轴，30天后统一结算。
+            </Text>
+            <View style={{ marginTop: 6 }}>
+              <TickScale value={histRate ?? 0} color={C.navy} ticks={10} />
+            </View>
+          </View>
 
           {/* ── 参会人员名单 ── */}
           <View style={{ backgroundColor: '#fff', borderWidth: 1, borderColor: isNational ? '#4a2c8a' : '#D1D1CF', padding: 14 }}>

@@ -26,7 +26,10 @@ const LEDGER_FILTERS = [
   { key: 'all', label: '全部' },
   { key: 'in', label: '收入' },
   { key: 'out', label: '支出' },
+  { key: 'current', label: '经常性' },
+  { key: 'capital', label: '专项' },
 ] as const;
+type LedgerFilter = typeof LEDGER_FILTERS[number]['key'];
 
 function Row({ label, value, sub, color, bold }: {
   label: string; value: string; sub?: string; color?: string; bold?: boolean;
@@ -65,7 +68,7 @@ export default function FiscalScreen() {
   const [tab, setTab] = useState<Tab>('overview');
   const [fs, setFs] = useState<FiscalSummary | null>(null);
   const [ledger, setLedger] = useState<import('@/types/game').FundLedgerEntry[]>([]);
-  const [ledgerFilter, setLedgerFilter] = useState<'all' | 'in' | 'out'>('all');
+  const [ledgerFilter, setLedgerFilter] = useState<LedgerFilter>('all');
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
@@ -95,17 +98,35 @@ export default function FiscalScreen() {
   // 计算各部门月度行政经费（人均3万）
   const DEPT_KEYS = Object.keys(DEPT_CONFIG) as DeptKey[];
 
-  // 月度收支对账：按当前游戏月份汇总真实流水，与预算（企业税收 - 月供 - 行政经费）对比
+  // 月度收支对账：经常性预算（税收+部门自动收支 / 月供+行政经费）与专项资本支出分账呈报
   const currentMonth = Math.floor((save?.gameDays ?? 0) / 30);
   const monthLedger = ledger.filter(row => Math.floor(row.day / 30) === currentMonth);
-  const monthIn = monthLedger.filter(r => r.amount > 0).reduce((s, r) => s + r.amount, 0);
-  const monthOut = monthLedger.filter(r => r.amount < 0).reduce((s, r) => s - r.amount, 0);
+  const isCurrent = (r: import('@/types/game').FundLedgerEntry) => r.category === 'current';
+  const monthCurrentIn = monthLedger.filter(r => isCurrent(r) && r.amount > 0).reduce((s, r) => s + r.amount, 0);
+  const monthCurrentOut = monthLedger.filter(r => isCurrent(r) && r.amount < 0).reduce((s, r) => s - r.amount, 0);
+  const monthCapitalIn = monthLedger.filter(r => !isCurrent(r) && r.amount > 0).reduce((s, r) => s + r.amount, 0);
+  const monthCapitalOut = monthLedger.filter(r => !isCurrent(r) && r.amount < 0).reduce((s, r) => s - r.amount, 0);
   const budgetIn = fs?.monthlyTaxIncome ?? 0;
   const budgetOut = (fs?.monthlyLoanRepayment ?? 0) + (fs?.monthlyAdminExpense ?? 0);
-  const inDeviation = budgetIn > 0 ? Math.round(((monthIn - budgetIn) / budgetIn) * 100) : 0;
-  const outDeviation = budgetOut > 0 ? Math.round(((monthOut - budgetOut) / budgetOut) * 100) : 0;
+  const inDeviation = budgetIn > 0 ? Math.round(((monthCurrentIn - budgetIn) / budgetIn) * 100) : 0;
+  const outDeviation = budgetOut > 0 ? Math.round(((monthCurrentOut - budgetOut) / budgetOut) * 100) : 0;
   const reconcileOk = Math.abs(inDeviation) <= 25 && Math.abs(outDeviation) <= 25;
-  const filteredLedger = ledger.filter(r => ledgerFilter === 'all' || (ledgerFilter === 'in' ? r.amount > 0 : r.amount < 0));
+  // 近 6 个月经常性预算执行趋势（按月汇总，供偏差走势对照）
+  const trendMonths = Array.from({ length: 6 }, (_, i) => currentMonth - 5 + i)
+    .filter(m => m >= 0)
+    .map(m => {
+      const rows = ledger.filter(r => Math.floor(r.day / 30) === m && isCurrent(r));
+      const inc = rows.filter(r => r.amount > 0).reduce((s, r) => s + r.amount, 0);
+      const out = rows.filter(r => r.amount < 0).reduce((s, r) => s - r.amount, 0);
+      return { month: m + 1, inc, out, net: Math.round((inc - out) * 10) / 10, hasData: rows.length > 0 };
+    });
+  const filteredLedger = ledger.filter(r =>
+    ledgerFilter === 'all' ? true
+      : ledgerFilter === 'in' ? r.amount > 0
+      : ledgerFilter === 'out' ? r.amount < 0
+      : ledgerFilter === 'current' ? isCurrent(r)
+      : !isCurrent(r),
+  );
   const ledgerInTotal = ledger.filter(r => r.amount > 0).reduce((s, r) => s + r.amount, 0);
   const ledgerOutTotal = ledger.filter(r => r.amount < 0).reduce((s, r) => s - r.amount, 0);
 
@@ -550,34 +571,83 @@ export default function FiscalScreen() {
               {tab === 'ledger' && (
                 <>
                   <SectionCard title="月度收支对账" code={`对账期 · 第${currentMonth + 1}月`}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 6 }}>
+                      <DossierCode code="经常性预算口径" level="公开" />
+                      <SealBadge label={reconcileOk ? '对账相符' : '待核专项'} tone={reconcileOk ? 'success' : 'gold'} />
+                    </View>
                     <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
                       <View style={{ flex: 1, backgroundColor: '#F0FFF4', borderWidth: 1, borderColor: '#CDE8D3', padding: 10 }}>
-                        <Text style={{ fontSize: F.xs, color: '#2A7A3B' }}>本月实际收入</Text>
-                        <Text style={{ fontSize: 16, color: '#2A7A3B', fontWeight: F.bold, marginTop: 2, fontVariant: ['tabular-nums'] }}>+{monthIn.toFixed(1)} 万</Text>
+                        <Text style={{ fontSize: F.xs, color: '#2A7A3B' }}>本月经常收入</Text>
+                        <Text style={{ fontSize: 16, color: '#2A7A3B', fontWeight: F.bold, marginTop: 2, fontVariant: ['tabular-nums'] }}>+{monthCurrentIn.toFixed(1)} 万</Text>
                         <Text style={{ fontSize: F.xs, color: C.textMuted, marginTop: 2 }}>预算 {budgetIn.toFixed(0)} 万 · 偏差 {inDeviation >= 0 ? '+' : ''}{inDeviation}%</Text>
                       </View>
                       <View style={{ flex: 1, backgroundColor: '#FFF5F5', borderWidth: 1, borderColor: '#FFD6D6', padding: 10 }}>
-                        <Text style={{ fontSize: F.xs, color: '#A62121' }}>本月实际支出</Text>
-                        <Text style={{ fontSize: 16, color: '#A62121', fontWeight: F.bold, marginTop: 2, fontVariant: ['tabular-nums'] }}>-{monthOut.toFixed(1)} 万</Text>
+                        <Text style={{ fontSize: F.xs, color: '#A62121' }}>本月经常支出</Text>
+                        <Text style={{ fontSize: 16, color: '#A62121', fontWeight: F.bold, marginTop: 2, fontVariant: ['tabular-nums'] }}>-{monthCurrentOut.toFixed(1)} 万</Text>
                         <Text style={{ fontSize: F.xs, color: C.textMuted, marginTop: 2 }}>预算 {budgetOut.toFixed(0)} 万 · 偏差 {outDeviation >= 0 ? '+' : ''}{outDeviation}%</Text>
                       </View>
                     </View>
+                    <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
+                      <View style={{ flex: 1, backgroundColor: C.cardMuted, borderWidth: 1, borderColor: C.border, padding: 8 }}>
+                        <Text style={{ fontSize: F.xs, color: C.textMuted }}>专项资本入账</Text>
+                        <Text style={{ fontSize: F.md, color: C.success, fontWeight: F.bold, marginTop: 1, fontVariant: ['tabular-nums'] }}>+{monthCapitalIn.toFixed(1)} 万</Text>
+                      </View>
+                      <View style={{ flex: 1, backgroundColor: C.cardMuted, borderWidth: 1, borderColor: C.border, padding: 8 }}>
+                        <Text style={{ fontSize: F.xs, color: C.textMuted }}>专项资本支出</Text>
+                        <Text style={{ fontSize: F.md, color: C.primary, fontWeight: F.bold, marginTop: 1, fontVariant: ['tabular-nums'] }}>-{monthCapitalOut.toFixed(1)} 万</Text>
+                      </View>
+                    </View>
                     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10 }}>
-                      <View>
+                      <View style={{ flex: 1 }}>
                         <Text style={{ fontSize: F.sm, color: C.textMuted }}>预算执行偏差预警</Text>
                         <Text style={{ fontSize: F.base, color: C.textSub, marginTop: 2 }}>
                           {Math.abs(inDeviation) > 25 || Math.abs(outDeviation) > 25
-                            ? '⚠️ 收支偏离预算较大，请核查专项收支'
-                            : '✓ 收支与月度预算基本吻合'}
+                            ? '⚠️ 经常性收支偏离预算较大，请核查部门自动收支'
+                            : '✓ 经常性收支与月度预算基本吻合'}
                         </Text>
                       </View>
-                      <SealBadge label={reconcileOk ? '对账相符' : '待核专项'} tone={reconcileOk ? 'success' : 'gold'} />
+                      <View style={{ backgroundColor: C.goldLight, borderWidth: 1, borderColor: C.gold, paddingHorizontal: 6, paddingVertical: 2 }}>
+                        <Text style={{ fontSize: F.xs, color: '#9B6B2E', fontWeight: F.bold }}>专项单列</Text>
+                      </View>
                     </View>
                     <HairlineRule />
                     <TickScale value={Math.max(0, 100 - Math.max(Math.abs(inDeviation), Math.abs(outDeviation)))} color={C.navy} ticks={12} />
                     <Text style={{ fontSize: F.xs, color: C.textMuted, marginTop: 4 }}>
-                      预算吻合度 · 实际 {monthLedger.length} 笔流水 / 累计 {ledger.length} 笔留痕
+                      预算吻合度 · 本月 {monthLedger.length} 笔 / 累计 {ledger.length} 笔留痕
                     </Text>
+                    {/* 近 6 个月经常性收支趋势 */}
+                    <View style={{ marginTop: 10, borderTopWidth: 1, borderTopColor: C.divider, paddingTop: 8 }}>
+                      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 }}>
+                        <Text style={{ fontSize: F.sm, color: C.navy, fontWeight: F.bold, letterSpacing: 1 }}>近 6 月经常性收支走势</Text>
+                        <Text style={{ fontSize: F.xs, color: C.textMuted }}>单位：万元</Text>
+                      </View>
+                      <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', height: 54, gap: 4 }}>
+                        {trendMonths.map(t => {
+                          const maxVal = Math.max(1, ...trendMonths.map(x => Math.max(x.inc, x.out)));
+                          const inH = t.hasData && t.inc > 0 ? Math.max(4, Math.round((t.inc / maxVal) * 42)) : 0;
+                          const outH = t.hasData && t.out > 0 ? Math.max(4, Math.round((t.out / maxVal) * 42)) : 0;
+                          return (
+                            <View key={t.month} style={{ flex: 1, alignItems: 'center', gap: 2 }}>
+                              <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 2, height: 44, borderBottomWidth: 1, borderBottomColor: C.border }}>
+                                {inH > 0 ? <View style={{ width: 8, height: inH, backgroundColor: C.success }} /> : <View style={{ width: 8, height: 1, backgroundColor: C.divider }} />}
+                                {outH > 0 ? <View style={{ width: 8, height: outH, backgroundColor: C.primary }} /> : <View style={{ width: 8, height: 1, backgroundColor: C.divider }} />}
+                              </View>
+                              <Text style={{ fontSize: F.xs, color: C.textMuted }}>{t.month}月</Text>
+                            </View>
+                          );
+                        })}
+                      </View>
+                      <View style={{ flexDirection: 'row', gap: 12, marginTop: 4 }}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                          <View style={{ width: 7, height: 7, backgroundColor: C.success }} />
+                          <Text style={{ fontSize: F.xs, color: C.textMuted }}>经常收入</Text>
+                        </View>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                          <View style={{ width: 7, height: 7, backgroundColor: C.primary }} />
+                          <Text style={{ fontSize: F.xs, color: C.textMuted }}>经常支出</Text>
+                        </View>
+                      </View>
+                    </View>
                   </SectionCard>
 
                   <SectionCard title="全量资金流水台账" code="财流〔台账〕">
@@ -613,9 +683,21 @@ export default function FiscalScreen() {
                           <View style={{ width: 4, height: 26, backgroundColor: row.amount >= 0 ? C.success : C.primary, marginRight: 9 }} />
                           <View style={{ flex: 1 }}>
                             <Text style={{ fontSize: F.base, color: C.text, fontWeight: F.medium }}>{row.title}</Text>
-                            <Text style={{ fontSize: F.xs, color: C.textMuted, marginTop: 2 }}>
-                              第 {row.day} 天 · 记账后余额 {row.balanceAfter.toLocaleString('zh-CN', { maximumFractionDigits: 1 })} 万
-                            </Text>
+                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
+                              <View style={{
+                                borderWidth: 1,
+                                borderColor: row.category === 'current' ? C.navy : C.gold,
+                                paddingHorizontal: 4, paddingVertical: 0,
+                                backgroundColor: row.category === 'current' ? C.navyPale : C.goldLight,
+                              }}>
+                                <Text style={{ fontSize: F.xs, color: row.category === 'current' ? C.navy : '#9B6B2E', fontWeight: F.bold }}>
+                                  {row.category === 'current' ? '经常' : '专项'}
+                                </Text>
+                              </View>
+                              <Text style={{ fontSize: F.xs, color: C.textMuted }}>
+                                第 {row.day} 天 · 记账后余额 {row.balanceAfter.toLocaleString('zh-CN', { maximumFractionDigits: 1 })} 万
+                              </Text>
+                            </View>
                           </View>
                           <Text style={{ fontSize: F.base, fontWeight: F.bold, color: row.amount >= 0 ? C.success : C.primary, fontVariant: ['tabular-nums'] }}>
                             {row.amount >= 0 ? '+' : ''}{row.amount.toFixed(1)} 万

@@ -74,7 +74,7 @@
     "name": "月度结算收入写入资金流水",
     "pass": true,
     "detail": {
-      "fund": 481.4,
+      "fund": 481.3,
       "ledger": 3
     }
   },

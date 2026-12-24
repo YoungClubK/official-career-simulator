@@ -1,0 +1,123 @@
+[
+  {
+    "name": "下属管理档案页眉与考核总览",
+    "pass": true
+  },
+  {
+    "name": "下属管理无横向溢出",
+    "pass": true
+  },
+  {
+    "name": "存在可任命下属",
+    "pass": true,
+    "detail": {
+      "count": 26
+    }
+  },
+  {
+    "name": "下属工作分配与政绩生效",
+    "pass": true,
+    "detail": {
+      "subs": 26,
+      "merit": 500
+    }
+  },
+  {
+    "name": "月度工作会议档案页眉与决议摘要",
+    "pass": true
+  },
+  {
+    "name": "月度工作会议无横向溢出",
+    "pass": true
+  },
+  {
+    "name": "临时议题可真实表决",
+    "pass": true,
+    "detail": {
+      "ok": true,
+      "tag": "DIV",
+      "text": "✅ 举手赞成"
+    }
+  },
+  {
+    "name": "会议召开并归档纪要",
+    "pass": true,
+    "detail": {
+      "meetings": 1,
+      "tasks": 24
+    }
+  },
+  {
+    "name": "会议纪要写入政务日历履历",
+    "pass": true,
+    "detail": {
+      "career": 1
+    }
+  },
+  {
+    "name": "财政分类对账与趋势",
+    "pass": true
+  },
+  {
+    "name": "财政经常性/专项筛选按钮",
+    "pass": true
+  },
+  {
+    "name": "按专项筛选生效",
+    "pass": true,
+    "detail": {}
+  },
+  {
+    "name": "按经常性筛选生效",
+    "pass": true
+  },
+  {
+    "name": "财政总览无横向溢出",
+    "pass": true
+  },
+  {
+    "name": "施政支出归入专项分类",
+    "pass": true,
+    "detail": {
+      "ledger": 2
+    }
+  },
+  {
+    "name": "月度结算归入经常性分类",
+    "pass": true,
+    "detail": {
+      "titles": [
+        "current:月度结算 · 部门自动收支 +21.4 万",
+        "capital:民生支出 · 发放居民补贴"
+      ]
+    }
+  },
+  {
+    "name": "月末最新流水余额与权威余额一致",
+    "pass": true,
+    "detail": {
+      "last": 491.4,
+      "fund": 491.4,
+      "title": "月度结算 · 部门自动收支 +21.4 万"
+    }
+  },
+  {
+    "name": "台账笔数与分类完整",
+    "pass": true,
+    "detail": {
+      "count": 2,
+      "categories": [
+        "current",
+        "capital"
+      ]
+    }
+  },
+  {
+    "name": "运行时错误=0",
+    "pass": true,
+    "detail": {
+      "exceptions": [],
+      "consoleErrors": []
+    }
+  }
+]
