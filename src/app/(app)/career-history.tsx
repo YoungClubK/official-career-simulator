@@ -1,9 +1,9 @@
 // 仕途履历页面 — 记录玩家从科员到当前职级的完整仕途路径
 
 import { useFocusEffect, useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Text, View } from 'react-native';
+import { ArchiveHeader } from '@/components/ArchiveHeader';
 import { useGame } from '@/ctx/GameContext';
 import { getCareerRecords } from '@/db/gameApi';
 import type { CareerRecord } from '@/types/game';
@@ -519,30 +519,16 @@ export default function CareerHistoryScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: '#F4F4F0' }}>
-      <StatusBar style="light" backgroundColor="#1D2D44" />
-
-      {/* 顶栏 */}
-      <View style={{
-        backgroundColor: '#1D2D44',
-        paddingTop: 52,
-        paddingBottom: 14,
-        paddingHorizontal: 16,
-        flexDirection: 'row',
-        alignItems: 'flex-end',
-        gap: 12,
-      }}>
-        <Pressable onPress={() => router.back()} style={{ padding: 4 }}>
-          <Text style={{ color: '#ccc', fontSize: 24 }}>‹</Text>
-        </Pressable>
-        <View style={{ flex: 1 }}>
-          <Text style={{ color: '#a0b4cc', fontSize: 9, letterSpacing: 3 }}>CAREER · RECORD</Text>
-          <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700', letterSpacing: 1 }}>仕途履历</Text>
-        </View>
-        <View style={{ alignItems: 'flex-end' }}>
-          <Text style={{ color: '#a0b4cc', fontSize: 10 }}>{save?.rankName}</Text>
-          <Text style={{ color: '#fff', fontSize: 11, fontWeight: '600' }}>{save?.cityName}</Text>
-        </View>
-      </View>
+      <ArchiveHeader
+        eyebrow="CAREER · RECORD"
+        title="仕途履历"
+        subtitle={`${save?.rankName ?? ''} · ${save?.cityName ?? ''} · ${records.length} 段任职记录`}
+        code={`履档〔${Math.floor(2020 + (save?.gameDays ?? 0) / 360)}〕${String(records.length).padStart(3, '0')}号`}
+        level="机要"
+        seal="干部履历"
+        watermark="履历"
+        onBack={() => router.back()}
+      />
 
       <FlatList
         data={timeline}

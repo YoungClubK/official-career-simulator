@@ -4,7 +4,7 @@
     "pass": true,
     "detail": {
       "neg": null,
-      "sample": "临期任务\n2 项待办\n治安整治行动\n剩 270 天\n政绩考核达标\n剩 270 天\n"
+      "sample": "临期任务\n4 项待办\n提升GDP指数\n剩 150 天\n改善民生满意度\n剩 150 天\n治安整治行动\n剩 510 天\n"
     }
   },
   {
@@ -22,8 +22,8 @@
     "name": "真实月度治理历史采样",
     "pass": true,
     "detail": {
-      "points": 8,
-      "lastDay": 330
+      "points": 6,
+      "lastDay": 150
     }
   },
   {
@@ -33,10 +33,7 @@
       "keys": [
         "livelihood_good",
         "gdp_good",
-        "livelihood_star",
-        "excellent_grade",
-        "rich_treasury",
-        "merit_1000"
+        "livelihood_star"
       ]
     }
   },
@@ -52,8 +49,8 @@
     "name": "仅看已解锁筛选",
     "pass": true,
     "detail": {
-      "shown": "6",
-      "unlockedN": "6"
+      "shown": "3",
+      "unlockedN": "3"
     }
   },
   {
@@ -62,7 +59,7 @@
     "detail": {
       "sw": 500,
       "iw": 500,
-      "len": 358
+      "len": 584
     }
   },
   {
@@ -71,7 +68,7 @@
     "detail": {
       "sw": 500,
       "iw": 500,
-      "len": 2453
+      "len": 2214
     }
   },
   {
@@ -80,7 +77,7 @@
     "detail": {
       "sw": 500,
       "iw": 500,
-      "len": 986
+      "len": 987
     }
   },
   {
@@ -89,7 +86,7 @@
     "detail": {
       "sw": 500,
       "iw": 500,
-      "len": 3035
+      "len": 3357
     }
   },
   {
@@ -98,7 +95,7 @@
     "detail": {
       "sw": 500,
       "iw": 500,
-      "len": 1201
+      "len": 1200
     }
   },
   {
