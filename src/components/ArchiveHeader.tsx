@@ -56,12 +56,20 @@ export const ArchiveHeader = React.memo(function ArchiveHeader({
         </View>
       )}
       {seal && right && <View style={{ marginTop: 8 }}>{right}</View>}
-      {/* 底部微刻度装饰 */}
+      {/* 底部微刻度装饰 + 骑缝装订点 */}
       <View style={{ flexDirection: 'row', gap: 3, marginTop: 10 }}>
         {Array.from({ length: 24 }).map((_, i) => (
           <View key={i} style={{
             flex: 1, height: i % 6 === 0 ? 3 : 1,
             backgroundColor: alpha(C.gold, i % 6 === 0 ? 0.55 : 0.2),
+          }} />
+        ))}
+      </View>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 5 }}>
+        {Array.from({ length: 6 }).map((_, i) => (
+          <View key={i} style={{
+            width: 4, height: 4, borderRadius: 2,
+            backgroundColor: alpha(C.gold, i % 2 === 0 ? 0.4 : 0.22),
           }} />
         ))}
       </View>

@@ -1,0 +1,92 @@
+[
+  {
+    "name": "城市金融档案页眉与文号",
+    "pass": true
+  },
+  {
+    "name": "城市金融无横向溢出",
+    "pass": true
+  },
+  {
+    "name": "财政总览档案页眉与稳健度",
+    "pass": true
+  },
+  {
+    "name": "财政总览无横向溢出",
+    "pass": true
+  },
+  {
+    "name": "部门详情档案页眉与职能文号",
+    "pass": true
+  },
+  {
+    "name": "部门详情无横向溢出",
+    "pass": true
+  },
+  {
+    "name": "财政在编人数与组织树口径一致",
+    "pass": true,
+    "detail": {
+      "staffSubs": 10,
+      "treeStaff": 10,
+      "fiscalStaff": "10"
+    }
+  },
+  {
+    "name": "贷款入账写入资金流水",
+    "pass": true,
+    "detail": {
+      "ledger": 1,
+      "fund": 1000
+    }
+  },
+  {
+    "name": "提前结清贷款后债务与余额一致",
+    "pass": true,
+    "detail": {
+      "debt": 0,
+      "fund": 500,
+      "ledger": 2
+    }
+  },
+  {
+    "name": "投资拨付后资金与台账一致",
+    "pass": true,
+    "detail": {
+      "inv": 1,
+      "fund": 9800,
+      "ledger": 3
+    }
+  },
+  {
+    "name": "投资到期收益兑现并落账",
+    "pass": true,
+    "detail": {
+      "status": "done",
+      "profit": 2,
+      "fund": 9802,
+      "ledger": 4,
+      "curBalance": 9802
+    }
+  },
+  {
+    "name": "资金概览展示台账与累计收益",
+    "pass": true,
+    "detail": {
+      "hasLedger": true,
+      "hasProfit": true
+    }
+  },
+  {
+    "name": "城市金融页面无横向溢出",
+    "pass": true
+  },
+  {
+    "name": "运行时错误=0",
+    "pass": true,
+    "detail": {
+      "exceptions": [],
+      "consoleErrors": []
+    }
+  }
+]

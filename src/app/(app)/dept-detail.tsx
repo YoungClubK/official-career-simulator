@@ -1,14 +1,16 @@
 // 部门子页面 - 通用模板，支持十四大部门（含信访办+组织部）
 
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ArchiveHeader } from '@/components/ArchiveHeader';
+import { DossierCode } from '@/components/DetailDecor';
 import { StatBar } from '@/components/StatBar';
+import { F } from '@/lib/ds';
 import { useGame } from '@/ctx/GameContext';
 import { batchAssessSubordinates, fillDeptStaff, generateImmediateEnterprises, getBuildProjects, getEnterprises, getPersonnelCandidates, getPetitionEvents, getSubordinates, inspectEnterprise, optimizeBusinessService, processPetitionEvent, promoteSubordinate, regulateEnterprise } from '@/db/gameApi';
 import type { BuildProject, DeptKey, Enterprise, PetitionEvent, Subordinate } from '@/types/game';
-import { DEPT_CONFIG, getDeptNameByRank, getDeptStaffQuota, getSubAvatarEmoji, SUB_LEVEL_NAMES } from '@/types/game';
+import { DEPT_CONFIG, gameDaysToDate, getDeptNameByRank, getDeptStaffQuota, getSubAvatarEmoji, SUB_LEVEL_NAMES } from '@/types/game';
 
 // 每个部门可执行的施政行动
 type PolicyAction = {
@@ -909,21 +911,25 @@ export default function DepartmentScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: '#F4F4F0' }}>
-      <StatusBar style="light" backgroundColor="#1D3B5E" />
-
-      {/* 顶栏 */}
-      <View style={{ backgroundColor: '#1D2D44', paddingTop: 52, paddingBottom: 14, paddingHorizontal: 16 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <Pressable onPress={() => router.back()} style={{ marginRight: 12 }}>
-            <Text style={{ color: '#ccc', fontSize: 22 }}>‹</Text>
-          </Pressable>
-          <Text style={{ fontSize: 24, marginRight: 8 }}>{cfg.icon}</Text>
-          <View>
-            <Text style={{ color: '#a0b4cc', fontSize: 10, letterSpacing: 2 }}>{cfg.fullName}</Text>
-            <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700', letterSpacing: 1 }}>{deptDisplayName}</Text>
+      <ArchiveHeader
+        eyebrow="DEPARTMENT"
+        title={deptDisplayName}
+        subtitle={`${cfg.fullName} · ${save?.cityName ?? ''} · ${gameDaysToDate(save?.gameDays ?? 0)}`}
+        code={`政部〔${Math.floor(2020 + (save?.gameDays ?? 0) / 360)}〕${String(Object.keys(DEPT_CONFIG).indexOf(deptKey) + 1).padStart(2, '0')}号`}
+        level="内部"
+        seal={`${deptStaff.length} 人在编`}
+        watermark="职掌"
+        onBack={() => router.back()}
+        right={
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Text style={{ fontSize: 20 }}>{cfg.icon}</Text>
+            <View style={{ alignItems: 'flex-end' }}>
+              <Text style={{ color: '#9FB5CC', fontSize: F.xs }}>{canAppoint ? '主官可任免' : '协作配合'}</Text>
+              <Text style={{ color: '#F0F4FA', fontSize: 10, fontWeight: '700' }}>{deptChief ? `主官 ${deptChief.name}` : '正职空缺'}</Text>
+            </View>
           </View>
-        </View>
-      </View>
+        }
+      />
 
       {feedback ? (
         <View style={{ backgroundColor: '#e8f5e9', borderBottomWidth: 1, borderBottomColor: '#c8e6c9', padding: 10 }}>
@@ -935,7 +941,10 @@ export default function DepartmentScreen() {
 
         {/* 部门简介 */}
         <View style={{ backgroundColor: '#fff', borderWidth: 1, borderColor: '#D9D9D9', padding: 14 }}>
-          <Text style={{ fontSize: 11, color: '#1D2D44', fontWeight: '700', letterSpacing: 2, marginBottom: 8 }}>部门职能</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+            <Text style={{ fontSize: 11, color: '#1D2D44', fontWeight: '700', letterSpacing: 2 }}>部门职能</Text>
+            <DossierCode code={`${cfg.affectIndex} · 编制 ${staffQuota} 人`} level="内部" />
+          </View>
           <Text style={{ fontSize: 13, color: '#444', lineHeight: 20, marginBottom: 10 }}>{cfg.desc}</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
             {cfg.functions.map((f, i) => (

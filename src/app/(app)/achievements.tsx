@@ -133,17 +133,22 @@ export default function AchievementsPage() {
           </View>
           <TickScale value={completion} color={C.gold} ticks={12} />
           <HairlineRule />
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
             {(['common', 'rare', 'epic', 'legendary'] as AchievementRarity[]).map(r => {
               const total = ACHIEVEMENT_DEFS.filter(d => d.rarity === r).length;
               const got = ACHIEVEMENT_DEFS.filter(d => d.rarity === r && unlocked.has(d.key)).length;
               const meta = RARITY_META[r];
               return (
-                <View key={r} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                  <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: meta.ring }} />
-                  <Text style={{ fontSize: F.xs, color: C.textSub }}>
-                    {meta.label} {got}/{total}
-                  </Text>
+                <View key={r} style={{ flex: 1 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3, marginBottom: 3 }}>
+                    <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: meta.ring }} />
+                    <Text style={{ fontSize: F.xs, color: C.textSub }}>
+                      {meta.label} {got}/{total}
+                    </Text>
+                  </View>
+                  <View style={{ height: 4, backgroundColor: C.bgDeep, borderRadius: 2, overflow: 'hidden' }}>
+                    <View style={{ width: `${total ? (got / total) * 100 : 0}%`, height: '100%', backgroundColor: meta.ring }} />
+                  </View>
                 </View>
               );
             })}
