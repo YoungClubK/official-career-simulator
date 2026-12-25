@@ -1,6 +1,6 @@
 import type { RelativePathString } from 'expo-router';
+import { ArchiveHeader } from '@/components/ArchiveHeader';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
@@ -347,7 +347,24 @@ export default function HomeScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: '#F4F4F0' }}>
-      <StatusBar style="light" backgroundColor="#1D2D44" />
+      {/* 档案页眉 · 骑缝装订与文号细节 */}
+      <ArchiveHeader
+        eyebrow="COMMAND DESK"
+        title="执政驾驶舱"
+        subtitle={`${save.rankName} · ${save.cityName} · ${gameDaysToDate(save.gameDays)}`}
+        code={`政驾〔${Math.floor(2020 + save.gameDays / 360)}〕${String(save.gameDays).padStart(3, '0')}号`}
+        level="机要"
+        seal="执政实录"
+        watermark="公仆"
+        right={
+          <View style={{ alignItems: 'flex-end' }}>
+            <Text style={{ color: '#9FB5CC', fontSize: F.xs }}>可用资金</Text>
+            <Text style={{ color: '#F0F4FA', fontSize: F.md, fontWeight: F.bold, fontVariant: ['tabular-nums'] }}>
+              {Math.floor(save.fundBalance ?? 0).toLocaleString()} 万
+            </Text>
+          </View>
+        }
+      />
 
       {/* ━━━━━━━━━━━━━ 驾驶舱顶栏 ━━━━━━━━━━━━━ */}
       <View style={{ backgroundColor: '#1D2D44', paddingTop: 52, paddingBottom: 16, paddingHorizontal: 16 }}>

@@ -1590,23 +1590,37 @@ function rowToFinance(row: Record<string, unknown>): CityFinance {
     investments,
     investGroupEstDay: row.invest_group_est_day as number | null,
     ledger: (row.ledger as import('@/types/game').FundLedgerEntry[]) ?? [],
+    originBalance: typeof row.origin_balance === 'number' ? row.origin_balance : 0,
     createdAt: row.created_at as string,
     updatedAt: row.updated_at as string,
   };
 }
 
-/** 资金台账记账：保留最近 120 条，供城市金融与财政总览对账 */
+/** 台账写锁：串行化读-改-写，避免并发首笔记账覆盖期初结转 */
+let ledgerWriteChain: Promise<void> = Promise.resolve();
+
+/** 资金台账记账：保留最近 120 条，首笔自动补记期初结转（金额 0，仅作归档标识） */
 export async function appendLedger(
   saveId: string,
   entry: Omit<import('@/types/game').FundLedgerEntry, 'id' | 'createdAt'>,
 ): Promise<void> {
-  const { data: row } = await supabase.from('city_finance').select('ledger').eq('save_id', saveId).maybeSingle();
-  const prev = ((row as Record<string, unknown> | null)?.ledger as import('@/types/game').FundLedgerEntry[]) ?? [];
-  const next: import('@/types/game').FundLedgerEntry[] = [
-    { ...entry, id: `ledger_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, createdAt: new Date().toISOString() },
-    ...prev,
-  ].slice(0, 120);
-  await supabase.from('city_finance').update({ ledger: next, updated_at: new Date().toISOString() }).eq('save_id', saveId);
+  await ledgerWriteChain.then(async () => {
+    const { data: row } = await supabase.from('city_finance').select('ledger,origin_balance').eq('save_id', saveId).maybeSingle();
+    const financeRow = row as Record<string, unknown> | null;
+    const prev = (financeRow?.ledger as import('@/types/game').FundLedgerEntry[]) ?? [];
+    const origin = (financeRow?.origin_balance as number | undefined) ?? 0;
+    const opening: import('@/types/game').FundLedgerEntry = {
+      id: 'ledger_open', day: 0, type: 'revenue', title: '期初财政结转',
+      amount: 0, balanceAfter: origin, budgetClass: 'recurring',
+      category: 'current', createdAt: new Date().toISOString(),
+    };
+    const normalized = prev.length ? prev : [opening];
+    const next: import('@/types/game').FundLedgerEntry[] = [
+      { ...entry, id: `ledger_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, createdAt: new Date().toISOString() },
+      ...normalized,
+    ].slice(0, 120);
+    await supabase.from('city_finance').update({ ledger: next, updated_at: new Date().toISOString() }).eq('save_id', saveId);
+  });
 }
 
 /** 月末结算后校准最新流水的记账后余额，确保台账与权威资金余额一致 */
@@ -1635,6 +1649,7 @@ export async function recordFundChange(
   title: string,
   type: 'expense' | 'revenue' = delta >= 0 ? 'revenue' : 'expense',
   category: 'current' | 'capital' = 'capital',
+  budgetClass?: 'recurring' | 'special',
 ): Promise<void> {
   const rounded = Math.round(delta * 10) / 10;
   if (Math.abs(rounded) < 0.05) return;
@@ -1647,6 +1662,7 @@ export async function recordFundChange(
   await appendLedger(activeId, {
     day: gameDays, type, category, title,
     amount: rounded, balanceAfter: Math.round(balanceAfter * 10) / 10,
+    ...(budgetClass ? { budgetClass } : {}),
   });
 }
 
@@ -1681,7 +1697,7 @@ export async function getOrCreateFinance(saveId: string, userId: string): Promis
 
   const { data, error } = await supabase
     .from('city_finance')
-    .insert({ save_id: saveId, user_id: userId, fund_balance: authoritativeBalance, debt_total: 0, loans: [], investments: [], ledger: [] })
+    .insert({ save_id: saveId, user_id: userId, fund_balance: authoritativeBalance, debt_total: 0, loans: [], investments: [], origin_balance: authoritativeBalance, ledger: [] })
     .select('*')
     .single();
   if (error || !data) return null;

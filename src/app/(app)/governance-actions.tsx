@@ -1,10 +1,13 @@
 // 施政行动页
 
 import { useFocusEffect, useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ArchiveHeader } from '@/components/ArchiveHeader';
+import { BenchmarkBar, DossierCode, HairlineRule, SealBadge, TickScale } from '@/components/DetailDecor';
 import { useGame } from '@/ctx/GameContext';
+import { C, F, SHADOW } from '@/lib/ds';
+import { gameDaysToDate } from '@/types/game';
 
 // ─── 类型 ──────────────────────────────────────────────────────────────────────
 type ActionDomain = 'merit' | 'livelihood' | 'economy' | 'ecology' | 'security';
@@ -360,24 +363,26 @@ export default function GovernanceActionsScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: '#F4F4F0' }}>
-      <StatusBar style="light" backgroundColor="#1D2D44" />
-
-      {/* 顶部导航 */}
-      <View style={{ backgroundColor: '#1D2D44', paddingTop: 52, paddingBottom: 12, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center' }}>
-        <Pressable onPress={() => router.back()} style={{ marginRight: 12 }}>
-          <Text style={{ color: '#D9D9D9', fontSize: 22 }}>‹</Text>
-        </Pressable>
-        <View style={{ flex: 1 }}>
-          <Text style={{ color: '#a0b4cc', fontSize: 10, letterSpacing: 2 }}>GOVERNANCE</Text>
-          <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700', letterSpacing: 1 }}>施政行动</Text>
-        </View>
-        <Pressable onPress={() => setShowHistory(!showHistory)} style={{ backgroundColor: 'rgba(255,255,255,0.1)', paddingHorizontal: 8, paddingVertical: 4 }}>
-          <Text style={{ color: '#a0b4cc', fontSize: 11 }}>{showHistory ? '行动列表' : '执行历史'}</Text>
-        </Pressable>
-        <Pressable onPress={() => setShowMeeting(v => !v)} style={{ backgroundColor: 'rgba(255,255,255,0.1)', paddingHorizontal: 8, paddingVertical: 4, marginLeft: 6 }}>
-          <Text style={{ color: '#a0b4cc', fontSize: 11 }}>🏛️联席会议</Text>
-        </Pressable>
-      </View>
+      <ArchiveHeader
+        eyebrow="GOVERNANCE"
+        title="施政行动"
+        subtitle={`${save?.rankName ?? ''} · ${save?.cityName} · ${gameDaysToDate(gameDays)}`}
+        code={`政行〔${Math.floor(2020 + gameDays / 360)}〕${String(totalStats.executed).padStart(3, '0')}号`}
+        level="内部"
+        seal="施政归档"
+        watermark="政令"
+        onBack={() => router.back()}
+        right={
+          <View style={{ flexDirection: 'row', gap: 5 }}>
+            <Pressable onPress={() => setShowHistory(!showHistory)} style={{ backgroundColor: 'rgba(255,255,255,0.12)', paddingHorizontal: 7, paddingVertical: 4, borderWidth: 1, borderColor: 'rgba(196,154,108,0.3)' }}>
+              <Text style={{ color: '#D9E4F0', fontSize: 10 }}>{showHistory ? '行动列表' : '执行历史'}</Text>
+            </Pressable>
+            <Pressable onPress={() => setShowMeeting(v => !v)} style={{ backgroundColor: 'rgba(255,255,255,0.12)', paddingHorizontal: 7, paddingVertical: 4, borderWidth: 1, borderColor: 'rgba(196,154,108,0.3)' }}>
+              <Text style={{ color: '#FFE6BE', fontSize: 10 }}>🏛️联席会议</Text>
+            </Pressable>
+          </View>
+        }
+      />
 
       <ScrollView contentContainerStyle={{ padding: 16 }} showsVerticalScrollIndicator={false}>
 
@@ -390,17 +395,34 @@ export default function GovernanceActionsScreen() {
         )}
 
         {/* 累计统计面板 */}
-        <View style={{ backgroundColor: '#fff', borderWidth: 1, borderColor: '#D9D9D9', padding: 14, marginBottom: 16, flexDirection: 'row', gap: 0 }}>
-          {[
-            { label: '总执行次数', value: `${totalStats.executed} 次` },
-            { label: '累计政绩奖励', value: `+${totalStats.meritTotal}` },
-            { label: '可执行行动', value: `${GOVERNANCE_ACTIONS.filter(a => canExecute(a)).length} 个` },
-          ].map((stat, idx) => (
-            <View key={idx} style={{ flex: 1, alignItems: 'center', borderRightWidth: idx < 2 ? 1 : 0, borderRightColor: '#EDEBE6' }}>
-              <Text style={{ fontSize: 16, fontWeight: '700', color: '#1D2D44' }}>{stat.value}</Text>
-              <Text style={{ fontSize: 10, color: '#888888', marginTop: 2 }}>{stat.label}</Text>
-            </View>
-          ))}
+        <View style={{ backgroundColor: C.card, borderWidth: 1, borderColor: C.border, padding: 14, marginBottom: 16, ...SHADOW.xs }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+            <Text style={{ fontSize: 11, color: C.navy, fontWeight: F.bold, letterSpacing: F.wider }}>施政效能摘要</Text>
+            <SealBadge label={`${GOVERNANCE_ACTIONS.length} 项预案`} tone="gold" />
+          </View>
+          <DossierCode code={`政绩台账 · 第 ${gameDays} 天`} level="内部" />
+          <View style={{ flexDirection: 'row', gap: 0, marginTop: 10 }}>
+            {[
+              { label: '总执行次数', value: `${totalStats.executed} 次`, color: C.navy },
+              { label: '累计政绩奖励', value: `+${totalStats.meritTotal}`, color: C.success },
+              { label: '可执行行动', value: `${GOVERNANCE_ACTIONS.filter(a => canExecute(a)).length} 个`, color: C.gold },
+            ].map((stat, idx) => (
+              <View key={idx} style={{ flex: 1, alignItems: 'center', borderRightWidth: idx < 2 ? 1 : 0, borderRightColor: C.divider }}>
+                <Text style={{ fontSize: 16, fontWeight: F.bold, color: stat.color, fontVariant: ['tabular-nums'] }}>{stat.value}</Text>
+                <Text style={{ fontSize: 10, color: C.textMuted, marginTop: 2 }}>{stat.label}</Text>
+              </View>
+            ))}
+          </View>
+          <HairlineRule />
+          <BenchmarkBar
+            value={GOVERNANCE_ACTIONS.filter(a => canExecute(a)).length}
+            target={GOVERNANCE_ACTIONS.length}
+            color={C.navy}
+            label="行动解锁与可用率"
+          />
+          <View style={{ marginTop: 6 }}>
+            <TickScale value={(totalStats.executed / Math.max(1, GOVERNANCE_ACTIONS.length)) * 100} color={C.gold} ticks={12} />
+          </View>
         </View>
 
         {/* ===== 联席会议 & 政策文件面板 ===== */}

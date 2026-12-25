@@ -1,13 +1,14 @@
 // 晋升结算页面 - 支持14级职位体系与随机换城市
 
 import { useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
-import { HairlineRule, SealBadge, StatusPulse, TickScale } from '@/components/DetailDecor';
+import { ArchiveHeader } from '@/components/ArchiveHeader';
+import { BenchmarkBar, DossierCode, HairlineRule, SealBadge, StatusPulse, TickScale } from '@/components/DetailDecor';
+import { C, F, SHADOW } from '@/lib/ds';
 import { useGame } from '@/ctx/GameContext';
 import { getFollowCandidates, initBossTasks, refreshSubordinatesForNewPost, saveCareerRecord } from '@/db/gameApi';
-import { GAME_YEAR_DAYS, getRandomCityForRank, RANK_CONFIG } from '@/types/game';
+import { GAME_YEAR_DAYS, gameDaysToDate, getRandomCityForRank, RANK_CONFIG } from '@/types/game';
 
 // 进度条组件
 function MeritBar({ current, required }: { current: number; required: number }) {
@@ -299,39 +300,46 @@ export default function PromotionScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: '#F4F4F0' }}>
-      <StatusBar style="light" backgroundColor="#C82829" />
-
-      <View style={{
-        backgroundColor: '#A62121',
-        paddingTop: 52, paddingBottom: 16, paddingHorizontal: 16,
-        flexDirection: 'row', alignItems: 'center',
-        borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.12)',
-        shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.18, shadowRadius: 8, elevation: 5,
-      }}>
-        <Pressable onPress={() => router.back()} style={{
-          width: 32, height: 32, borderRadius: 16, marginRight: 12,
-          backgroundColor: 'rgba(255,255,255,0.15)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)',
-          alignItems: 'center', justifyContent: 'center',
-        }}>
-          <Text style={{ color: '#fff', fontSize: 20, lineHeight: 24, marginTop: -1 }}>‹</Text>
-        </Pressable>
-        <View style={{ flex: 1 }}>
-          <Text style={{ color: 'rgba(255,255,255,0.5)', fontSize: 9, letterSpacing: 2, textTransform: 'uppercase' }}>组织部</Text>
-          <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700', letterSpacing: 0.8 }}>晋升申请</Text>
-          <Text style={{ color: 'rgba(255,255,255,0.6)', fontSize: 9, marginTop: 2 }}>{save.rankName} · {save.cityName}</Text>
-        </View>
-        {promotionCount > 0 && (
-          <View style={{
-            backgroundColor: 'rgba(255,255,255,0.18)', borderRadius: 8,
-            paddingHorizontal: 10, paddingVertical: 5,
-            borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)',
-          }}>
-            <Text style={{ color: '#fff', fontSize: 10, fontWeight: '700' }}>已晋升 {promotionCount} 次</Text>
-          </View>
-        )}
-      </View>
+      <ArchiveHeader
+        eyebrow="ORGANIZATION"
+        title="晋升申请"
+        subtitle={`${save.rankName} · ${save.cityName} · ${gameDaysToDate(save.gameDays)}`}
+        code={`晋档〔${Math.floor(2020 + save.gameDays / 360)}〕${String(save.rankLevel).padStart(2, '0')}号`}
+        level="机要"
+        seal="干部任免"
+        watermark="升迁"
+        onBack={() => router.back()}
+      />
 
       <ScrollView contentContainerStyle={{ padding: 14, gap: 10 }} showsVerticalScrollIndicator={false}>
+
+        {/* 晋升考核档案摘要 */}
+        <View style={{ backgroundColor: C.card, borderWidth: 1, borderColor: C.border, padding: 12, ...SHADOW.xs }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Text style={{ fontSize: 11, color: C.navy, fontWeight: F.bold, letterSpacing: F.wider }}>干部晋升考核摘要</Text>
+            <SealBadge label={save.isPromotionAvailable ? '具备资格' : '考核中'} tone={save.isPromotionAvailable ? 'success' : 'gold'} />
+          </View>
+          <DossierCode code={`晋考〔${Math.floor(2020 + save.gameDays / 360)}〕第${save.rankLevel}级`} level="机要" />
+          <View style={{ marginTop: 10 }}>
+            <BenchmarkBar value={save.meritPoints} target={save.requiredMerit} color={C.primary} label="晋升政绩门槛" />
+          </View>
+          <View style={{ marginTop: 8 }}>
+            <TickScale value={(save.meritPoints / Math.max(1, save.requiredMerit)) * 100} color={C.gold} ticks={12} />
+          </View>
+          <HairlineRule />
+          <View style={{ flexDirection: 'row' }}>
+            {[
+              { label: '现任职级', value: `Lv.${save.rankLevel}`, color: C.navy },
+              { label: '任期', value: `${Math.floor(save.tenureYears)} 年`, color: C.navy },
+              { label: '考核等次', value: save.assessmentGrade, color: C.gold },
+            ].map((s, i) => (
+              <View key={s.label} style={{ flex: 1, borderLeftWidth: i ? 1 : 0, borderLeftColor: C.divider, paddingLeft: i ? 8 : 0 }}>
+                <Text style={{ fontSize: F.xs, color: C.textMuted }}>{s.label}</Text>
+                <Text style={{ fontSize: F.base, fontWeight: F.bold, color: s.color, marginTop: 2 }}>{s.value}</Text>
+              </View>
+            ))}
+          </View>
+        </View>
 
         {confirmed ? (
           /* ── 晋升成功界面 ── */

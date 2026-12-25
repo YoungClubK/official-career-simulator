@@ -12,7 +12,7 @@
     "pass": true,
     "detail": {
       "fund": 470,
-      "ledger": 1
+      "ledger": 2
     }
   },
   {
@@ -20,7 +20,7 @@
     "pass": true,
     "detail": {
       "fund": 460,
-      "ledger": 2
+      "ledger": 3
     }
   },
   {
@@ -74,8 +74,8 @@
     "name": "月度结算收入写入资金流水",
     "pass": true,
     "detail": {
-      "fund": 481.3,
-      "ledger": 3
+      "fund": 480.7,
+      "ledger": 4
     }
   },
   {

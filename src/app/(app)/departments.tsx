@@ -93,7 +93,9 @@ export default function DepartmentsScreen() {
   };
 
   const deptKeys = Object.keys(DEPT_CONFIG) as DeptKey[];
-  const vacantCount = deptKeys.filter(k => !chiefMap[k]).length;
+  const vacantDepts = deptKeys.filter(k => !chiefMap[k]);
+  const vacantCount = vacantDepts.length;
+  const staffCountsAll = Object.values(staffCounts).reduce((s, n) => s + n, 0);
   const appointedCount = deptKeys.length - vacantCount;
   const totalStaff = allSubs.filter(s => s.isAppointed).length;
   const avgAbility = useMemo(() => {
@@ -182,62 +184,99 @@ export default function DepartmentsScreen() {
             <View style={{ width: '70%', marginTop: 8 }}>
               <TickScale value={appointedCount} max={deptKeys.length} color={C.gold} ticks={12} />
             </View>
+            <Text style={{ color: '#9FB5CC', fontSize: F.xs, marginTop: 6 }}>
+              正职配备 {appointedCount}/{deptKeys.length} · 在编科员 {staffCountsAll} 人 · 单部门编制上限 {getDeptStaffQuota(save?.rankLevel ?? 1)} 人
+            </Text>
           </View>
           {/* 竖干连线 */}
           <View style={{ width: 2, height: 16, backgroundColor: C.gold, alignSelf: 'center' }} />
           <View style={{ flexDirection: 'row', alignSelf: 'center', width: '70%', height: 1, backgroundColor: alpha(C.gold, 0.65) }} />
+
+          {/* 空缺部门提示与补员入口 */}
+          {vacantCount > 0 ? (
+            <View style={{
+              backgroundColor: C.goldLight, borderWidth: 1, borderColor: '#E8D2B0',
+              borderRadius: R.xs, padding: 10, marginTop: 10, flexDirection: 'row', alignItems: 'center', gap: 8,
+            }}>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: F.base, color: '#8B632B', fontWeight: F.bold }}>
+                  {vacantCount} 个部门正职空缺
+                </Text>
+                <Text style={{ fontSize: F.xs, color: C.textMuted, marginTop: 2 }}>
+                  {vacantDepts.slice(0, 3).map(k => getDeptNameByRank(k, save?.rankLevel ?? 1)).join('、')}{vacantCount > 3 ? ' 等' : ''}
+                </Text>
+              </View>
+              <Pressable onPress={() => setTreeMode(false)} style={{ backgroundColor: C.navy, paddingHorizontal: 10, paddingVertical: 7, borderRadius: R.xs }}>
+                <Text style={{ color: '#fff', fontSize: F.xs, fontWeight: F.bold }}>查看名录</Text>
+              </Pressable>
+            </View>
+          ) : (
+            <View style={{ backgroundColor: C.successBg, borderWidth: 1, borderColor: '#CDE8D3', padding: 8, marginTop: 10, alignItems: 'center' }}>
+              <Text style={{ fontSize: F.sm, color: C.success, fontWeight: F.bold }}>✓ 十四大职能部门正职全部配备到位</Text>
+            </View>
+          )}
+
           {headRoster.length === 0 ? (
             <View style={{ backgroundColor: C.card, borderRadius: R.md, padding: 24, marginTop: 12, alignItems: 'center', borderWidth: 1, borderColor: C.border }}>
               <Text style={{ fontSize: 24 }}>🗂️</Text>
               <Text style={{ fontSize: F.base, color: C.textMuted, marginTop: 6 }}>暂无已任命正职，请先执行「一键分配」</Text>
             </View>
-          ) : headRoster.map(({ key, chief }, idx) => {
-            const cfg = DEPT_CONFIG[key];
-            const chiefData = chief!;
-            return (
-              <View key={key}>
-                <View style={{ width: 2, height: 12, backgroundColor: alpha(C.gold, 0.65), alignSelf: 'center' }} />
-                <Pressable
-                  onPress={() => router.push({ pathname: '/(app)/dept-detail', params: { type: key } })}
-                  style={{
-                    backgroundColor: C.card, borderRadius: R.md, padding: 12,
-                    flexDirection: 'row', gap: 10, alignItems: 'center',
-                    borderWidth: 1, borderColor: C.border, borderLeftWidth: 3, borderLeftColor: C.gold,
-                    ...SHADOW.xs,
-                  }}
-                >
-                  <View style={{
-                    width: 36, height: 36, borderRadius: R.sm, backgroundColor: C.navyPale,
-                    alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: C.border,
-                  }}>
-                    <Text style={{ fontSize: 18 }}>{cfg.icon}</Text>
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                      <Text style={{ fontSize: F.base, fontWeight: F.bold, color: C.navy }}>
-                        {getDeptNameByRank(key, save?.rankLevel ?? 1)}
-                      </Text>
-                      <Text style={{ fontSize: F.xs, color: C.textMuted }}>{cfg.headTitle}</Text>
+          ) : (
+            <View style={{ marginTop: 10 }}>
+              {headRoster.map(({ key, chief }, idx) => {
+                const cfg = DEPT_CONFIG[key];
+                const chiefData = chief!;
+                const staff = staffCounts[key] ?? 0;
+                const quota = getDeptStaffQuota(save?.rankLevel ?? 1);
+                return (
+                  <View key={key} style={{ flexDirection: 'row' }}>
+                    {/* 层级连线 */}
+                    <View style={{ width: 20, alignItems: 'center' }}>
+                      <View style={{ flex: 1, width: 1, backgroundColor: alpha(C.gold, 0.65) }} />
                     </View>
-                    <Text style={{ fontSize: F.sm, color: C.textSub, marginTop: 3 }}>
-                      {chiefData.name} · {SUB_LEVEL_NAMES[chiefData.subLevel] || `Lv.${chiefData.subLevel}`} · 能力 {chiefData.ability}
-                    </Text>
-                    <View style={{ flexDirection: 'row', gap: 10, marginTop: 4 }}>
-                      <Text style={{ fontSize: F.xs, color: C.textMuted }}>忠诚 {chiefData.loyalty}</Text>
-                      <Text style={{ fontSize: F.xs, color: C.textMuted }}>廉洁 {chiefData.integrity}</Text>
-                      <Text style={{ fontSize: F.xs, color: C.textMuted }}>在编 {staffCounts[key] ?? 0} 人</Text>
-                    </View>
+                    <Pressable
+                      onPress={() => router.push({ pathname: '/(app)/dept-detail', params: { type: key } })}
+                      style={{
+                        flex: 1, backgroundColor: C.card, borderRadius: R.md, padding: 11,
+                        flexDirection: 'row', gap: 9, alignItems: 'center',
+                        borderWidth: 1, borderColor: C.border, borderLeftWidth: 3,
+                        borderLeftColor: idx === 0 ? C.gold : DEPT_BG[key],
+                        marginBottom: 8, ...SHADOW.xs,
+                      }}
+                    >
+                      <View style={{
+                        width: 34, height: 34, borderRadius: R.sm, backgroundColor: DEPT_BG[key],
+                        alignItems: 'center', justifyContent: 'center',
+                      }}>
+                        <Text style={{ fontSize: 17 }}>{cfg.icon}</Text>
+                      </View>
+                      <View style={{ flex: 1 }}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                          <Text style={{ fontSize: F.base, fontWeight: F.bold, color: C.navy }}>
+                            {getDeptNameByRank(key, save?.rankLevel ?? 1)}
+                          </Text>
+                          {idx === 0 && <SealBadge label="首列" tone="gold" size="sm" />}
+                        </View>
+                        <Text style={{ fontSize: F.sm, color: C.textSub, marginTop: 3 }}>
+                          {chiefData.name} · {SUB_LEVEL_NAMES[chiefData.subLevel] || `Lv.${chiefData.subLevel}`} · 能力 {chiefData.ability}
+                        </Text>
+                        <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
+                          <Text style={{ fontSize: F.xs, color: C.textMuted }}>忠诚 {chiefData.loyalty}</Text>
+                          <Text style={{ fontSize: F.xs, color: C.textMuted }}>廉洁 {chiefData.integrity}</Text>
+                        </View>
+                        <View style={{ marginTop: 5 }}>
+                          <BenchmarkBar value={staff} target={Math.min(quota, 4)} color={C.navy} label={`在编 ${staff} 人 / 编制 ${Math.min(quota, 4)}`} />
+                        </View>
+                      </View>
+                      <Text style={{ color: C.textHint, fontSize: F.lg }}>›</Text>
+                    </Pressable>
                   </View>
-                  <View style={{ alignItems: 'flex-end', gap: 4 }}>
-                    <Text style={{ color: C.textHint, fontSize: F.lg }}>›</Text>
-                    {idx === 0 && <SealBadge label="首列" tone="gold" />}
-                  </View>
-                </Pressable>
-              </View>
-            );
-          })}
-          <Text style={{ fontSize: F.xs, color: C.textMuted, textAlign: 'center', marginTop: 16 }}>
-            组织树依据在任正职实时生成 · 点击节点进入部门详情
+                );
+              })}
+            </View>
+          )}
+          <Text style={{ fontSize: F.xs, color: C.textMuted, textAlign: 'center', marginTop: 12 }}>
+            组织树依据在任正职与科员编制实时生成 · 点击节点进入部门详情
           </Text>
         </ScrollView>
       ) : (
@@ -285,7 +324,7 @@ export default function DepartmentsScreen() {
               {/* 人数 + 编制 + 职能标签行 */}
               <View style={{ marginTop: 10, paddingTop: 8, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.15)', flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
                 <View style={{ backgroundColor: 'rgba(255,255,255,0.2)', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 2 }}>
-                  <Text style={{ color: '#fff', fontSize: 10 }}>👥 在编{count}/{staffQuota}人</Text>
+                  <Text style={{ color: '#fff', fontSize: 10 }}>👥 在编 {count} 人 · 编制 {staffQuota}</Text>
                 </View>
                 {cfg.functions.map((f, i) => (
                   <View key={i} style={{ backgroundColor: 'rgba(255,255,255,0.12)', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 2 }}>

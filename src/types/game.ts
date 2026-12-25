@@ -1170,6 +1170,8 @@ export interface FundLedgerEntry {
   type: 'loan' | 'repay' | 'invest' | 'profit' | 'expense' | 'revenue';
   /** 预算口径：经常性收支参与月度预算对账，专项收支单列核实 */
   category?: 'current' | 'capital';
+  /** 语义别名：recurring=经常性，special=专项资本 */
+  budgetClass?: 'recurring' | 'special';
   title: string;
   amount: number;       // 正=入账，负=支出（万元）
   balanceAfter: number; // 记账后的权威资金余额
@@ -1186,6 +1188,7 @@ export interface CityFinance {
   investments: InvestmentRecord[];
   investGroupEstDay: number | null;
   ledger: FundLedgerEntry[];
+  originBalance?: number; // 建账期初余额，供总账勾稽
   createdAt: string;
   updatedAt: string;
 }
