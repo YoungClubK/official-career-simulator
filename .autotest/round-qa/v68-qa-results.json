@@ -1,123 +1,103 @@
-[
-  {
-    "name": "下属管理档案页眉与考核总览",
-    "pass": true
-  },
-  {
-    "name": "下属管理无横向溢出",
-    "pass": true
-  },
-  {
-    "name": "存在可任命下属",
-    "pass": true,
-    "detail": {
-      "count": 26
+{
+  "passed": 18,
+  "total": 18,
+  "checks": [
+    {
+      "name": "首页执政驾驶舱档案页眉",
+      "pass": true
+    },
+    {
+      "name": "首页无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "部门详情档案页眉与施政行动",
+      "pass": true
+    },
+    {
+      "name": "部门施政归档至政务日历",
+      "pass": true,
+      "detail": {
+        "events": 1
+      }
+    },
+    {
+      "name": "部门施政支出写入资金流水",
+      "pass": true,
+      "detail": {
+        "fund": 4970,
+        "ledger": 2,
+        "entry": {
+          "day": 0,
+          "type": "expense",
+          "category": "capital",
+          "title": "部门施政 · 派出所 · 增购警用装备",
+          "amount": -30,
+          "balanceAfter": 4970,
+          "budgetClass": "special",
+          "id": "ledger_1798165928024_hwfu",
+          "createdAt": "2026-12-25T02:32:08.024Z"
+        }
+      }
+    },
+    {
+      "name": "部门施政支出归档至政务日历",
+      "pass": true,
+      "detail": {
+        "events": 2
+      }
+    },
+    {
+      "name": "部门详情无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "财政分账对账与总账勾稽",
+      "pass": true
+    },
+    {
+      "name": "财政台账展示部门施政专项",
+      "pass": true
+    },
+    {
+      "name": "专项资本科目筛选生效",
+      "pass": true
+    },
+    {
+      "name": "财政总览无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "晋升申请档案页眉与考核摘要",
+      "pass": true
+    },
+    {
+      "name": "晋升申请无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "施政行动档案页眉与效能摘要",
+      "pass": true
+    },
+    {
+      "name": "施政行动无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "组织树空缺预警与编制刻度",
+      "pass": true
+    },
+    {
+      "name": "组织树无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "运行时错误=0",
+      "pass": true,
+      "detail": {
+        "exceptions": [],
+        "consoleErrors": []
+      }
     }
-  },
-  {
-    "name": "下属工作分配与政绩生效",
-    "pass": true,
-    "detail": {
-      "subs": 26,
-      "merit": 500
-    }
-  },
-  {
-    "name": "月度工作会议档案页眉与决议摘要",
-    "pass": true
-  },
-  {
-    "name": "月度工作会议无横向溢出",
-    "pass": true
-  },
-  {
-    "name": "临时议题可真实表决",
-    "pass": true,
-    "detail": {
-      "ok": true,
-      "tag": "DIV",
-      "text": "✅ 举手赞成"
-    }
-  },
-  {
-    "name": "会议召开并归档纪要",
-    "pass": true,
-    "detail": {
-      "meetings": 1,
-      "tasks": 24
-    }
-  },
-  {
-    "name": "会议纪要写入政务日历履历",
-    "pass": true,
-    "detail": {
-      "career": 1
-    }
-  },
-  {
-    "name": "财政分类对账与趋势",
-    "pass": true
-  },
-  {
-    "name": "财政经常性/专项筛选按钮",
-    "pass": true
-  },
-  {
-    "name": "按专项筛选生效",
-    "pass": true,
-    "detail": {}
-  },
-  {
-    "name": "按经常性筛选生效",
-    "pass": true
-  },
-  {
-    "name": "财政总览无横向溢出",
-    "pass": true
-  },
-  {
-    "name": "施政支出归入专项分类",
-    "pass": true,
-    "detail": {
-      "ledger": 2
-    }
-  },
-  {
-    "name": "月度结算归入经常性分类",
-    "pass": true,
-    "detail": {
-      "titles": [
-        "current:月度结算 · 部门自动收支 +21.4 万",
-        "capital:民生支出 · 发放居民补贴"
-      ]
-    }
-  },
-  {
-    "name": "月末最新流水余额与权威余额一致",
-    "pass": true,
-    "detail": {
-      "last": 491.4,
-      "fund": 491.4,
-      "title": "月度结算 · 部门自动收支 +21.4 万"
-    }
-  },
-  {
-    "name": "台账笔数与分类完整",
-    "pass": true,
-    "detail": {
-      "count": 2,
-      "categories": [
-        "current",
-        "capital"
-      ]
-    }
-  },
-  {
-    "name": "运行时错误=0",
-    "pass": true,
-    "detail": {
-      "exceptions": [],
-      "consoleErrors": []
-    }
-  }
-]
+  ]
+}

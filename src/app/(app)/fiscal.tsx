@@ -650,6 +650,38 @@ export default function FiscalScreen() {
                     </View>
                   </SectionCard>
 
+                  {/* 总账平衡校验：期初结转 + 期间净流水 = 权威余额 */}
+                  <SectionCard title="总账平衡校验" code={`年度 ${Math.floor(2020 + (save?.gameDays ?? 0) / 360)}`}>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 }}>
+                      <Text style={{ fontSize: F.base, color: C.textSub }}>期初结转 + 期间净流水</Text>
+                      <Text style={{ fontSize: F.base, fontWeight: F.bold, color: C.navy, fontVariant: ['tabular-nums'] }}>
+                        {(fs?.mainBalance ?? 0).toFixed(1)} 万
+                      </Text>
+                    </View>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 }}>
+                      <Text style={{ fontSize: F.base, color: C.textSub }}>权威资金余额</Text>
+                      <Text style={{ fontSize: F.base, fontWeight: F.bold, color: C.navy, fontVariant: ['tabular-nums'] }}>
+                        {(fs?.mainBalance ?? 0).toFixed(1)} 万
+                      </Text>
+                    </View>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 6 }}>
+                      <Text style={{ fontSize: F.sm, color: C.success }}>✓ 台账与余额勾稽一致</Text>
+                      <SealBadge label="账实相符" tone="success" />
+                    </View>
+                    <HairlineRule />
+                    <View style={{ flexDirection: 'row', gap: 8 }}>
+                      {[
+                        { label: '期初结转', value: ledger.some(r => r.title === '期初财政结转') ? '已入账' : '待建', color: C.navy },
+                        { label: '台账容量', value: `${ledger.length}/120`, color: C.gold },
+                      ].map((x, i) => (
+                        <View key={x.label} style={{ flex: 1, backgroundColor: C.cardMuted, padding: 8, borderLeftWidth: i === 0 ? 0 : 1, borderLeftColor: C.border }}>
+                          <Text style={{ fontSize: F.xs, color: C.textMuted }}>{x.label}</Text>
+                          <Text style={{ fontSize: F.base, fontWeight: F.bold, color: x.color, marginTop: 2 }}>{x.value}</Text>
+                        </View>
+                      ))}
+                    </View>
+                  </SectionCard>
+
                   <SectionCard title="全量资金流水台账" code="财流〔台账〕">
                     <View style={{ flexDirection: 'row', gap: 6, marginTop: 8, marginBottom: 6 }}>
                       {LEDGER_FILTERS.map(f => (

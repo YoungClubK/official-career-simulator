@@ -413,9 +413,16 @@ export default function FinancePage() {
                               {row.category === 'current' ? '经常' : '专项'}
                             </Text>
                           </View>
-                          <Text style={{ fontSize: F.xs, color: C.textMuted }}>
-                            第 {row.day} 天 · 记账后余额 {row.balanceAfter.toLocaleString()} 万
-                          </Text>
+                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                            <Text style={{ fontSize: F.xs, color: C.textMuted }}>
+                              第 {row.day} 天 · 记账后余额 {row.balanceAfter.toLocaleString()} 万
+                            </Text>
+                            <View style={{ backgroundColor: row.category === 'current' ? C.navyPale : C.goldLight, paddingHorizontal: 4, paddingVertical: 1 }}>
+                              <Text style={{ fontSize: F.xs, color: row.category === 'current' ? C.navy : '#8B632B', fontWeight: F.bold }}>
+                                {row.category === 'current' ? '经常' : '专项'}
+                              </Text>
+                            </View>
+                          </View>
                         </View>
                       </View>
                       <Text style={{ fontSize: F.base, fontWeight: F.bold, color: row.amount >= 0 ? C.success : C.primary, fontVariant: ['tabular-nums'] }}>

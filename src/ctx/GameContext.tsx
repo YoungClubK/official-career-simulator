@@ -1,6 +1,7 @@
 // 游戏状态Context管理
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ExchangeOfficer } from '@/db/gameApi';
+import { supabase } from '@/client/supabase';
 import { addNewCases, archiveCalendarEntry, calibrateLedgerBalance, recordFundChange, autoGrowSecretaryAbility, calcMonthlyTax, checkAndGrantAchievements, checkCorruptionReport, clearAchievementCache, completeBuildProjects, execDeptAutoActions, expireOverdueBossTasks, generateAnnualRankReport, generateExchangeOfficer, generateMonthlyEnterprises, generateMonthlyReports, generatePetitionEvent, getAnnualPromoEligible, getCareerRecords, getChildrenAvgScore, getOrCreateSave, getSubordinatePromotionCount, getSubordinates, getUnreadReports, growPopulation, hasChildMilestoneRewarded, markChildMilestoneRewarded, processFinanceMonth, resolveMeetingTasks, runAnnualSubAssessment, supplementSubordinates, triggerSubVisit, updateSave } from '@/db/gameApi';
 import type { MonthlyReport, PlayerSave } from '@/types/game';
 import { GAME_YEAR_DAYS, gameDaysToDate, getRandomMinistry, RANK_CONFIG } from '@/types/game';
@@ -50,7 +51,7 @@ interface SaveContextType {
   isLoading: boolean;
   refreshSave: () => Promise<void>;
   updateGameSave: (updates: Parameters<typeof updateSave>[1]) => Promise<void>;
-  spendFund: (cost: number, title: string, extra?: Parameters<typeof updateSave>[1]) => Promise<boolean>;
+  spendFund: (cost: number, title: string, extra?: Parameters<typeof updateSave>[1], category?: 'current' | 'capital', budgetClass?: 'recurring' | 'special') => Promise<boolean>;
 }
 
 // ── GameControlContext：低频更新（定时器控制 + 所有事件弹窗） ──
@@ -294,13 +295,16 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     cost: number,
     title: string,
     extra?: Parameters<typeof updateSave>[1],
+    category: 'current' | 'capital' = 'capital',
+    budgetClass: 'recurring' | 'special' = 'special',
   ): Promise<boolean> => {
     const cur = saveRef.current;
     if (!cur || cost <= 0 || (cur.fundBalance ?? 0) < cost) return false;
     const target = Math.round(((cur.fundBalance ?? 0) - cost) * 10) / 10;
     await updateGameSave({ ...extra, fundBalance: target });
     try {
-      await recordFundChange(cur.id, cur.gameDays, -cost, title);
+      await supabase.from('city_finance').update({ fund_balance: target }).eq('save_id', cur.id);
+      await recordFundChange(cur.id, cur.gameDays, -cost, title, 'expense', category, budgetClass);
     } catch (e) {
       console.warn('[ledger] recordFundChange failed', e);
     }

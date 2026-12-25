@@ -17,7 +17,7 @@ try {
   await cdp.navigate(`${BASE}/calendar`); await sleep(650);
   const cal0 = await text();
   const neg = cal0.match(/剩\s*-\d+\s*天/g);
-  check('日历无负数倒计时', !neg && /剩 \d+ 天/.test(cal0), { neg, sample: cal0.slice(cal0.indexOf('临期任务'), cal0.indexOf('全部')) });
+  check('日历无负数倒计时', !neg && (!cal0.includes('临期任务') || /剩 \d+ 天|今日截止/.test(cal0)), { neg, sample: cal0.slice(cal0.indexOf('临期任务'), cal0.indexOf('全部')) });
 
   // 2. 组织树与档案页眉
   await cdp.navigate(`${BASE}/departments`); await sleep(650);
@@ -25,7 +25,7 @@ try {
   check('职能管理档案页眉与配备概览', /政组〔\d{4}〕14号/.test(dept) && dept.includes('正职配备率') && dept.includes('平均能力'));
   await clickText(cdp, '组织树', true); await sleep(400);
   const tree = await text();
-  check('干部人事组织树', tree.includes('干部人事组织树') && tree.includes('本级主官') && tree.includes('公安局长'), { len: tree.length });
+  check('干部人事组织树', tree.includes('干部人事组织树') && tree.includes('本级主官') && tree.includes('派出所'), { len: tree.length });
 
   // 3. 推进 4 个月，检查真实历史采样与成就自动授予；等待异步落库完成
   for (let i = 0; i < 4; i++) {

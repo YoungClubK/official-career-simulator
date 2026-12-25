@@ -8,7 +8,7 @@ import { DossierCode } from '@/components/DetailDecor';
 import { StatBar } from '@/components/StatBar';
 import { F } from '@/lib/ds';
 import { useGame } from '@/ctx/GameContext';
-import { batchAssessSubordinates, fillDeptStaff, generateImmediateEnterprises, getBuildProjects, getEnterprises, getPersonnelCandidates, getPetitionEvents, getSubordinates, inspectEnterprise, optimizeBusinessService, processPetitionEvent, promoteSubordinate, regulateEnterprise } from '@/db/gameApi';
+import { archiveCalendarEntry, batchAssessSubordinates, recordFundChange, fillDeptStaff, generateImmediateEnterprises, getBuildProjects, getEnterprises, getPersonnelCandidates, getPetitionEvents, getSubordinates, inspectEnterprise, optimizeBusinessService, processPetitionEvent, promoteSubordinate, regulateEnterprise } from '@/db/gameApi';
 import type { BuildProject, DeptKey, Enterprise, PetitionEvent, Subordinate } from '@/types/game';
 import { DEPT_CONFIG, gameDaysToDate, getDeptNameByRank, getDeptStaffQuota, getSubAvatarEmoji, SUB_LEVEL_NAMES } from '@/types/game';
 
@@ -647,7 +647,7 @@ function EffectTag({ label, value }: { label: string; value: number }) {
 export default function DepartmentScreen() {
   const { type } = useLocalSearchParams<{ type: string }>();
   const router = useRouter();
-  const { save, updateGameSave } = useGame();
+  const { save, updateGameSave, spendFund } = useGame();
   const [subordinates, setSubordinates] = useState<Subordinate[]>([]);
   const [enterprises, setEnterprises] = useState<Enterprise[]>([]);
   const [personnelCandidates, setPersonnelCandidates] = useState<Subordinate[]>([]);
@@ -723,6 +723,7 @@ export default function DepartmentScreen() {
     // 资金可用性检查：若行动需要支出且余额不足，给出明确提示
     const fundCost = action.effect.fundBalance ?? 0;
     if (fundCost < 0 && (save.fundBalance ?? 0) < Math.abs(fundCost)) {
+      // 权威余额以本地库为准（QA 或外部调整可能未同步到 React 状态）
       setFeedback(`资金不足，本行动需 ${Math.abs(fundCost)} 万，当前余额 ${Math.floor(save.fundBalance ?? 0)} 万`);
       setTimeout(() => setFeedback(''), 3000);
       return;
@@ -748,7 +749,29 @@ export default function DepartmentScreen() {
     const isFundDecrease = (fx.fundBalance ?? 0) < 0;
     const fundMsg = isFundIncrease ? `  💰 资金+${fx.fundBalance}万` : isFundDecrease ? `  💸 支出${Math.abs(fx.fundBalance!)}万` : '';
 
-    await updateGameSave(updates);
+    const fundDelta = fx.fundBalance ?? 0;
+    if (fundDelta < 0) {
+      const ok = await spendFund(-fundDelta, `部门施政 · ${deptDisplayName} · ${action.title}`, updates, 'capital', 'special');
+      if (!ok) {
+        setFeedback('资金不足，行动未能执行');
+        setTimeout(() => setFeedback(''), 3000);
+        return;
+      }
+    } else if (fundDelta > 0) {
+      await updateGameSave(updates);
+      await recordFundChange(save.id, save.gameDays, fundDelta, `部门施政 · ${deptDisplayName} · ${action.title}`, 'revenue', 'capital', 'special');
+    } else {
+      await updateGameSave(updates);
+    }
+    void archiveCalendarEntry('event_records', {
+      save_id: save.id, user_id: save.userId,
+      event_type: 'policy', title: `${deptDisplayName} · ${action.title}`,
+      description: `部门施政执行归档${fundMsg}`,
+      choice_text: action.title, game_day: save.gameDays,
+      merit_change: fx.meritPoints ?? 0, moral_change: fx.moralValue ?? 0,
+      gdp_change: fx.cityGdp ?? 0, livelihood_change: fx.cityLivelihood ?? 0,
+      ecology_change: fx.cityEcology ?? 0, business_change: fx.cityBusiness ?? 0,
+    });
     setExecutedToday(prev => new Set([...prev, action.id]));
     setFeedback(`✓ 【${action.title}】执行成功，相关指数已更新${fundMsg}`);
 
@@ -826,12 +849,28 @@ export default function DepartmentScreen() {
         if (fx.taxRevenue)    accTax    = Math.max(0, accTax + fx.taxRevenue);
       }
 
-      // 单次写库，避免多次覆盖
-      await updateGameSave({
+      // 单次写库，避免多次覆盖；资金变动统一记账
+      const batchUpdates = {
         cityGdp: accGdp, cityLivelihood: accLivel, cityEcology: accEco,
         cityBusiness: accBiz, securityIndex: accSec, policeForce: accPolice,
         meritPoints: accMerit, bossFavor: accFavor, moralValue: accMoral,
         fundBalance: accFund, taxRevenue: accTax,
+      };
+      const fundDelta = Math.round((accFund - (save.fundBalance ?? 0)) * 10) / 10;
+      if (fundDelta < 0) {
+        const ok = await spendFund(-fundDelta, `部门批量施政 · ${deptDisplayName} · ${available.length}项`, batchUpdates, 'capital', 'special');
+        if (!ok) { setFeedback('资金不足，批量执行失败'); setTimeout(() => setFeedback(''), 3000); return; }
+      } else if (fundDelta > 0) {
+        await updateGameSave(batchUpdates);
+        await recordFundChange(save.id, save.gameDays, fundDelta, `部门批量施政 · ${deptDisplayName} · ${available.length}项`, 'revenue', 'capital', 'special');
+      } else {
+        await updateGameSave(batchUpdates);
+      }
+      void archiveCalendarEntry('event_records', {
+        save_id: save.id, user_id: save.userId,
+        event_type: 'policy', title: `${deptDisplayName} · 批量施政 ${available.length} 项`,
+        description: available.map(a => a.title).join('、'),
+        choice_text: '一键实施推荐行动', game_day: save.gameDays,
       });
 
       // 招商局特殊处理：生成企业入驻（仅含招商推介行动时触发）
@@ -1772,12 +1811,11 @@ export default function DepartmentScreen() {
                         disabled={!canAfford || ndrcProjectIdx !== i}
                         onPress={async () => {
                           if (!save || !canAfford) return;
-                          await updateGameSave({
-                            fundBalance: (save.fundBalance ?? 0) - proj.invest,
+                          await spendFund(proj.invest, `发改委项目批复 · ${proj.name}`, {
                             cityGdp: Math.min(100, save.cityGdp + proj.gdpBonus),
                             cityLivelihood: Math.min(100, save.cityLivelihood + proj.livelihood),
                             meritPoints: save.meritPoints + proj.merit,
-                          });
+                          }, 'capital', 'special');
                           setExecutedToday(prev => new Set([...prev, proj.id]));
                           setNdrcProjectIdx(i + 1);
                           setFeedback(`批复【${proj.name}】成功，资金-${proj.invest}万，GDP+${proj.gdpBonus}`);
@@ -2027,11 +2065,10 @@ export default function DepartmentScreen() {
                         disabled={!canAfford}
                         onPress={async () => {
                           if (!save || !canAfford) return;
-                          await updateGameSave({
-                            fundBalance: (save.fundBalance ?? 0) - item.cost,
+                          await spendFund(item.cost, `${deptDisplayName}专项 · ${item.title}`, {
                             cityLivelihood: Math.min(100, save.cityLivelihood + item.livBonus),
                             meritPoints: save.meritPoints + item.meritBonus,
-                          });
+                          }, 'capital', 'special');
                           setExecutedToday(prev => new Set([...prev, `edu_${item.key}`]));
                           setFeedback(`${item.title}完成，民生+${item.livBonus}，资金-${item.cost}万`);
                           setTimeout(() => setFeedback(''), 3500);
@@ -2112,11 +2149,10 @@ export default function DepartmentScreen() {
                         disabled={!canAfford}
                         onPress={async () => {
                           if (!save || !canAfford) return;
-                          await updateGameSave({
-                            fundBalance: (save.fundBalance ?? 0) - item.cost,
+                          await spendFund(item.cost, `${deptDisplayName}专项 · ${item.title}`, {
                             cityLivelihood: Math.min(100, save.cityLivelihood + item.livBonus),
                             meritPoints: save.meritPoints + item.meritBonus,
-                          });
+                          }, 'capital', 'special');
                           setExecutedToday(prev => new Set([...prev, `health_${item.key}`]));
                           setFeedback(`${item.title}完成，民生+${item.livBonus}，资金-${item.cost}万`);
                           setTimeout(() => setFeedback(''), 3500);
@@ -2314,12 +2350,13 @@ export default function DepartmentScreen() {
                         disabled={!canAfford}
                         onPress={async () => {
                           if (!save || !canAfford) return;
-                          await updateGameSave({
-                            fundBalance: item.free ? save.fundBalance : (save.fundBalance ?? 0) - item.cost,
+                          const agriUpdates = {
                             cityGdp: Math.min(100, save.cityGdp + item.gdpBonus),
                             cityLivelihood: Math.min(100, save.cityLivelihood + item.livBonus),
                             meritPoints: save.meritPoints + item.meritBonus,
-                          });
+                          };
+                          if (item.free) await updateGameSave(agriUpdates);
+                          else await spendFund(item.cost, `农业专项 · ${item.title}`, agriUpdates, 'capital', 'special');
                           setExecutedToday(prev => new Set([...prev, `agri_${item.key}`]));
                           setFeedback(`${item.title}推进成功，GDP+${item.gdpBonus}，民生+${item.livBonus}`);
                           setTimeout(() => setFeedback(''), 3500);
