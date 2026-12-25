@@ -45,7 +45,7 @@ try {
   await cdp.navigate(`${BASE}/fiscal`); await sleep(500);
   await clickText(cdp, '资金流水', true); await sleep(400);
   const fis = await txt();
-  check('财政总览月度收支对账与偏差预警', fis.includes('月度收支对账') && fis.includes('预算执行偏差预警') && fis.includes('本月实际收入') && fis.includes('本月实际支出') && fis.includes('预算吻合度'));
+  check('财政总览月度收支对账与偏差预警', fis.includes('月度收支对账') && fis.includes('预算执行偏差预警') && fis.includes('本月经常收入') && fis.includes('本月经常支出') && fis.includes('预算吻合度'));
   check('财政总览全量流水展示施政支出', fis.includes('全量资金流水台账') && fis.includes('民生支出') && fis.includes('政策起草') && fis.includes('累计入账'));
   await cdp.screenshot('.autotest/screenshots/v67-fiscal-reconcile.png');
   await clickText(cdp, '收入', true); await sleep(300);

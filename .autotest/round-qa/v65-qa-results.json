@@ -41,8 +41,8 @@
     "name": "组织树在编人数仅统计科员",
     "pass": true,
     "detail": {
-      "staffSubs": 6,
-      "shownTotal": 6,
+      "staffSubs": 7,
+      "shownTotal": 7,
       "allSubs": 26,
       "shownStaff": [
         0,
@@ -57,7 +57,7 @@
         0,
         0,
         0,
-        3,
+        4,
         3
       ]
     }
