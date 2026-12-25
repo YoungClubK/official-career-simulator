@@ -32,10 +32,6 @@ lockfileIncludeTarballUrl: false
 minimumReleaseAge: 1440
 minimumReleaseAgeExclude:
   - miaoda-expo-devkit
-onlyBuiltDependencies:
-  - "@shopify/react-native-skia"
-  - better-sqlite3
-  - esbuild
 publicHoistPattern:
   - "@babel/*"
   - "@expo/config-plugins"
@@ -46,3 +42,16 @@ packageExtensions:
   react-native-css-interop:
     dependencies:
       connect: ^3.7.0
+# pnpm 12 用 allowBuilds；pnpm 10/11 用 onlyBuiltDependencies，两份保持一致
+allowBuilds:
+  "@sentry/cli": true
+  "@shopify/react-native-skia": true
+  better-sqlite3: true
+  esbuild: true
+  unrs-resolver: true
+onlyBuiltDependencies:
+  - "@sentry/cli"
+  - "@shopify/react-native-skia"
+  - better-sqlite3
+  - esbuild
+  - unrs-resolver
