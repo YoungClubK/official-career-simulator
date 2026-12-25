@@ -36,6 +36,25 @@ corepack pnpm lint           # oxlint + biome lint + tsc --noEmit
 
 首次进入会跳转建档页，填写姓名后即可开始仕途；游戏进度保存在当前设备的本地存储中，清除浏览器/应用数据会重置存档。
 
+> pnpm 12 默认拦截依赖的 postinstall 脚本，仓库已在 `pnpm-workspace.yaml` 的 `allowBuilds` / `onlyBuiltDependencies` 中放行
+> `@sentry/cli`、`esbuild`、`unrs-resolver` 等必需构建项；若仍报 `ERR_PNPM_IGNORED_BUILDS`，执行一次 `pnpm approve-builds --all`。
+> 老版本 pnpm 可加 `--config.strict-dep-builds=false`。
+
+## 部署
+
+完整教程见 **[docs/deploy.md](./docs/deploy.md)**，含 Web 静态部署（Nginx / Caddy / Apache / Docker / 静态托管平台）、
+子路径部署、CNB 云原生构建自动部署、原生 App 打包与上线自检。
+
+最短路径（Web 静态站点）：
+
+```bash
+pnpm install --frozen-lockfile
+CI=1 pnpm exec expo export -p web        # 产物输出到 dist/
+```
+
+`dist/` 是纯静态单页应用产物，丢到任意 HTTP 服务器即可；**服务器需配置 SPA 回退**（未命中路径回退到 `index.html`），
+上线后用 `node .autotest/round-qa/smoke-all.mjs <你的站点地址>` 跑一遍全路由冒烟校验。
+
 ## 目录结构
 
 ```text
@@ -47,6 +66,7 @@ src/
   db/                     gameApi.ts 业务数据层、tutorialApi.ts、supabase 兼容导出
   lib/                    localDb.ts 本地存档层、eventTemplates.ts 事件模板、主题与工具
   types/game.ts           职级、城市池、存档与游戏核心类型
+docs/deploy.md            部署教程（Web / Docker / CNB / 原生 App）
 docs/prd.md               产品设计需求文档
 CHANGELOG.md              版本更新日志
 worklog.md                开发交接日志
